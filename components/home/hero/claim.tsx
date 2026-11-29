@@ -45,7 +45,7 @@ function Typed({ segments, shown, caret, time, target, firstMark }: {
         {segment.broken ? (
           // the broken word stands in capitals, on phones bigger on a line of its own, and leaves its room to the
           // hole. Its middle letter is where the ship hits.
-          <span className="inline-block w-fit uppercase max-md:my-[0.75em] max-md:block max-md:text-[1.5em] max-md:leading-none"
+          <span className="inline-block w-fit uppercase max-md:mx-auto max-md:my-[0.75em] max-md:block max-md:text-[1.5em] max-md:leading-none"
             style={time >= BREAK ? { opacity: 0 } : undefined}>
             {[...segment.text].map((letter, k) => (
               <span key={k} ref={k === Math.floor(segment.text.length / 2) ? target : undefined} className={k < visible ? undefined : "invisible"}>
@@ -68,7 +68,7 @@ export function Claim({ time, target }: { time: number; target: React.Ref<HTMLSp
   const claimMarks = CLAIM.filter((segment) => segment.marked).length
   const answering = time >= ANSWER_AT
   return (
-    <div className="max-w-[14em] text-[46px] leading-[1.08] font-bold tracking-[-0.025em] [text-shadow:0_0_14px_var(--background),0_0_4px_var(--background)] md:max-w-none md:text-[64px] md:leading-[1.15] md:tracking-[-0.02em]">
+    <div className="mx-auto max-w-[14em] text-[46px] leading-[1.08] font-bold tracking-[-0.025em] [text-shadow:0_0_14px_var(--background),0_0_4px_var(--background)] md:max-w-none md:text-[64px] md:leading-[1.15] md:tracking-[-0.02em]">
       <p>
         <Typed segments={CLAIM} shown={claimShown(time)} time={time} target={target} firstMark={0}
           caret={time >= CLAIM_AT && (claimShown(time) < CLAIM_LEN || time >= ERASE) && !answering} />

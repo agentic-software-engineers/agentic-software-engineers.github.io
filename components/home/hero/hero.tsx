@@ -19,7 +19,7 @@ function useReducedMotion() {
   )
 }
 
-// the hero plays once by itself: the years, then the claim the ship breaks through, which stays.
+// the hero plays once by itself, centred on the stage: the years, then the claim the ship breaks through, which stays.
 // With reduced motion it starts where it comes to rest.
 export function Hero() {
   const reduced = useReducedMotion()
@@ -62,7 +62,7 @@ export function Hero() {
   return (
     <section aria-label="Agents can be trusted – with the right harness." className="relative h-[calc(100svh-var(--site-nav))] overflow-hidden">
       <div className="mx-auto flex h-full max-w-(--fd-layout-width) items-center px-4">
-        <div ref={box} className="relative w-full" style={{ opacity: years ? 1 - ease((time - (CLEAR - 400)) / 400) : 1 }}>
+        <div ref={box} className="relative w-full text-center" style={{ opacity: years ? 1 - ease((time - (CLEAR - 400)) / 400) : 1 }}>
           {years ? (
             <Years time={time} still={reduced} />
           ) : (
