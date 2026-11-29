@@ -18,7 +18,7 @@ export type Segment = {
 }
 // the claim, whose closing stop gives way to the answer once the ship has broken through
 export const CLAIM: Segment[] = [{ text: "Agents can " }, { text: "never", broken: true }, { text: " be " }, { text: "trusted", marked: true }, { text: "." }]
-export const ANSWER: Segment[] = [{ text: "– with the " }, { text: "right harness.", marked: true, phoneBreak: true }]
+export const ANSWER: Segment[] = [{ text: "with the " }, { text: "right harness.", marked: true, phoneBreak: true }]
 export const BROKEN = CLAIM.find((segment) => segment.broken)!.text
 const length = (segments: Segment[]) => segments.reduce((sum, segment) => sum + segment.text.length, 0)
 export const CLAIM_LEN = length(CLAIM)
