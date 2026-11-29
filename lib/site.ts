@@ -3,9 +3,10 @@ export const site = {
   links: {
     github: "https://github.com/agentic-software-engineers",
   },
+  // the landing page's links in the navbar
   nav: [
-    { href: "#projects", label: "Projects" },
-    { href: "#faq", label: "FAQ" },
-    { href: "/docs", label: "Docs" },
+    { text: "Projects", url: "#projects" },
+    { text: "FAQ", url: "#faq" },
+    { text: "Docs", url: "/docs" },
   ],
 }

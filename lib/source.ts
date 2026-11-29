@@ -2,7 +2,13 @@ import { llms, loader } from "fumadocs-core/source"
 import { defineDocs } from "fumadocs-mdx/macro"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
 
-import { siteUrl } from "@/lib/docs"
+// the site's address, for links that leave it, like the ones agents follow from llms.txt
+export const siteUrl = "https://agentic-software-engineers.com"
+
+/** the .md file of a docs page under /llms.mdx */
+export function markdownUrl(url: string) {
+  return `/llms.mdx${url.replace(/\/$/, "")}.md`
+}
 
 // the docs home lives here, each product's docs are copied in by scripts/products.mjs
 const docs = defineDocs({

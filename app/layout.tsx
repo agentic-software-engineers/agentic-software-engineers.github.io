@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { GeistSans } from "geist/font/sans"
 
+import { Provider } from "@/components/provider"
+
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -24,13 +26,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html
-      lang="en"
-      className={`dark ${GeistSans.variable} font-sans antialiased`}
-      // the docs switch the theme class on this element
-      suppressHydrationWarning
-    >
-      <body>{children}</body>
+    // the provider sets the theme class on this element
+    <html lang="en" className={`${GeistSans.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className="flex min-h-svh flex-col">
+        <Provider>{children}</Provider>
+      </body>
     </html>
   )
 }
