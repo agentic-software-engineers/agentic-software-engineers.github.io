@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 
-import { Sentence } from "./sentence"
+import { Claim } from "./claim"
 import { CLEAR, ease, END } from "./timeline"
 import { type Aim, WallBurst, WallHole } from "./wall-break"
 import { Years } from "./years"
@@ -19,23 +19,25 @@ function useReducedMotion() {
   )
 }
 
-// the hero plays once by itself: the years, then the sentence the ship breaks through, which stays.
-// With reduced motion it shows where it comes to rest.
+// the hero plays once by itself: the years, then the claim the ship breaks through, which stays.
+// With reduced motion it starts where it comes to rest.
 export function Hero() {
   const reduced = useReducedMotion()
   const [clock, setClock] = useState(0)
-  const [aim, setAim] = useState<Aim>({ x: 0, y: 0, w: 0, h: 0 })
+  const [aim, setAim] = useState<Aim>({ x: 0, y: 0, left: 0, w: 0, h: 0, font: 0 })
   const box = useRef<HTMLDivElement>(null)
   const target = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
-    // where "never" stands, so the ship knows where to break through and the hole where to stay
+    // where the ship hits the broken word, so it knows where to break through and the hole where to stay
     const measure = () => {
       if (!box.current || !target.current) return
       const b = box.current.getBoundingClientRect()
       const r = target.current.getBoundingClientRect()
-      const next = { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, w: r.width, h: r.height }
-      if (next.w > 0) setAim((a) => (Math.abs(a.x - next.x) + Math.abs(a.y - next.y) + Math.abs(a.w - next.w) > 0.5 ? next : a))
+      // the hit letter's centre, and the whole word's box around it
+      const word = target.current.parentElement!.getBoundingClientRect()
+      const next = { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, left: word.left - b.left, w: word.width, h: r.height, font: parseFloat(getComputedStyle(target.current).fontSize) }
+      if (next.w > 0) setAim((a) => (Math.abs(a.x - next.x) + Math.abs(a.y - next.y) + Math.abs(a.w - next.w) + Math.abs(a.font - next.font) > 0.5 ? next : a))
     }
     // again whenever the text's size changes, also after the film and with reduced motion
     const resize = new ResizeObserver(measure)
@@ -59,8 +61,7 @@ export function Hero() {
 
   return (
     <section aria-label="Agents can be trusted – with the right harness." className="relative h-[calc(100svh-var(--site-nav))] overflow-hidden">
-      {/* phones keep the text in the lower part of the screen, wider screens in the middle */}
-      <div className="mx-auto flex h-full max-w-(--fd-layout-width) items-end px-4 pb-18 md:items-center md:pb-0">
+      <div className="mx-auto flex h-full max-w-(--fd-layout-width) items-center px-4">
         <div ref={box} className="relative w-full" style={{ opacity: years ? 1 - ease((time - (CLEAR - 400)) / 400) : 1 }}>
           {years ? (
             <Years time={time} still={reduced} />
@@ -68,7 +69,7 @@ export function Hero() {
             <>
               <WallHole time={time} aim={aim} />
               <div className="relative">
-                <Sentence time={time} target={target} />
+                <Claim time={time} target={target} />
               </div>
               <WallBurst time={time} aim={aim} />
             </>

@@ -19,12 +19,11 @@ function useNarrow() {
   )
 }
 
-// the years one after another: each rolls in letter by letter like cubes (Magic UI's Text 3D Flip,
-// blank in front, the text behind), the question right after its year as one flow, while the years
-// before it shrink, dim and blur into the background
+// the years one after another: each rolls in letter by letter like turning cubes, the question right
+// after its year as one flow, while the years before it shrink, dim and blur into the background
 export function Years({ time, still }: { time: number; still: boolean }) {
   const narrow = useNarrow()
-  // before its turn a text is already there, unseen, so its line holds its room and nothing jumps
+  // before its turn a text already holds its room, hidden, so each line keeps its place
   const flip = (text: string, className: string, from: number) =>
     still ? <span className={className}>{text}</span> : time < from ? <span className="invisible">{text}</span> : (
       <Text3DFlip as="span" play stay rotateDirection="top" staggerDuration={STAGGER / 1000} className="whitespace-nowrap"
@@ -33,7 +32,7 @@ export function Years({ time, still }: { time: number; still: boolean }) {
       </Text3DFlip>
     )
   return (
-    <div aria-live="polite" className="flex h-[58svh] flex-col justify-end font-bold tracking-[-0.02em] md:h-44">
+    <div aria-live="polite" className="flex h-44 flex-col justify-end font-bold tracking-[-0.02em]">
       {YEARS.filter((_, i) => time >= YEAR_AT[i] - YIELD).map(([year, question], i) => {
         // how far back this year has gone: one step for each year after it
         const age = YEAR_AT.slice(i + 1).reduce((sum, at) => sum + ease((time - at + YIELD) / 500), 0)

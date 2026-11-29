@@ -1,7 +1,7 @@
 import { docsLlms } from "@/lib/source"
 
 export const revalidate = false
-// other paths are 404s, never cached responses
+// the routes are exactly the files built here, and any other path answers 404
 export const dynamicParams = false
 
 export async function GET(_req: Request, { params }: RouteContext<"/llms.mdx/[...path]">) {

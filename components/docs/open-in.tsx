@@ -6,7 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "fumadocs-ui/components/
 
 import { cn } from "@/lib/utils"
 
-// opens the page in ChatGPT or Claude with a prompt to read it, as Fumadocs' page actions do
+// opens the page in an AI assistant with a prompt to read it, as Fumadocs' page actions do
 export function OpenIn({ pageUrl }: { pageUrl: string }) {
   const prompt = `Read ${pageUrl}, I want to ask questions about it.`
   const items = [

@@ -1,10 +1,10 @@
 import Image from "next/image"
 
-import { SENTENCE_TYPE } from "./sentence"
-import { BREAK, clamp, ease, PAST, SENTENCE } from "./timeline"
+import { BREAK, BROKEN, clamp, ease, PAST } from "./timeline"
 
-// where "never" stands, measured in the hero: its centre and its size
-export type Aim = { x: number; y: number; w: number; h: number }
+// where the ship hits, measured in the hero: the hit letter's centre, the word's left edge and width, the
+// letter's height and font size
+export type Aim = { x: number; y: number; left: number; w: number; h: number; font: number }
 
 // a fixed scatter, so the wall breaks the same way every time
 const rnd = (k: number) => {
@@ -42,7 +42,7 @@ const SHIP_SHAPE = {
 const size = (aim: Aim) => aim.h * 1.9
 const at = (aim: Aim, scale: number) => ({ left: aim.x, top: aim.y, transform: `translate(-50%,-50%) scale(${scale})` })
 
-// behind the sentence: the cracks, then the ship-shaped hole with its rim; both stay
+// behind the claim: the cracks, then the ship-shaped hole with its rim, both to stay
 export function WallHole({ time, aim }: { time: number; aim: Aim }) {
   const after = time - BREAK
   if (after < 0) return null
@@ -63,8 +63,8 @@ export function WallHole({ time, aim }: { time: number; aim: Aim }) {
   )
 }
 
-// in front of the sentence: light out of the hole, the ship flying straight at the viewer on its own line
-// until it passes the camera, the pieces of wall and the letters of "never"
+// in front of the claim: light out of the hole, the ship flying straight at the viewer on its own line
+// until it passes the camera, the pieces of wall and the broken word's letters
 export function WallBurst({ time, aim }: { time: number; aim: Aim }) {
   const after = time - BREAK
   if (after < 0 || after > 1100) return null
@@ -94,10 +94,10 @@ export function WallBurst({ time, aim }: { time: number; aim: Aim }) {
               transform: `translate(-50%,-50%) rotate(${shard.spin * fly}deg) scale(${1 + fly * 1.6})` }} />
         )
       })}
-      {after < 1000 && [...SENTENCE.hit].map((letter, i, letters) => (
-        <span key={i} aria-hidden="true" className={`absolute ${SENTENCE_TYPE}`}
-          style={{ left: aim.x - aim.w / 2 + (i * aim.w) / letters.length, top: aim.y, opacity: 1 - clamp(after / 1000),
-            transform: `translate(${(i - (letters.length - 1) / 2) * 110 * go * unit}px, calc(-50% - ${(120 + i * 60) * go * unit}px)) rotate(${(i % 2 ? 1 : -1) * (120 + i * 30) * go}deg) scale(${1 + go * 1.5})` }}>
+      {after < 1000 && [...BROKEN].map((letter, i, letters) => (
+        <span key={i} aria-hidden="true" className="absolute font-bold uppercase"
+          style={{ left: aim.left + (i * aim.w) / letters.length, top: aim.y, fontSize: aim.font, lineHeight: 1, opacity: 1 - clamp(after / 1000),
+            transform: `translate(${(i - Math.floor(letters.length / 2)) * 110 * go * unit}px, calc(-50% - ${(120 + i * 60) * go * unit}px)) rotate(${(i % 2 ? 1 : -1) * (120 + i * 30) * go}deg) scale(${1 + go * 1.5})` }}>
           {letter}
         </span>
       ))}

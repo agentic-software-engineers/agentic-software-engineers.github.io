@@ -31,8 +31,8 @@ function checkDigit(code: string) {
   return (sum % 11) % 10
 }
 
-// a shipping container with the project's name painted on its corrugated wall, the roof above and the
-// door end with its locking bars beside it; sizes are variables, so the angles fit on every screen
+// a shipping container with the project's name painted in the middle of its corrugated wall, the roof above and the
+// door end with its locking bars beside it. Its sizes are variables, so the angles fit on every screen.
 function Container({ name, serial }: { name: string; serial: number }) {
   const number = String(serial).padStart(6, "0")
   return (
@@ -53,9 +53,9 @@ function Container({ name, serial }: { name: string; serial: number }) {
         )))}
       </span>
 
-      {/* the side wall: corrugated, between its rails and corner posts */}
-      <div className="relative flex aspect-[12/5] items-center px-6 pt-4 pr-14 text-(--container-ink) md:px-8 md:pr-20"
-        style={{ background: "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.16) 0 calc(var(--rib) * .45), rgb(0 0 0 / 0.1) calc(var(--rib) * .45) calc(var(--rib) * .6), transparent calc(var(--rib) * .6) var(--rib)), var(--ase-gradient)" }}>
+      {/* the side wall between its rails and corner posts, painted with the name and number */}
+      <div className="relative flex aspect-[12/5] items-center justify-center px-8 pt-4 text-center text-(--container-ink) md:px-12"
+        style={{ background: "var(--ase-gradient)" }}>
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-(--rail) bg-(image:--container-rail)" />
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-(--rail) bg-(image:--container-rail)" />
         <span aria-hidden="true" className="absolute inset-y-0 left-0 w-(--post) bg-(image:--container-post)" />
@@ -69,14 +69,11 @@ function Container({ name, serial }: { name: string; serial: number }) {
           ASEU {number}
           <b className="ml-1 border-[1.5px] border-(--container-ink)/55 px-1 font-semibold">{checkDigit(`ASEU${number}`)}</b>
         </span>
-        {/* the arrow stays with the name's last word, so it never wraps onto a line of its own */}
-        <span className="relative text-xl leading-snug font-bold md:text-2xl">
-          {name.split(" ").slice(0, -1).join(" ")}{" "}
-          <span className="whitespace-nowrap">
-            {name.split(" ").at(-1)}
-            <ArrowUpRight aria-hidden="true" className="ml-1.5 inline size-5 -translate-y-px align-middle" />
-          </span>
-        </span>
+        {/* the name in bold capitals filling the wall like a carrier's brand, its lines balanced in length */}
+        <span className="relative font-(family-name:--font-container) text-[30px] leading-[1.05] font-bold text-balance uppercase md:text-[40px]">{name}</span>
+        {/* the corrugation over the wall and everything painted on it, so the paint follows the ribs */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-(--post) inset-y-(--rail)"
+          style={{ background: "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.16) 0 calc(var(--rib) * .45), rgb(0 0 0 / 0.1) calc(var(--rib) * .45) calc(var(--rib) * .6), transparent calc(var(--rib) * .6) var(--rib))" }} />
       </div>
     </div>
   )
@@ -96,8 +93,14 @@ export async function Projects() {
             <div className="transition-transform duration-200 group-hover:-translate-y-0.5">
               <Container name={project.name} serial={project.serial} />
             </div>
-            {/* what the project is, under its container */}
-            <p className="mt-5 max-w-[34em] text-base leading-relaxed text-muted-foreground">{project.description}</p>
+            {/* what the project is, under its container, with the arrow kept to the last word */}
+            <p className="mt-5 max-w-[34em] text-base leading-relaxed text-muted-foreground">
+              {project.description.split(" ").slice(0, -1).join(" ")}{" "}
+              <span className="whitespace-nowrap">
+                {project.description.split(" ").at(-1)}
+                <ArrowUpRight aria-hidden="true" className="ml-1 inline size-4 -translate-y-px align-middle text-foreground" />
+              </span>
+            </p>
           </Link>
         ))}
       </div>
