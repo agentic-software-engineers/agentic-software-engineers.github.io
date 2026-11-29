@@ -69,9 +69,9 @@ interface Text3DFlipProps {
   staggerFrom?: "first" | "last" | "center" | number | "random"
   transition?: ValueAnimationTransition | AnimationOptions
   rotateDirection?: "top" | "right" | "bottom" | "left"
-  /** flip once on mount instead of on hover */
+  /** flips once on mount */
   play?: boolean
-  /** stay on the second face after flipping, instead of turning back */
+  /** stays on the second face after flipping */
   stay?: boolean
 }
 
@@ -183,7 +183,7 @@ const Text3DFlip = ({
     }
   }, [characters, transition, getStaggerDelay, rotationTransform, animate, stay])
 
-  // flips by itself once it is on screen, when asked to
+  // with play, it flips by itself once it is on screen
   useEffect(() => {
     if (play) void handleHoverStart()
   }, [play, handleHoverStart])

@@ -28,9 +28,9 @@ for (const repo of products) {
   }
 
   rmSync(target, { recursive: true, force: true })
-  // a product without docs yet leaves its section out
+  // products with docs get a section, and the others follow once they have some
   if (!existsSync(`${checkout}/docs/content`)) {
-    console.log(`${repo}: no docs/content yet, leaving it out`)
+    console.log(`${repo}: skipped until it has docs/content`)
     continue
   }
 

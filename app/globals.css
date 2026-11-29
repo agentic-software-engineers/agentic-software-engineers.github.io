@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "fumadocs-ui/css/shadcn.css";
 @import "fumadocs-ui/css/preset.css";
+@import "@fontsource-variable/oswald/wght.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -116,14 +117,16 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-/* ASE: the brand colours, the same in both themes. Components use these names, never raw values. */
+/* ASE: the brand colours, the same in both themes. Components take their colours from these names. */
 :root {
   /* the logo's tide, from cyan to blue */
   --ase-cyan: #4bdfcb;
   --ase-sky: #27bbe5;
   --ase-blue: #3798dc;
   --ase-gradient: linear-gradient(135deg, var(--ase-cyan), var(--ase-sky) 60%, var(--ase-blue));
-  /* the shipping container: painted wall, steel rails and posts, roof, doors with locking bars */
+  /* the shipping container: painted wall, steel rails and posts, roof, doors with locking bars, and the tall
+     lettering of a brand painted on its side */
+  --font-container: "Oswald Variable", ui-sans-serif, sans-serif;
   --container-ink: #0d0f0f;
   --container-ink-muted: #0d2a33;
   --container-rail: linear-gradient(#1f7fa8, #17668b);
@@ -140,7 +143,7 @@
   --wall-hole-depth: radial-gradient(circle at 50% 40%, #000 55%, #050808);
   --wall-crack: rgb(200 230 235 / 0.6);
   --wall-shard: linear-gradient(135deg, #46524f, #161b1c);
-  /* the height of the navbar both sites share (Fumadocs' header is h-14) */
+  /* the height of the navbar both sites share, matching the layouts' header */
   --site-nav: 3.5rem;
 }
 
