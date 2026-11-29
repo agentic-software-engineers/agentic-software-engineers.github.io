@@ -3,6 +3,7 @@ import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared"
 
 import { site } from "@/lib/site"
 
+// what the landing page and the docs share: the logo leading home and the GitHub link; each layout adds its own links
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
@@ -15,8 +16,6 @@ export function baseOptions(): BaseLayoutProps {
       // the logo leads back to the landing page
       url: "/",
     },
-    // the docs overview, reachable from every product
-    links: [{ text: "Overview", url: "/docs" }],
     githubUrl: site.links.github,
   }
 }

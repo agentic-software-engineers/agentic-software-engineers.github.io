@@ -89,7 +89,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: #4bdfcb;
+  --primary: var(--ase-cyan);
   --primary-foreground: #0d0f0f;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -116,6 +116,34 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* ASE: the brand colours, the same in both themes. Components use these names, never raw values. */
+:root {
+  /* the logo's tide, from cyan to blue */
+  --ase-cyan: #4bdfcb;
+  --ase-sky: #27bbe5;
+  --ase-blue: #3798dc;
+  --ase-gradient: linear-gradient(135deg, var(--ase-cyan), var(--ase-sky) 60%, var(--ase-blue));
+  /* the shipping container: painted wall, steel rails and posts, roof, doors with locking bars */
+  --container-ink: #0d0f0f;
+  --container-ink-muted: #0d2a33;
+  --container-rail: linear-gradient(#1f7fa8, #17668b);
+  --container-post: linear-gradient(90deg, #1b6f96, #2589b5);
+  --container-roof: linear-gradient(90deg, #a9f3e8, #84ece0);
+  --container-door: linear-gradient(#2589b5, #1b5f86);
+  --container-bar: linear-gradient(90deg, #cfe3e6, #8fa9ae);
+  --container-bar-handle: #cfe3e6;
+  --container-hinge: #13506e;
+  --container-casting: #134b66;
+  --container-casting-hole: #071a24;
+  /* the wall the ship breaks through: the hole's rim and depth, the cracks, the pieces */
+  --wall-hole-rim: #9db0ae;
+  --wall-hole-depth: radial-gradient(circle at 50% 40%, #000 55%, #050808);
+  --wall-crack: rgb(200 230 235 / 0.6);
+  --wall-shard: linear-gradient(135deg, #46524f, #161b1c);
+  /* the height of the navbar both sites share (Fumadocs' header is h-14) */
+  --site-nav: 3.5rem;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -128,11 +156,8 @@
   }
 }
 
-@keyframes cue-chevron {
-  0%, 100% { opacity: 0.2; }
-  40% { opacity: 1; }
-}
-@keyframes marker-ink {
-  from { color: var(--foreground); }
-  to { color: var(--background); }
+/* the typing caret */
+@keyframes caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
 }

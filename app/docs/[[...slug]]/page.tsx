@@ -11,8 +11,7 @@ import { createRelativeLink } from "fumadocs-ui/mdx"
 
 import { getMDXComponents } from "@/components/docs/mdx"
 import { OpenIn } from "@/components/docs/open-in"
-import { markdownUrl, siteUrl } from "@/lib/docs"
-import { source } from "@/lib/source"
+import { markdownUrl, siteUrl, source } from "@/lib/source"
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params
