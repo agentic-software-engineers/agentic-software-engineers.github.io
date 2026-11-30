@@ -54,7 +54,7 @@ function Container({ name, serial }: { name: string; serial: number }) {
       </span>
 
       {/* the side wall between its rails and corner posts, painted with the name and number */}
-      <div className="relative flex aspect-[12/5] items-center justify-center px-8 pt-4 text-center text-(--container-ink) md:px-12"
+      <div className="relative flex aspect-[12/5] items-center justify-center px-8 text-center text-(--container-ink) md:px-12"
         style={{ background: "var(--ase-gradient)" }}>
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-(--rail) bg-(image:--container-rail)" />
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-(--rail) bg-(image:--container-rail)" />
