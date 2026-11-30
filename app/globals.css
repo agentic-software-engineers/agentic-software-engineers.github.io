@@ -159,6 +159,14 @@
   }
 }
 
+/* a table whose top-left cell is empty compares things side by side, so every column gets the same width, and
+   narrow screens scroll it sideways */
+table:has(> thead > tr > th:first-child:empty) {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 48rem;
+}
+
 /* the typing caret */
 @keyframes caret {
   0%, 100% { opacity: 1; }
