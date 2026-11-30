@@ -13,7 +13,7 @@ export type Segment = {
   broken?: boolean
   /** a word a marker draws over once the answer stands */
   marked?: boolean
-  /** a line break on phones before this piece */
+  /** on phones this piece starts a line of its own */
   phoneBreak?: boolean
 }
 // the claim, whose closing stop gives way to the answer once the ship has broken through
