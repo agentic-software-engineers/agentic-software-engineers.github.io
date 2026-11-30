@@ -1,4 +1,4 @@
 {
   "title": "Docs",
-  "pages": ["devcontainer-features", "o3s"]
+  "pages": ["index", "devcontainer-features", "o3s"]
 }
