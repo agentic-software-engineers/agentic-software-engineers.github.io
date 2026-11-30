@@ -1,22 +1,10 @@
-import Image from "next/image"
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared"
 
-import { site } from "@/lib/site"
+import { SiteHeader } from "@/components/site-header"
 
-// the navbar the landing page and the docs share: the logo leading home, the site's links and GitHub
-export function baseOptions(): BaseLayoutProps {
+// what the landing page and the docs share: one navbar, to which the docs add their sidebar button
+export function baseOptions(tools?: React.ReactNode): BaseLayoutProps {
   return {
-    nav: {
-      title: (
-        <>
-          <Image src="/logo.svg" alt="" width={24} height={24} />
-          ASE
-        </>
-      ),
-      // the logo leads back to the landing page
-      url: "/",
-    },
-    links: site.nav,
-    githubUrl: site.links.github,
+    nav: { component: <SiteHeader>{tools}</SiteHeader> },
   }
 }

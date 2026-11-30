@@ -117,7 +117,8 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-/* ASE: the brand colours, the same in both themes. Components take their colours from these names. */
+/* ASE: the brand colours. Components take their colours from these names, and a dark page overrides the few that
+   differ below. */
 :root {
   /* the logo's tide, from cyan to blue */
   --ase-cyan: #4bdfcb;
@@ -141,10 +142,15 @@
   /* the wall the ship breaks through: the hole's rim and depth, the cracks, the pieces */
   --wall-hole-rim: #9db0ae;
   --wall-hole-depth: radial-gradient(circle at 50% 40%, #000 55%, #050808);
-  --wall-crack: rgb(200 230 235 / 0.6);
+  --wall-crack: rgb(40 60 66 / 0.45);
   --wall-shard: linear-gradient(135deg, #46524f, #161b1c);
   /* the height of the navbar both sites share, matching the layouts' header */
   --site-nav: 3.5rem;
+}
+
+/* the wall the ship breaks through, on a dark page */
+.dark {
+  --wall-crack: rgb(200 230 235 / 0.6);
 }
 
 @layer base {

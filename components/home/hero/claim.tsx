@@ -1,10 +1,10 @@
 import { ANSWER, ANSWER_AT, answerShown, BREAK, CLAIM, CLAIM_AT, CLAIM_LEN, claimShown, ease, ERASE, MARK, MARK_GAP, MARKS, type Segment } from "./timeline"
 
-// a marker drawn left to right behind a word, the word staying white on it
+// a marker in the brand cyan drawn left to right behind a word, the word keeping its colour
 function Mark({ children, p }: { children: React.ReactNode; p: number }) {
   return (
     <span className="bg-no-repeat [box-decoration-break:clone]"
-      style={{ backgroundImage: "linear-gradient(var(--primary), var(--primary))", backgroundSize: `${ease(p) * 100}% 100%`,
+      style={{ backgroundImage: "linear-gradient(var(--ase-cyan), var(--ase-cyan))", backgroundSize: `${ease(p) * 100}% 100%`,
         ...(p > 0.5 ? { textShadow: "none" } : {}) }}>
       {children}
     </span>
