@@ -40,8 +40,8 @@ function Typed({ segments, shown, caret, time, target, firstMark }: {
     )
     const mark = segment.marked ? marks++ : -1
     return (
-      <span key={i}>
-        {segment.phoneBreak && <br className="md:hidden" />}
+      // a piece that starts a line on phones keeps the same gap to the line above as the answer keeps to the claim
+      <span key={i} className={segment.phoneBreak ? "max-md:mx-auto max-md:mt-(--line-gap) max-md:block max-md:w-fit" : undefined}>
         {segment.broken ? (
           // the broken word stands in capitals, on phones bigger on a line of its own, and leaves its room to the
           // hole. Its middle letter is where the ship hits.
@@ -68,12 +68,12 @@ export function Claim({ time, target }: { time: number; target: React.Ref<HTMLSp
   const claimMarks = CLAIM.filter((segment) => segment.marked).length
   const answering = time >= ANSWER_AT
   return (
-    <div className="mx-auto max-w-[14em] text-[46px] leading-[1.08] font-bold tracking-[-0.025em] [text-shadow:0_0_14px_var(--background),0_0_4px_var(--background)] md:max-w-none md:text-[64px] md:leading-[1.15] md:tracking-[-0.02em]">
+    <div className="mx-auto max-w-[14em] text-[46px] [--line-gap:0.3em] leading-[1.08] font-bold tracking-[-0.025em] [text-shadow:0_0_14px_var(--background),0_0_4px_var(--background)] md:max-w-none md:text-[64px] md:leading-[1.15] md:tracking-[-0.02em]">
       <p>
         <Typed segments={CLAIM} shown={claimShown(time)} time={time} target={target} firstMark={0}
           caret={time >= CLAIM_AT && (claimShown(time) < CLAIM_LEN || time >= ERASE) && !answering} />
       </p>
-      <p className="mt-[0.3em] md:mt-[0.55em]">
+      <p className="mt-(--line-gap) md:mt-[0.55em]">
         <Typed segments={ANSWER} shown={answerShown(time)} time={time} firstMark={claimMarks} caret={answering && time < MARKS} />
       </p>
     </div>
