@@ -25,10 +25,17 @@ export const CLAIM_LEN = length(CLAIM)
 export const ANSWER_LEN = length(ANSWER)
 const STOP_LEN = CLAIM.at(-1)!.text.length
 
-// a typed character, a letter turning in a year, a deleted character
-export const CHAR = 42
-export const STAGGER = 30
-const ERASE_CHAR = 70
+// the film's rhythms count whole frames of a 60 Hz display, so each one lands on the same beat on 60 and 120 Hz
+// screens alike
+const FRAME = 1000 / 60
+const frame = (at: number) => Math.round(at / FRAME)
+// the frames for a typed character, a letter turning in a year and a deleted character
+const CHAR_FRAMES = 3
+const STAGGER_FRAMES = 2
+const ERASE_FRAMES = 4
+export const CHAR = CHAR_FRAMES * FRAME
+export const STAGGER = STAGGER_FRAMES * FRAME
+const ERASE_CHAR = ERASE_FRAMES * FRAME
 
 // a year has rolled in after its letters' stagger and the spring settling, stays a moment, then moves
 // back shortly before the next one starts
@@ -56,8 +63,8 @@ export const END = MARKS + (MARKED - 1) * MARK_GAP + MARK + 400
 
 export const clamp = (x: number) => Math.min(1, Math.max(0, x))
 export const ease = (x: number) => 1 - Math.pow(1 - clamp(x), 3)
-// how many characters are typed at a time, from a start
-export const typed = (time: number, at: number, ms = CHAR) => Math.max(0, Math.floor((time - at) / ms))
+// how many characters stand at a time, counted in whole frames from a start, one every few frames
+const typed = (time: number, at: number, frames = CHAR_FRAMES) => Math.max(0, Math.floor((frame(time) - frame(at)) / frames))
 // how much of the claim and of the answer shows: typed in, then the claim's closing stop deleted
-export const claimShown = (time: number) => Math.min(CLAIM_LEN, typed(time, CLAIM_AT)) - Math.min(STOP_LEN, typed(time, ERASE, ERASE_CHAR))
+export const claimShown = (time: number) => Math.min(CLAIM_LEN, typed(time, CLAIM_AT)) - Math.min(STOP_LEN, typed(time, ERASE, ERASE_FRAMES))
 export const answerShown = (time: number) => Math.min(ANSWER_LEN, typed(time, ANSWER_AT))
