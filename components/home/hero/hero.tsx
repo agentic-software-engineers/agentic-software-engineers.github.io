@@ -30,24 +30,24 @@ function useFilmClock(stage: React.RefObject<HTMLElement | null>, enabled: boole
     if (!enabled || !element) return
     let elapsed = 0
     let last: number | null = null
-    let frame = 0
+    let request = 0
     let inView = false
     // time runs from frame to frame, starting on the first frame after each start, so it keeps the display's beat
     const tick = (now: number) => {
       if (last !== null) elapsed += now - last
       last = now
       setTime(elapsed)
-      frame = elapsed < END ? requestAnimationFrame(tick) : 0
+      request = elapsed < END ? requestAnimationFrame(tick) : 0
     }
     // start or stop the frames as the hero comes into view, leaves it, or the page is hidden
     const update = () => {
       const run = inView && document.visibilityState === "visible" && elapsed < END
-      if (run && !frame) {
+      if (run && !request) {
         last = null
-        frame = requestAnimationFrame(tick)
-      } else if (!run && frame) {
-        cancelAnimationFrame(frame)
-        frame = 0
+        request = requestAnimationFrame(tick)
+      } else if (!run && request) {
+        cancelAnimationFrame(request)
+        request = 0
       }
     }
     const view = new IntersectionObserver(([entry]) => {
@@ -57,7 +57,7 @@ function useFilmClock(stage: React.RefObject<HTMLElement | null>, enabled: boole
     view.observe(element)
     document.addEventListener("visibilitychange", update)
     return () => {
-      cancelAnimationFrame(frame)
+      cancelAnimationFrame(request)
       view.disconnect()
       document.removeEventListener("visibilitychange", update)
     }
