@@ -1,3 +1,7 @@
+"use client"
+
+import { useLayoutEffect, useRef } from "react"
+
 import { ANSWER, ANSWER_AT, answerShown, BREAK, CLAIM, CLAIM_AT, CLAIM_LEN, claimShown, ease, ERASE, MARK, MARK_GAP, MARKS, type Segment } from "./timeline"
 
 // a marker in the brand cyan drawn left to right behind a word, the word keeping its colour
@@ -11,17 +15,11 @@ function Mark({ children, p }: { children: React.ReactNode; p: number }) {
   )
 }
 
-// the caret is a bar at the right edge of the letter it follows, drawn from the baseline up and kept out of the line's
-// flow, so the line's width and place stay the same wherever it stands
-function Caret() {
-  return <span aria-hidden="true" className="absolute bottom-[0.1em] left-[calc(100%+0.12em)] h-[0.9em] w-[3px] animate-[caret_1s_steps(1)_infinite] bg-primary md:w-1" />
-}
-
-// segments laid out in full from the start, each character in an element of its own and the ones still to come
-// hidden, so every line keeps one width and place from the first frame to the last. The caret follows the last shown
-// character.
-function Typed({ segments, shown, caret, time, target, firstMark }: {
-  segments: Segment[]; shown: number; caret: boolean; time: number; target?: React.Ref<HTMLSpanElement>; firstMark: number
+// segments laid out in full from the start, each character in an element of its own, and typing only shows them, so
+// every line keeps one layout, width and place from the first frame to the last. Each character carries its place in
+// the text, for the caret to find.
+function Typed({ segments, shown, time, target, firstMark }: {
+  segments: Segment[]; shown: number; time: number; target?: React.Ref<HTMLSpanElement>; firstMark: number
 }) {
   let at = 0
   let marks = firstMark
@@ -31,9 +29,8 @@ function Typed({ segments, shown, caret, time, target, firstMark }: {
     // the broken word's middle letter is where the ship hits
     const hit = segment.broken ? Math.floor(segment.text.length / 2) : -1
     const letters = [...segment.text].map((letter, k) => (
-      <span key={k} ref={k === hit ? target : undefined} className={start + k < shown ? "relative" : "relative invisible"}>
+      <span key={k} ref={k === hit ? target : undefined} data-char={start + k} className={start + k < shown ? undefined : "invisible"}>
         {letter}
-        {caret && shown === start + k + 1 && <Caret />}
       </span>
     ))
     const mark = segment.marked ? marks++ : -1
@@ -56,18 +53,47 @@ function Typed({ segments, shown, caret, time, target, firstMark }: {
 
 // the claim types in. Once the ship has broken its word out, the closing stop goes and the answer follows on a
 // line of its own, a little lower so it clears the hole. Markers then draw over the marked words, and the caret stops.
+// The caret is one bar over the block, set at the right edge of the character typed last, so the lines hold only
+// their characters.
 export function Claim({ time, target }: { time: number; target: React.Ref<HTMLSpanElement> }) {
+  const block = useRef<HTMLDivElement>(null)
+  const claim = useRef<HTMLParagraphElement>(null)
+  const answer = useRef<HTMLParagraphElement>(null)
+  const caret = useRef<HTMLSpanElement>(null)
   const claimMarks = CLAIM.filter((segment) => segment.marked).length
   const answering = time >= ANSWER_AT
+  const claimTyped = claimShown(time)
+  const answerTyped = answerShown(time)
+  // where the caret stands: on the claim while it types and waits for its answer, then on the answer until it stands
+  const line = answering ? (time < MARKS ? answer : null) : time >= CLAIM_AT && (claimTyped < CLAIM_LEN || time >= ERASE) ? claim : null
+  const last = (answering ? answerTyped : claimTyped) - 1
+
+  useLayoutEffect(() => {
+    const bar = caret.current
+    const letter = line?.current?.querySelector<HTMLElement>(`[data-char="${last}"]`)
+    if (!bar || !block.current) return
+    if (!letter) {
+      bar.style.visibility = "hidden"
+      return
+    }
+    const b = block.current.getBoundingClientRect()
+    const r = letter.getBoundingClientRect()
+    const size = parseFloat(getComputedStyle(letter).fontSize)
+    bar.style.visibility = "visible"
+    bar.style.height = `${size * 0.9}px`
+    // a bar of 0.9 em right after the character, its foot 0.1 em above the character's lower edge
+    bar.style.transform = `translate(${r.right - b.left + size * 0.12}px, ${r.bottom - b.top - size}px)`
+  })
+
   return (
-    <div className="mx-auto max-w-[14em] text-[46px] [--line-gap:0.3em] leading-[1.08] font-bold tracking-[-0.025em] [text-shadow:0_0_14px_var(--background),0_0_4px_var(--background)] md:max-w-none md:text-[64px] md:leading-[1.15] md:tracking-[-0.02em]">
-      <p>
-        <Typed segments={CLAIM} shown={claimShown(time)} time={time} target={target} firstMark={0}
-          caret={time >= CLAIM_AT && (claimShown(time) < CLAIM_LEN || time >= ERASE) && !answering} />
+    <div ref={block} className="relative mx-auto max-w-[14em] text-[46px] [--line-gap:0.3em] leading-[1.08] font-bold tracking-[-0.025em] [text-shadow:0_0_14px_var(--background),0_0_4px_var(--background)] md:max-w-none md:text-[64px] md:leading-[1.15] md:tracking-[-0.02em]">
+      <p ref={claim}>
+        <Typed segments={CLAIM} shown={claimTyped} time={time} target={target} firstMark={0} />
       </p>
-      <p className="mt-(--line-gap) md:mt-[0.55em]">
-        <Typed segments={ANSWER} shown={answerShown(time)} time={time} firstMark={claimMarks} caret={answering && time < MARKS} />
+      <p ref={answer} className="mt-(--line-gap) md:mt-[0.55em]">
+        <Typed segments={ANSWER} shown={answerTyped} time={time} firstMark={claimMarks} />
       </p>
+      <span ref={caret} aria-hidden="true" className="invisible absolute top-0 left-0 w-[3px] animate-[caret_1s_steps(1)_infinite] bg-primary md:w-1" />
     </div>
   )
 }
