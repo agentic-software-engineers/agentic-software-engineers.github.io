@@ -29,11 +29,12 @@ function useFilmClock(stage: React.RefObject<HTMLElement | null>, enabled: boole
     const element = stage.current
     if (!enabled || !element) return
     let elapsed = 0
-    let last = 0
+    let last: number | null = null
     let frame = 0
     let inView = false
+    // time runs from frame to frame, starting on the first frame after each start, so it keeps the display's beat
     const tick = (now: number) => {
-      elapsed += now - last
+      if (last !== null) elapsed += now - last
       last = now
       setTime(elapsed)
       frame = elapsed < END ? requestAnimationFrame(tick) : 0
@@ -42,7 +43,7 @@ function useFilmClock(stage: React.RefObject<HTMLElement | null>, enabled: boole
     const update = () => {
       const run = inView && document.visibilityState === "visible" && elapsed < END
       if (run && !frame) {
-        last = performance.now()
+        last = null
         frame = requestAnimationFrame(tick)
       } else if (!run && frame) {
         cancelAnimationFrame(frame)

@@ -11,17 +11,15 @@ function Mark({ children, p }: { children: React.ReactNode; p: number }) {
   )
 }
 
-// the caret is a bar drawn from the baseline up, outside the flow of the line
+// the caret is a bar at the right edge of the letter it follows, drawn from the baseline up and kept out of the line's
+// flow, so the line's width and place stay the same wherever it stands
 function Caret() {
-  return (
-    <span aria-hidden="true" className="relative inline-block w-0">
-      <span className="absolute bottom-[-0.1em] left-1 h-[0.9em] w-[3px] animate-[caret_1s_steps(1)_infinite] bg-primary md:w-1" />
-    </span>
-  )
+  return <span aria-hidden="true" className="absolute bottom-[0.1em] left-[calc(100%+0.12em)] h-[0.9em] w-[3px] animate-[caret_1s_steps(1)_infinite] bg-primary md:w-1" />
 }
 
-// segments laid out in full from the start, the characters still to come hidden, so every line stands where
-// it ends from the first frame. The caret follows the last shown character.
+// segments laid out in full from the start, each character in an element of its own and the ones still to come
+// hidden, so every line keeps one width and place from the first frame to the last. The caret follows the last shown
+// character.
 function Typed({ segments, shown, caret, time, target, firstMark }: {
   segments: Segment[]; shown: number; caret: boolean; time: number; target?: React.Ref<HTMLSpanElement>; firstMark: number
 }) {
@@ -30,33 +28,27 @@ function Typed({ segments, shown, caret, time, target, firstMark }: {
   return segments.map((segment, i) => {
     const start = at
     at += segment.text.length
-    const visible = Math.max(0, Math.min(segment.text.length, shown - start))
-    const text = (
-      <>
-        {segment.text.slice(0, visible)}
-        {caret && shown > start && shown <= at && <Caret />}
-        <span className="invisible">{segment.text.slice(visible)}</span>
-      </>
-    )
+    // the broken word's middle letter is where the ship hits
+    const hit = segment.broken ? Math.floor(segment.text.length / 2) : -1
+    const letters = [...segment.text].map((letter, k) => (
+      <span key={k} ref={k === hit ? target : undefined} className={start + k < shown ? "relative" : "relative invisible"}>
+        {letter}
+        {caret && shown === start + k + 1 && <Caret />}
+      </span>
+    ))
     const mark = segment.marked ? marks++ : -1
     return (
       // a piece that starts a line on phones keeps the same gap to the line above as the answer keeps to the claim
       <span key={i} className={segment.phoneBreak ? "max-md:mx-auto max-md:mt-(--line-gap) max-md:block max-md:w-fit" : undefined}>
         {segment.broken ? (
-          // the broken word stands in capitals, on phones bigger on a line of its own, and leaves its room to the
-          // hole. Its middle letter is where the ship hits.
+          // the broken word stands in capitals, on phones bigger on a line of its own, and leaves its room to the hole
           <span className="inline-block w-fit uppercase max-md:mx-auto max-md:my-[0.75em] max-md:block max-md:text-[1.5em] max-md:leading-none"
             style={time >= BREAK ? { opacity: 0 } : undefined}>
-            {[...segment.text].map((letter, k) => (
-              <span key={k} ref={k === Math.floor(segment.text.length / 2) ? target : undefined} className={k < visible ? undefined : "invisible"}>
-                {letter}
-                {caret && shown === start + k + 1 && <Caret />}
-              </span>
-            ))}
+            {letters}
           </span>
         ) : segment.marked ? (
-          <Mark p={(time - MARKS - mark * MARK_GAP) / MARK}>{text}</Mark>
-        ) : text}
+          <Mark p={(time - MARKS - mark * MARK_GAP) / MARK}>{letters}</Mark>
+        ) : letters}
       </span>
     )
   })
