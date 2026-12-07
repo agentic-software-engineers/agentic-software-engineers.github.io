@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from "react"
 
 import { ANSWER, ANSWER_AT, answerShown, BREAK, CLAIM, CLAIM_AT, CLAIM_LEN, claimShown, ease, ERASE, MARK, MARK_GAP, MARKS, type Segment } from "./timeline"
 
-// a marker in the brand cyan drawn left to right behind a word, the word keeping its colour
+/** A marker in the brand cyan drawn left to right behind a word, the word keeping its colour. */
 function Mark({ children, p }: { children: React.ReactNode; p: number }) {
   return (
     <span className="bg-no-repeat [box-decoration-break:clone]"
@@ -15,9 +15,11 @@ function Mark({ children, p }: { children: React.ReactNode; p: number }) {
   )
 }
 
-// segments laid out in full from the start, each character in an element of its own, and typing only shows them, so
-// every line keeps one layout, width and place from the first frame to the last. Each character carries its place in
-// the text, for the caret to find.
+/**
+ * Segments laid out in full from the start, each character in an element of its own, and typing only shows them, so
+ * every line keeps one layout, width and place from the first frame to the last. Each character carries its place in
+ * the text, for the caret to find.
+ */
 function Typed({ segments, shown, time, target, firstMark }: {
   segments: Segment[]; shown: number; time: number; target?: React.Ref<HTMLSpanElement>; firstMark: number
 }) {
@@ -26,7 +28,7 @@ function Typed({ segments, shown, time, target, firstMark }: {
   return segments.map((segment, i) => {
     const start = at
     at += segment.text.length
-    // the broken word's middle letter is where the ship hits
+    // Aim the ship at the broken word's middle letter
     const hit = segment.broken ? Math.floor(segment.text.length / 2) : -1
     const letters = [...segment.text].map((letter, k) => (
       <span key={k} ref={k === hit ? target : undefined} data-char={start + k} className={start + k < shown ? undefined : "invisible"}>
@@ -35,10 +37,10 @@ function Typed({ segments, shown, time, target, firstMark }: {
     ))
     const mark = segment.marked ? marks++ : -1
     return (
-      // a piece that starts a line on phones keeps the same gap to the line above as the answer keeps to the claim
+      // Give a piece that starts a line on phones the gap to the line above that the answer keeps to the claim
       <span key={i} className={segment.phoneBreak ? "max-md:mx-auto max-md:mt-(--line-gap) max-md:block max-md:w-fit" : undefined}>
         {segment.broken ? (
-          // the broken word stands in capitals, on phones bigger on a line of its own, and leaves its room to the hole
+          // Set the broken word in capitals, on phones bigger on a line of its own, and leave its room to the hole
           <span className="inline-block w-fit uppercase max-md:mx-auto max-md:my-[0.75em] max-md:block max-md:text-[1.5em] max-md:leading-none"
             style={time >= BREAK ? { opacity: 0 } : undefined}>
             {letters}
@@ -51,10 +53,12 @@ function Typed({ segments, shown, time, target, firstMark }: {
   })
 }
 
-// the claim types in. Once the ship has broken its word out, the closing stop goes and the answer follows on a
-// line of its own, a little lower so it clears the hole. Markers then draw over the marked words, and the caret stops.
-// The caret is one bar over the block, set at the right edge of the character typed last, so the lines hold only
-// their characters.
+/**
+ * The claim types in. Once the ship has broken its word out, the closing stop goes and the answer follows on a
+ * line of its own, a little lower so it clears the hole. Markers then draw over the marked words, and the caret stops.
+ * The caret is one bar over the block, set at the right edge of the character typed last, so the lines hold only
+ * their characters.
+ */
 export function Claim({ time, target }: { time: number; target: React.Ref<HTMLSpanElement> }) {
   const block = useRef<HTMLDivElement>(null)
   const claim = useRef<HTMLParagraphElement>(null)
@@ -64,14 +68,16 @@ export function Claim({ time, target }: { time: number; target: React.Ref<HTMLSp
   const answering = time >= ANSWER_AT
   const claimTyped = claimShown(time)
   const answerTyped = answerShown(time)
-  // where the caret stands: on the claim while it types and waits for its answer, then on the answer until it stands
+  // Place the caret on the claim while it types and waits for its answer, then on the answer until it stands
   const line = answering ? (time < MARKS ? answer : null) : time >= CLAIM_AT && (claimTyped < CLAIM_LEN || time >= ERASE) ? claim : null
   const last = (answering ? answerTyped : claimTyped) - 1
 
   useLayoutEffect(() => {
     const bar = caret.current
     const letter = line?.current?.querySelector<HTMLElement>(`[data-char="${last}"]`)
+    // Wait for the block and the caret to mount
     if (!bar || !block.current) return
+    // Hide the caret until a typed character holds its place
     if (!letter) {
       bar.style.visibility = "hidden"
       return
@@ -81,7 +87,7 @@ export function Claim({ time, target }: { time: number; target: React.Ref<HTMLSp
     const size = parseFloat(getComputedStyle(letter).fontSize)
     bar.style.visibility = "visible"
     bar.style.height = `${size * 0.9}px`
-    // a bar of 0.9 em right after the character, its foot 0.1 em above the character's lower edge
+    // Set a bar of 0.9 em right after the character, its foot 0.1 em above the character's lower edge
     bar.style.transform = `translate(${r.right - b.left + size * 0.12}px, ${r.bottom - b.top - size}px)`
   })
 

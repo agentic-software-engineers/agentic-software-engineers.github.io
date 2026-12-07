@@ -26,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    // the provider sets the theme class on this element
+    // Let the provider set the theme class on this element
     <html lang="en" className={`${GeistSans.variable} font-sans antialiased`} suppressHydrationWarning>
       <body className="flex min-h-svh flex-col">
         <Provider>{children}</Provider>

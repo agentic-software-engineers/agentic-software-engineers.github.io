@@ -16,6 +16,7 @@ import { markdownUrl, siteUrl, source } from "@/lib/source"
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params
   const page = source.getPage(params.slug)
+  // Show the not-found page for a path outside the docs
   if (!page) notFound()
 
   const MDX = page.data.body
@@ -24,7 +25,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     <DocsPage
       toc={page.data.toc}
       full={page.data.full}
-      // the links to the previous and next page read from the left, like the page
+      // Align the links to the previous and next page to the start, as the page reads
       footer={{ className: "[&_a]:text-start [&_a>div]:self-start" }}
     >
       <DocsTitle>{page.data.title}</DocsTitle>
@@ -36,7 +37,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
       <DocsBody>
         <MDX
           components={getMDXComponents({
-            // links to other pages can use relative file paths
+            // Resolve links to other pages from their relative file paths
             a: createRelativeLink(source, page),
           })}
         />
@@ -52,6 +53,7 @@ export async function generateStaticParams() {
 export async function generateMetadata(props: PageProps<"/docs/[[...slug]]">): Promise<Metadata> {
   const params = await props.params
   const page = source.getPage(params.slug)
+  // Show the not-found page for a path outside the docs
   if (!page) notFound()
 
   return {

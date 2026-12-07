@@ -2,15 +2,15 @@ import { llms, loader } from "fumadocs-core/source"
 import { defineDocs } from "fumadocs-mdx/macro"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
 
-// the site's address, for links that leave it, like the ones agents follow from llms.txt
+/** The site's address, for links that leave it, like the ones agents follow from llms.txt. */
 export const siteUrl = "https://agentic-software-engineers.com"
 
-/** the .md file of a docs page under /llms.mdx */
+/** The .md file of a docs page under /llms.mdx. */
 export function markdownUrl(url: string) {
   return `/llms.mdx${url.replace(/\/$/, "")}.md`
 }
 
-// the docs home lives here, each product's docs are copied in by scripts/products.mjs
+/** The docs home lives here, and each product's docs are copied in by scripts/products.mjs. */
 const docs = defineDocs({
   dir: "content/docs",
   docs: {
@@ -33,7 +33,7 @@ export const docsLlms = llms(source, {
   renderPage: async (page) => `# ${page.data.title} (${siteUrl}${page.url})
 
 ${await page.data.getText("processed")}`,
-  // link to the files under /llms.mdx, with the full address so agents can follow them
+  // Link to the files under /llms.mdx with the full address, so agents can follow them
   renderUrl: (item) =>
     /^\/.*\.(md|txt)$/.test(item.url) ? `${siteUrl}/llms.mdx${item.url}` : `${siteUrl}${item.url}`,
 })

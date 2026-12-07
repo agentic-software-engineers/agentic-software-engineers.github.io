@@ -18,9 +18,11 @@ function GitHubIcon(props: React.ComponentProps<"svg">) {
   )
 }
 
-// the one navbar of the landing page and the docs: the logo leading home and the site's links on the left, search,
-// GitHub and the light and dark switch on the right, aligned with the content column. Its bar spans the window. The
-// docs add their sidebar button at the right edge on phones.
+/**
+ * The one navbar of the landing page and the docs: the logo leading home and the site's links on the left, search,
+ * GitHub and the light and dark switch on the right, aligned with the content column. Its bar spans the window. The
+ * docs add their sidebar button at the right edge on phones.
+ */
 export function SiteHeader({ children }: { children?: React.ReactNode }) {
   const icon = buttonVariants({ variant: "ghost", size: "icon-sm" })
   return (
@@ -42,7 +44,7 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
             <GitHubIcon className="size-4" />
           </a>
           <ThemeSwitch className="max-md:hidden" />
-          {/* on phones the site's links, GitHub and the light and dark switch open from a menu */}
+          {/* Open the site's links, GitHub and the light and dark switch from a menu on phones */}
           <Popover>
             <PopoverTrigger aria-label="Menu" className={`${icon} md:hidden`}>
               <Menu className="size-4" />

@@ -1,4 +1,4 @@
-// the systems the docs write commands for. A coming one is listed and opens once it ships.
+/** The systems the docs write commands for. A coming one is listed and opens once it ships. */
 export const platforms = [
   { id: "debian", name: "Debian", arch: "amd64 and arm64" },
   { id: "macos", name: "macOS", arch: "amd64 and arm64" },
