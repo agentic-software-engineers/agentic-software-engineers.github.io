@@ -1,5 +1,7 @@
 import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
+
+import { source } from "@/lib/source"
 
 const org = "agentic-software-engineers"
 // each project ships in its own container, numbered like real ones (ISO 6346) under our owner code ASEU
@@ -79,16 +81,21 @@ function Container({ name, serial }: { name: string; serial: number }) {
   )
 }
 
+// each project's docs, which its container leads to
+function docs(repo: string) {
+  const page = source.getPage([repo])
+  if (!page) throw new Error(`docs for ${org}/${repo} are missing under /docs/${repo}`)
+  return page.url
+}
+
 export async function Projects() {
-  const items = await Promise.all(
-    projects.map(async (p) => ({ ...p, href: `https://github.com/${org}/${p.repo}`, description: await description(p.repo) })),
-  )
+  const items = await Promise.all(projects.map(async (p) => ({ ...p, href: docs(p.repo), description: await description(p.repo) })))
   return (
     <section id="projects" className="mx-auto w-full max-w-(--fd-layout-width) scroll-mt-(--site-nav) px-4 py-24">
       <h2 className="text-3xl font-semibold tracking-tight">Projects</h2>
       <div className="mt-12 grid gap-x-24 gap-y-14 lg:grid-cols-2">
         {items.map((project) => (
-          <Link key={project.name} href={project.href} target="_blank" rel="noreferrer"
+          <Link key={project.name} href={project.href}
             className="group block rounded-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
             <div className="transition-transform duration-200 group-hover:-translate-y-0.5">
               <Container name={project.name} serial={project.serial} />
@@ -98,7 +105,7 @@ export async function Projects() {
               {project.description.split(" ").slice(0, -1).join(" ")}{" "}
               <span className="whitespace-nowrap">
                 {project.description.split(" ").at(-1)}
-                <ArrowUpRight aria-hidden="true" className="ml-1 inline size-4 -translate-y-px align-middle text-foreground" />
+                <ArrowRight aria-hidden="true" className="ml-1 inline size-4 -translate-y-px align-middle text-foreground" />
               </span>
             </p>
           </Link>
