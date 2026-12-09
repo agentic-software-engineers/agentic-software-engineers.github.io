@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils"
 const HAS_SEGMENTER = typeof Intl !== "undefined" && "Segmenter" in Intl
 
 const splitIntoCharacters = (text: string): string[] => {
+  // Split into graphemes where the runtime segments text
   if (HAS_SEGMENTER) {
     const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" })
     return Array.from(segmenter.segment(text), ({ segment }) => segment)
@@ -27,17 +28,23 @@ const splitIntoCharacters = (text: string): string[] => {
 }
 
 const extractTextFromChildren = (children: React.ReactNode): string => {
+  // Read an empty node as empty text
   if (children == null) return ""
+  // Take a string as it stands
   if (typeof children === "string") return children
+  // Write a number out as its digits
   if (typeof children === "number") return String(children)
 
+  // Join the text of every child in a list
   if (Array.isArray(children)) {
     return children.map(extractTextFromChildren).join("")
   }
 
+  // Read an element through its children
   if (React.isValidElement(children)) {
     const props = children.props as Record<string, unknown>
     const childText = props.children as React.ReactNode
+    // Descend into the children the element holds
     if (childText != null) {
       return extractTextFromChildren(childText)
     }
@@ -69,9 +76,9 @@ interface Text3DFlipProps {
   staggerFrom?: "first" | "last" | "center" | number | "random"
   transition?: ValueAnimationTransition | AnimationOptions
   rotateDirection?: "top" | "right" | "bottom" | "left"
-  /** flips once on mount */
+  /** Flips once on mount. */
   play?: boolean
-  /** stays on the second face after flipping */
+  /** Stays on the second face after flipping. */
   stay?: boolean
 }
 
@@ -122,6 +129,7 @@ const Text3DFlip = ({
 
   const charOffsets = useMemo(() => {
     const offsets = [0]
+    // Record where each word's characters start
     for (const word of characters) {
       offsets.push(offsets.at(-1)! + word.characters.length)
     }
@@ -130,13 +138,17 @@ const Text3DFlip = ({
 
   const getStaggerDelay = useCallback(
     (index: number, totalChars: number) => {
+      // Delay each character by its place from the first
       if (staggerFrom === "first") return index * staggerDuration
+      // Delay each character by its place from the last
       if (staggerFrom === "last")
         return (totalChars - 1 - index) * staggerDuration
+      // Delay each character by its distance from the middle
       if (staggerFrom === "center") {
         const center = Math.floor(totalChars / 2)
         return Math.abs(center - index) * staggerDuration
       }
+      // Delay each character by its distance from a random one
       if (staggerFrom === "random") {
         const randomIndex = Math.floor(Math.random() * totalChars)
         return Math.abs(randomIndex - index) * staggerDuration
@@ -147,6 +159,7 @@ const Text3DFlip = ({
   )
 
   const handleHoverStart = useCallback(async () => {
+    // Let a running flip finish before the next one starts
     if (isAnimatingRef.current) return
     isAnimatingRef.current = true
 
@@ -169,6 +182,7 @@ const Text3DFlip = ({
         }
       )
 
+      // Keep the second face when the flip stays or the component has unmounted
       if (!isMountedRef.current || stay) return
 
       await animate(
@@ -177,14 +191,16 @@ const Text3DFlip = ({
         { duration: 0 }
       )
     } finally {
+      // Free the flip for the next start while the component is mounted
       if (isMountedRef.current) {
         isAnimatingRef.current = false
       }
     }
   }, [characters, transition, getStaggerDelay, rotationTransform, animate, stay])
 
-  // with play, it flips by itself once it is on screen
+  // Flip by itself once on screen when played
   useEffect(() => {
+    // Start the flip when play is set
     if (play) void handleHoverStart()
   }, [play, handleHoverStart])
 

@@ -8,9 +8,11 @@ import { available, platforms } from "@/lib/platforms"
 const KEY = "platform"
 const ids = available.map((platform) => platform.id)
 
-// before the page paints, the chosen platform goes onto the page: the saved choice, else the visitor's own system,
-// else the first one. Content for a platform shows while that platform is chosen, and the first platform's content
-// shows until a choice is made.
+/**
+ * Before the page paints, the chosen platform goes onto the page: the saved choice, else the visitor's own system,
+ * else the first one. Content for a platform shows while that platform is chosen, and the first platform's content
+ * shows until a choice is made.
+ */
 const choose = `(() => {
   const ids = ${JSON.stringify(ids)}
   let id = null
@@ -34,12 +36,12 @@ export function PlatformScript() {
   )
 }
 
-// a block of content for some platforms, named by their ids
+/** A block of content for some platforms, named by their ids. */
 export function Platform({ only, children }: { only: string; children: React.ReactNode }) {
   return <div data-only={only}>{children}</div>
 }
 
-// the chosen platform's name, inside a sentence
+/** The chosen platform's name, inside a sentence. */
 export function PlatformName() {
   return platforms.map((platform) => (
     <span key={platform.id} data-only={platform.id}>
@@ -55,7 +57,7 @@ function select(id: string) {
   } catch {}
 }
 
-// the selector at the top of the docs sidebar: the chosen platform, and the list to choose from
+/** The selector at the top of the docs sidebar: the chosen platform, and the list to choose from. */
 export function PlatformSelect() {
   return (
     <Popover>

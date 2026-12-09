@@ -6,7 +6,7 @@ import Text3DFlip from "@/components/ui/text-3d-flip"
 
 import { ease, STAGGER, YEAR_AT, YEARS, YIELD } from "./timeline"
 
-// phones lay each year out on two lines: the year big on its own line, the question under it
+/** Phones lay each year out on two lines: the year big on its own line, the question under it. */
 function useNarrow() {
   return useSyncExternalStore(
     (on) => {
@@ -21,20 +21,20 @@ function useNarrow() {
 
 type Year = readonly [string, string]
 
-// one year's line, sized and faded by how far back it has gone. A held line keeps the same room, unseen.
+/** One year's line, sized and faded by how far back it has gone. A held line keeps the same room, unseen. */
 function YearLine({ entry: [year, question], index, time, narrow, still, held }: {
   entry: Year; index: number; time: number; narrow: boolean; still: boolean; held?: boolean
 }) {
-  // how far back this year has gone: one step for each year after it
+  // Count how far back this year has gone, one step for each year after it
   const age = YEAR_AT.slice(index + 1).reduce((sum, at) => sum + ease((time - at + YIELD) / 500), 0)
   const first = Math.min(1, age)
   const far = 1 / (1 + (narrow ? 0.4 : 0.9) * Math.max(0, age - 1))
   const yearSize = (narrow ? 84 + (18 - 84) * first : 56 / (1 + 0.9 * first)) * far
   const questionSize = (narrow ? 40 + (18 - 40) * first : 56 / (1 + 0.9 * first)) * far
-  // a new year opens its room first, which pushes the ones before it up
+  // Open a new year's room first, which pushes the ones before it up
   const open = ease((time - YEAR_AT[index] + YIELD) / YIELD)
   const gap = narrow ? 22 : 14
-  // each text rolls in letter by letter like turning cubes, and before its turn it holds its room, hidden
+  // Roll each text in letter by letter like turning cubes, and hold its room hidden before its turn
   const flip = (text: string, className: string, from: number) =>
     still || held ? <span className={className}>{text}</span> : time < from ? <span className="invisible">{text}</span> : (
       <Text3DFlip as="span" play stay rotateDirection="top" staggerDuration={STAGGER / 1000} className="justify-center whitespace-nowrap"
@@ -57,9 +57,11 @@ function YearLine({ entry: [year, question], index, time, narrow, still, held }:
   )
 }
 
-// the years one after another, the question right after its year as one flow, while the years before it shrink,
-// dim and blur into the background. They are held once more below the newest, unseen, so the newest stands in the
-// middle.
+/**
+ * The years one after another, the question right after its year as one flow, while the years before it shrink,
+ * dim and blur into the background. They are held once more below the newest, unseen, so the newest stands in the
+ * middle.
+ */
 export function Years({ time, still }: { time: number; still: boolean }) {
   const narrow = useNarrow()
   const shown = YEARS.filter((_, i) => time >= YEAR_AT[i] - YIELD)

@@ -13,7 +13,7 @@ import {
 } from "fumadocs-ui/components/dialog/search"
 import { useStaticSearch } from "fumadocs-core/search/client"
 
-// search runs in the browser, on the index the build wrote to /api/search
+/** Search runs in the browser, on the index the build wrote to /api/search. */
 export function DocsSearch(props: SharedProps) {
   const search = useStaticSearch()
 
