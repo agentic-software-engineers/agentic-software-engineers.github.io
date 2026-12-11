@@ -9,7 +9,9 @@ export type Row = { cells: ReactElement[] } | { group: string }
 
 // a table that compares things side by side: the row labels, then one column for each thing. A menu above it
 // chooses the things to show. On phones the menu spans the table.
-export function CompareTable({ names, header, rows }: { names: string[]; header: ReactElement[]; rows: Row[] }) {
+export function CompareTable({ names, header, rows, legend }: {
+  names: string[]; header: ReactElement[]; rows: Row[]; legend: { name: string; icon: ReactElement }[]
+}) {
   const [shown, setShown] = useState(() => names.map(() => true))
   const count = shown.filter(Boolean).length
   // the label column, and each thing chosen
@@ -67,6 +69,17 @@ export function CompareTable({ names, header, rows }: { names: string[]; header:
           </tbody>
         </table>
       </div>
+      {/* what each mark in the table means */}
+      {legend.length > 0 && (
+        <ul className="not-prose mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-fd-muted-foreground">
+          {legend.map(({ name, icon }) => (
+            <li key={name} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="inline-flex">{icon}</span>
+              {name}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
