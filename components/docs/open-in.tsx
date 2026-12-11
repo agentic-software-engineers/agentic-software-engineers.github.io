@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "fumadocs-ui/components/
 import { cn } from "@/lib/utils"
 
 /** Opens the page in an AI assistant with a prompt to read it, as Fumadocs' page actions do. */
-export function OpenIn({ pageUrl }: { pageUrl: string }) {
+export function OpenIn({ pageUrl, className }: { pageUrl: string; className?: string }) {
   const prompt = `Read ${pageUrl}, I want to ask questions about it.`
   const items = [
     {
@@ -38,6 +38,7 @@ export function OpenIn({ pageUrl }: { pageUrl: string }) {
         className={cn(
           buttonVariants({ variant: "secondary", size: "sm" }),
           "gap-2 data-[state=open]:bg-fd-accent data-[state=open]:text-fd-accent-foreground",
+          className,
         )}
       >
         Open

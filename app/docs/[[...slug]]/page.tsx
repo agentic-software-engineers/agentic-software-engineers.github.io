@@ -30,9 +30,10 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
+      {/* the page actions, sharing the full width on phones */}
       <div className="flex flex-row items-center gap-2 border-b pb-6">
-        <MarkdownCopyButton markdownUrl={markdownUrl(page.url)} />
-        <OpenIn pageUrl={`${siteUrl}${page.url}`} />
+        <MarkdownCopyButton markdownUrl={markdownUrl(page.url)} className="max-md:flex-1" />
+        <OpenIn pageUrl={`${siteUrl}${page.url}`} className="max-md:flex-1" />
       </div>
       <DocsBody>
         <MDX
