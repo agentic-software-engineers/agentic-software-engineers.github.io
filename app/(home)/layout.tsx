@@ -1,7 +1,7 @@
 import { HomeLayout } from "fumadocs-ui/layouts/home"
 
 import { Footer } from "@/components/home/footer"
-import { baseOptions } from "@/lib/layout.shared"
+import { baseOptions } from "@/app/layout.shared"
 
 /** The landing page: the site's navbar, its sections as wide as the docs, and the footer. */
 export default function Layout({ children }: LayoutProps<"/">) {
