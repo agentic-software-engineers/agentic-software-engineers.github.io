@@ -2,7 +2,7 @@
 
 import { RootProvider } from "fumadocs-ui/provider/next"
 
-import { DocsSearch } from "@/components/docs/search"
+import { DocsSearch } from "@/components/search"
 
 /** Theme and search for both sites: dark by default, the docs' static search on every page. */
 export function Provider({ children }: { children: React.ReactNode }) {

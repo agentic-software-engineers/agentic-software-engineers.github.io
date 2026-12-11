@@ -3,7 +3,7 @@ import { SidebarTrigger } from "fumadocs-ui/layouts/notebook/slots/sidebar"
 import { PanelLeft } from "lucide-react"
 
 import { PlatformScript, PlatformSelect } from "@/components/docs/platform"
-import { baseOptions } from "@/lib/layout.shared"
+import { baseOptions } from "@/app/layout.shared"
 import { source } from "@/lib/source"
 
 /**
