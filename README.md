@@ -12,7 +12,7 @@
 <h1 align="center">Website</h1>
 
 <p align="center">
-  <b>One home. Every product. All the docs.</b>
+  <b>Add the page. Push the code. Get the site.</b>
 </p>
 
 The site at [agentic-software-engineers.com](https://agentic-software-engineers.com), with every product and its docs.
