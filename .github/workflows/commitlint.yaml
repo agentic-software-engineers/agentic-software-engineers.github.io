@@ -31,7 +31,7 @@ jobs:
           --from ${{ github.event.pull_request.base.sha }}
           --to ${{ github.event.pull_request.head.sha }}
 
-      # lint the pull request's title, which a squash merge lands on main and release-please reads
+      # lint the pull request's title, which a squash merge lands on main
       - name: Lint the title
         env:
           TITLE: ${{ github.event.pull_request.title }}
