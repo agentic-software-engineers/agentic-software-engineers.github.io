@@ -11,6 +11,7 @@ import { createRelativeLink } from "fumadocs-ui/mdx"
 
 import { getMDXComponents } from "@/components/docs/mdx"
 import { OpenIn } from "@/components/docs/open-in"
+import { PlatformTabs } from "@/components/docs/platform"
 import { markdownUrl, siteUrl, source } from "@/lib/source"
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
@@ -20,6 +21,8 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   if (!page) notFound()
 
   const MDX = page.data.body
+  // Offer the platform tabs on pages with content for one platform
+  const platformed = /<Platform(Name)?\b/.test(await page.data.getText("raw"))
 
   return (
     <DocsPage
@@ -30,10 +33,13 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
-      {/* the page actions, sharing the full width on phones */}
-      <div className="flex flex-row items-center gap-2 border-b pb-6">
-        <MarkdownCopyButton markdownUrl={markdownUrl(page.url)} className="max-md:flex-1" />
-        <OpenIn pageUrl={`${siteUrl}${page.url}`} className="max-md:flex-1" />
+      {/* the page actions, sharing the full width on phones, and the platform tabs below them */}
+      <div className={platformed ? "flex flex-col gap-4" : "border-b pb-6"}>
+        <div className="flex flex-row items-center gap-2">
+          <MarkdownCopyButton markdownUrl={markdownUrl(page.url)} className="max-md:flex-1" />
+          <OpenIn pageUrl={`${siteUrl}${page.url}`} className="max-md:flex-1" />
+        </div>
+        {platformed && <PlatformTabs />}
       </div>
       <DocsBody>
         <MDX
