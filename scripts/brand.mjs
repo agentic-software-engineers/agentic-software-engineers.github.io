@@ -1,10 +1,11 @@
 /**
  * Brings the ASE brand into the site: takes artwork at the commit scripts/artwork.commit names, in the checkout in
  * .artwork (CI places one there). It copies each font its style/tokens.json names into app/fonts, with the faces and
- * the font variables the site's theme reads, and the ASE lockup in its light and dark variants into public/brand.
+ * the font variables the site's theme reads, the ASE lockup in its light and dark variants into public/brand, and each
+ * project's mark into public/brand/marks.
  */
 import { execFileSync } from "node:child_process"
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { basename } from "node:path"
 
 const checkout = ".artwork"
@@ -59,3 +60,11 @@ rmSync(lockup, { recursive: true, force: true })
 mkdirSync(lockup, { recursive: true })
 for (const theme of ["dark", "light"]) copyFileSync(`${checkout}/ase/logo/lockup/${theme}.svg`, `${lockup}/${theme}.svg`)
 console.log(`lockup: dark and light copied to ${lockup} from artwork ${commit.slice(0, 7)}`)
+
+// Bring each project's mark, named after the project, for the docs sidebar
+const marks = "public/brand/marks"
+rmSync(marks, { recursive: true, force: true })
+mkdirSync(marks, { recursive: true })
+const projects = readdirSync(checkout).filter((name) => existsSync(`${checkout}/${name}/logo/mark/color.svg`))
+for (const project of projects) copyFileSync(`${checkout}/${project}/logo/mark/color.svg`, `${marks}/${project}.svg`)
+console.log(`marks: ${projects.join(", ")} copied to ${marks} from artwork ${commit.slice(0, 7)}`)
