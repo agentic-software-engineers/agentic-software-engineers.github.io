@@ -9,7 +9,7 @@
   <img src="https://raw.githubusercontent.com/agentic-software-engineers/artwork/main/projects/website/logo/mark/color.svg" alt="Website logo" width="170">
 </p>
 
-<h1 align="center">Website</h1>
+<h1 align="center">website</h1>
 
 <p align="center">
   <b>Add the page. Push the code. Get the site.</b>
