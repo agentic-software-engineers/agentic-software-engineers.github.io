@@ -1,7 +1,7 @@
 /**
- * Brings the ASE fonts into app/fonts: takes the artwork checkout in .artwork (CI places one there), or clones
- * artwork's main branch, copies each font its style/tokens.json names, and writes the faces and the font variables
- * the site's theme reads.
+ * Brings the ASE fonts into app/fonts: takes artwork at the commit scripts/artwork.commit names, in the checkout in
+ * .artwork (CI places one there), copies each font its style/tokens.json names, and writes the faces and the font
+ * variables the site's theme reads.
  */
 import { execFileSync } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -9,10 +9,25 @@ import { basename } from "node:path"
 
 const checkout = ".artwork"
 const target = "app/fonts"
+const commit = readFileSync("scripts/artwork.commit", "utf8").trim()
 
-// Take the checkout CI placed, or clone artwork's main branch
+// Take the checkout CI placed, or bring artwork to the pinned commit
+const git = (...args) => execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8", stdio: "pipe" }).trim()
 if (!existsSync(checkout)) {
-  execFileSync("git", ["clone", "--depth", "1", "https://github.com/agentic-software-engineers/artwork.git", checkout], { stdio: "inherit" })
+  execFileSync("git", ["init", "--quiet", checkout])
+  git("remote", "add", "origin", "https://github.com/agentic-software-engineers/artwork.git")
+}
+// A fresh checkout has no commit yet, and reads as one to bring in
+const head = () => {
+  try {
+    return git("rev-parse", "HEAD")
+  } catch {
+    return ""
+  }
+}
+if (head() !== commit) {
+  git("fetch", "--quiet", "--depth", "1", "origin", commit)
+  git("checkout", "--quiet", "--detach", commit)
 }
 
 const { fonts } = JSON.parse(readFileSync(`${checkout}/style/tokens.json`, "utf8"))
@@ -36,4 +51,4 @@ for (const [role, font] of Object.entries(fonts)) {
 }
 
 writeFileSync(`${target}/fonts.css`, `/* Written by scripts/brand.mjs from artwork's style/tokens.json */\n\n${faces.join("\n\n")}\n\n:root {\n${variables.join("\n")}\n}\n`)
-console.log(`fonts: ${Object.values(fonts).map((font) => font.family).join(", ")} copied to ${target}`)
+console.log(`fonts: ${Object.values(fonts).map((font) => font.family).join(", ")} copied to ${target} from artwork ${commit.slice(0, 7)}`)

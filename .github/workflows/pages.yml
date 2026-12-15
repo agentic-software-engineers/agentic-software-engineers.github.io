@@ -19,10 +19,15 @@ jobs:
         with:
           persist-credentials: false
 
-      # check out artwork, whose style tokens name the site's fonts
+      # read the artwork commit the site is pinned to
+      - id: artwork
+        run: echo "commit=$(cat scripts/artwork.commit)" >> "${GITHUB_OUTPUT}"
+
+      # check out artwork at that commit, whose style tokens name the site's fonts
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: agentic-software-engineers/artwork
+          ref: ${{ steps.artwork.outputs.commit }}
           path: .artwork
           persist-credentials: false
 
