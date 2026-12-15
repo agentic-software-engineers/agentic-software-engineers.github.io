@@ -4,6 +4,8 @@ import { llms, loader } from "fumadocs-core/source"
 import { defineDocs } from "fumadocs-mdx/macro"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
 
+import { SimpleIcon } from "@/components/docs/simple-icon"
+
 /** The site's address, for links that leave it, like the ones agents follow from llms.txt. */
 export const siteUrl = "https://agentic-software-engineers.com"
 
@@ -37,6 +39,11 @@ export const source = loader({
           const mark = `/brand/marks/${folderPath}.svg`
           if (folderPath.includes("/") || !existsSync(`public${mark}`)) return node
           return { ...node, icon: createElement("img", { src: mark, alt: "", className: "size-4" }) }
+        },
+        // Lead a page with the tool's mark its frontmatter names as simple-icons:<slug>
+        file(node) {
+          if (typeof node.icon !== "string" || !node.icon.startsWith("simple-icons:")) return node
+          return { ...node, icon: createElement(SimpleIcon, { slug: node.icon.slice("simple-icons:".length) }) }
         },
       },
     },
