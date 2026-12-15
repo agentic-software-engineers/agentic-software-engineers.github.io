@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs"
+import { createElement } from "react"
 import { llms, loader } from "fumadocs-core/source"
 import { defineDocs } from "fumadocs-mdx/macro"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
@@ -27,6 +29,18 @@ const docs = defineDocs({
 export const source = loader({
   baseUrl: "/docs",
   source: docs.toFumadocsSource(),
+  plugins: [
+    {
+      transformPageTree: {
+        // Lead each project's folder with the project's mark, which scripts/brand.mjs brings from artwork
+        folder(node, folderPath) {
+          const mark = `/brand/marks/${folderPath}.svg`
+          if (folderPath.includes("/") || !existsSync(`public${mark}`)) return node
+          return { ...node, icon: createElement("img", { src: mark, alt: "", className: "size-4" }) }
+        },
+      },
+    },
+  ],
 })
 
 export const docsLlms = llms(source, {
