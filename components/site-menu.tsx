@@ -16,36 +16,12 @@ import { ThemeSwitch } from "fumadocs-ui/layouts/shared/slots/theme-switch"
 import { site } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
-export function GitHubIcon(props: React.ComponentProps<"svg">) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3" />
-    </svg>
-  )
-}
-
 /** The button that opens the site's menu on phones, the same on every page. */
 export function MenuTrigger({ className }: { className?: string }) {
   return (
     <SidebarTrigger aria-label="Menu" className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), className)}>
       <Menu className="size-4" />
     </SidebarTrigger>
-  )
-}
-
-/**
- * The foot of the site's menu and of the docs sidebar: GitHub, and the light, dark and system switch, which the navbar
- * carries itself from the medium breakpoint up.
- */
-export function MenuFooter() {
-  return (
-    <div className="flex items-center border-t px-4 py-2.5 text-fd-muted-foreground">
-      <a href={site.links.github} target="_blank" rel="noreferrer" aria-label="GitHub"
-        className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
-        <GitHubIcon className="size-4" />
-      </a>
-      <ThemeSwitch mode="light-dark-system" className="ms-auto md:hidden" />
-    </div>
   )
 }
 
@@ -62,7 +38,7 @@ function HomeMenuLinks() {
 
 /**
  * The landing page's menu on phones: the drawer the docs open from the right, as Fumadocs draws it, carrying the site's
- * links, with its foot below them.
+ * links and the theme switch.
  */
 export function HomeMenu({ children }: { children: React.ReactNode }) {
   return (
@@ -79,7 +55,10 @@ export function HomeMenu({ children }: { children: React.ReactNode }) {
         <SidebarViewport>
           <HomeMenuLinks />
         </SidebarViewport>
-        <MenuFooter />
+        {/* The light, dark and system switch at the foot, as Fumadocs ends the docs drawer */}
+        <div className="flex flex-row items-center justify-end border-t p-4 pt-2 text-fd-muted-foreground">
+          <ThemeSwitch mode="light-dark-system" />
+        </div>
       </SidebarDrawerContent>
     </SidebarProvider>
   )

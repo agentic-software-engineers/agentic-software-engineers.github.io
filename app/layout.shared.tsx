@@ -10,6 +10,7 @@ import { site } from "@/lib/site"
 export function baseOptions({ sidebar = false }: { sidebar?: boolean } = {}): BaseLayoutProps {
   return {
     nav: { component: <SiteHeader sidebar={sidebar} /> },
+    themeSwitch: { mode: "light-dark-system" },
     links: [
       ...site.nav.filter((item) => item.url !== "/docs").map((item) => ({ ...item, on: "menu" as const })),
       { type: "custom", on: "menu", children: <hr className="mx-2 -mt-1.5" /> },

@@ -1,6 +1,6 @@
 import { HomeLayout } from "fumadocs-ui/layouts/home"
 
-import { Footer } from "@/components/home/footer"
+import { SiteFooter } from "@/components/site-footer"
 import { HomeMenu } from "@/components/site-menu"
 import { baseOptions } from "@/app/layout.shared"
 
@@ -10,7 +10,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
     <HomeMenu>
       <HomeLayout {...baseOptions()} className="[--fd-layout-width:1200px]">
         {children}
-        <Footer />
+        <SiteFooter />
       </HomeLayout>
     </HomeMenu>
   )
