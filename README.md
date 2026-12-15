@@ -14,5 +14,3 @@
 <p align="center">
   <b>Add the page. Push the code. Get the site.</b>
 </p>
-
-The site at [agentic-software-engineers.com](https://agentic-software-engineers.com), with every product and its docs.
