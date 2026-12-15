@@ -1,7 +1,7 @@
 /**
- * Brings the ASE fonts into app/fonts: takes artwork at the commit scripts/artwork.commit names, in the checkout in
- * .artwork (CI places one there), copies each font its style/tokens.json names, and writes the faces and the font
- * variables the site's theme reads.
+ * Brings the ASE brand into the site: takes artwork at the commit scripts/artwork.commit names, in the checkout in
+ * .artwork (CI places one there). It copies each font its style/tokens.json names into app/fonts, with the faces and
+ * the font variables the site's theme reads, and the ASE lockup in its light and dark variants into public/brand.
  */
 import { execFileSync } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -52,3 +52,10 @@ for (const [role, font] of Object.entries(fonts)) {
 
 writeFileSync(`${target}/fonts.css`, `/* Written by scripts/brand.mjs from artwork's style/tokens.json */\n\n${faces.join("\n\n")}\n\n:root {\n${variables.join("\n")}\n}\n`)
 console.log(`fonts: ${Object.values(fonts).map((font) => font.family).join(", ")} copied to ${target} from artwork ${commit.slice(0, 7)}`)
+
+// Bring the ASE lockup, the mark with its lettering, for the light and the dark theme
+const lockup = "public/brand/lockup"
+rmSync(lockup, { recursive: true, force: true })
+mkdirSync(lockup, { recursive: true })
+for (const theme of ["dark", "light"]) copyFileSync(`${checkout}/ase/logo/lockup/${theme}.svg`, `${lockup}/${theme}.svg`)
+console.log(`lockup: dark and light copied to ${lockup} from artwork ${commit.slice(0, 7)}`)
