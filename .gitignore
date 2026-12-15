@@ -38,6 +38,10 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# brand
+/.artwork/
+/app/fonts/
+
 # fumadocs
 /.products/
 /content/docs/*/

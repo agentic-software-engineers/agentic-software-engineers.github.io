@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { GeistSans } from "geist/font/sans"
 
 import { Provider } from "@/components/provider"
 
@@ -27,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     // Let the provider set the theme class on this element
-    <html lang="en" className={`${GeistSans.variable} font-sans antialiased`} suppressHydrationWarning>
+    <html lang="en" className="font-sans antialiased" suppressHydrationWarning>
       <body className="flex min-h-svh flex-col">
         <Provider>{children}</Provider>
       </body>
