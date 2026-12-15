@@ -2,5 +2,25 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>agentic-software-engineers/.github//renovate/default#v0.1.0"
+  ],
+  "customManagers": [
+    {
+      "description": "Artwork, pinned to the commit whose style tokens name the site's fonts.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/artwork\\.commit$/"],
+      "matchStrings": ["^(?<currentDigest>[0-9a-f]{40})\\s*$"],
+      "depNameTemplate": "artwork",
+      "packageNameTemplate": "https://github.com/agentic-software-engineers/artwork",
+      "currentValueTemplate": "main",
+      "datasourceTemplate": "git-refs"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Bring each new artwork commit in its own pull request, for a person to review how the site looks.",
+      "matchDepNames": ["artwork"],
+      "groupName": "artwork",
+      "automerge": false
+    }
   ]
 }
