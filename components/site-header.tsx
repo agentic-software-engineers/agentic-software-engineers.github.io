@@ -28,9 +28,10 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
   return (
     <header className="sticky top-(--fd-docs-row-1,0px) z-40 h-(--site-nav) [grid-area:header] layout:[--fd-header-height:var(--site-nav)] before:absolute before:inset-y-0 before:inset-x-[calc(50%-50vw)] before:-z-10 before:border-b before:bg-fd-background/80 before:backdrop-blur-lg">
       <nav className="mx-auto flex h-full w-full max-w-(--fd-layout-width) items-center gap-1 px-4">
-        <Link href="/" className="me-4 inline-flex items-center gap-2 font-semibold">
-          <Image src="/logo.svg" alt="" width={24} height={24} />
-          ASE
+        {/* The ASE lockup, in the variant that matches the theme */}
+        <Link href="/" aria-label="ASE" className="me-4 inline-flex items-center">
+          <Image src="/brand/lockup/light.svg" alt="" width={115} height={22} className="dark:hidden" />
+          <Image src="/brand/lockup/dark.svg" alt="" width={115} height={22} className="hidden dark:block" />
         </Link>
         {site.nav.map((item) => (
           <Link key={item.url} href={item.url} className="px-2.5 py-1.5 text-sm text-fd-muted-foreground transition-colors hover:text-fd-accent-foreground max-md:hidden">

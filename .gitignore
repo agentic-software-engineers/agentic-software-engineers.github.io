@@ -41,6 +41,7 @@ next-env.d.ts
 # brand
 /.artwork/
 /app/fonts/
+/public/brand/
 
 # fumadocs
 /.products/
