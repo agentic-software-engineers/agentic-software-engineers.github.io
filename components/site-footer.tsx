@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import { site } from "@/lib/site"
 
 function GitHubIcon(props: React.ComponentProps<"svg">) {
@@ -8,14 +10,19 @@ function GitHubIcon(props: React.ComponentProps<"svg">) {
   )
 }
 
-/** The foot every page ends with: the copyright, and GitHub at the right, the site's one link to it. */
+/** The foot every page ends with: the copyright and the privacy page, and GitHub at the right, the site's one link to it. */
 export function SiteFooter() {
   return (
     <footer className="border-t">
       <div className="mx-auto flex max-w-(--fd-layout-width) items-center justify-between px-4 py-8 text-sm text-muted-foreground">
-        <p>
-          © {new Date().getFullYear()} {site.name}
-        </p>
+        <div className="flex gap-4">
+          <p>
+            © {new Date().getFullYear()} {site.name}
+          </p>
+          <Link href="/privacy" className="transition-colors hover:text-fd-foreground">
+            Privacy
+          </Link>
+        </div>
         <a href={site.links.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="transition-colors hover:text-fd-foreground">
           <GitHubIcon className="size-4" />
         </a>
