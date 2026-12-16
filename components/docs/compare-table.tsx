@@ -38,7 +38,7 @@ export function CompareTable({ names, header, rows, legend }: {
                 onClick={() => toggle(i)}
                 className="group flex items-center gap-2.5 rounded-md px-3 py-2 text-start hover:bg-fd-accent disabled:opacity-50 disabled:hover:bg-transparent">
                 <span className="flex size-4 shrink-0 items-center justify-center rounded border group-aria-checked:border-fd-primary group-aria-checked:bg-fd-primary">
-                  <Check className="hidden size-3 text-fd-primary-foreground group-aria-checked:block" strokeWidth={3} />
+                  <Check className="hidden size-full text-fd-primary-foreground group-aria-checked:block" strokeWidth={3} />
                 </span>
                 {name}
               </button>

@@ -31,7 +31,7 @@ export function SiteHeader({ sidebar = false }: { sidebar?: boolean }) {
         ))}
         <div className="ms-auto flex items-center gap-1.5">
           <FullSearchTrigger hideIfDisabled className="w-56 rounded-xl ps-2.5 max-md:hidden" />
-          <SearchTrigger hideIfDisabled className="md:hidden" />
+          <SearchTrigger hideIfDisabled className="md:hidden [&_svg]:size-(--icon-size)" />
           <ThemeSwitch mode="light-dark-system" className="max-md:hidden" />
           <MenuTrigger className="md:hidden" />
         </div>

@@ -42,7 +42,7 @@ export function OpenIn({ pageUrl, className }: { pageUrl: string; className?: st
         )}
       >
         Open
-        <ChevronDown className="size-3.5 text-fd-muted-foreground" />
+        <ChevronDown className="size-4 text-fd-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent className="flex flex-col">
         {items.map((item) => (
@@ -55,7 +55,7 @@ export function OpenIn({ pageUrl, className }: { pageUrl: string; className?: st
           >
             {item.icon}
             {item.title}
-            <ExternalLinkIcon className="ms-auto size-3.5 text-fd-muted-foreground" />
+            <ExternalLinkIcon className="ms-auto size-4 text-fd-muted-foreground" />
           </a>
         ))}
       </PopoverContent>

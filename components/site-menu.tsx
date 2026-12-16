@@ -19,8 +19,8 @@ import { cn } from "@/lib/utils"
 /** The button that opens the site's menu on phones, the same on every page. */
 export function MenuTrigger({ className }: { className?: string }) {
   return (
-    <SidebarTrigger aria-label="Menu" className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), className)}>
-      <Menu className="size-4" />
+    <SidebarTrigger aria-label="Menu" className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "[&_svg]:size-(--icon-size)", className)}>
+      <Menu />
     </SidebarTrigger>
   )
 }
@@ -49,7 +49,7 @@ export function HomeMenu({ children }: { children: React.ReactNode }) {
         <div className="flex flex-col gap-3 p-4 pb-2">
           <SidebarTrigger
             className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "ms-auto text-fd-muted-foreground" })}>
-            <X />
+            <X className="size-4" />
           </SidebarTrigger>
         </div>
         <SidebarViewport>

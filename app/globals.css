@@ -142,6 +142,8 @@
   --wall-hole-depth: radial-gradient(circle at 50% 40%, #000 55%, #050808);
   --wall-crack: rgb(40 60 66 / 0.45);
   --wall-shard: linear-gradient(135deg, #46524f, #161b1c);
+  /* the size of every icon on the site */
+  --icon-size: 1rem;
   /* the height of the navbar both sites share, matching the layouts' header */
   --site-nav: 3.5rem;
 }
@@ -182,4 +184,20 @@
     padding-left: calc(var(--padding-left) + var(--wrap-indent));
     text-indent: calc(-1 * var(--wrap-indent));
   }
+}
+
+/* Fumadocs draws a few icons at 14 or 18 px. These bring them to the site's icon size: the theme switch, the docs
+   drawer, the breadcrumb and page actions above an article, and a code block's title bar with its file icon and copy
+   button. */
+[data-theme-toggle] svg,
+#nd-sidebar-mobile svg.lucide,
+#nd-page svg.lucide:not(.prose *),
+figure.shiki > div:first-child svg {
+  height: var(--icon-size);
+  width: var(--icon-size);
+}
+
+/* The theme switch keeps its buttons at their size around the icons. */
+[data-theme-toggle] button {
+  padding: calc((--spacing(6.5) - var(--icon-size)) / 2);
 }
