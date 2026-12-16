@@ -85,8 +85,8 @@ export function WallBurst({ time, aim }: { time: number; aim: Aim }) {
         <>
           <span aria-hidden="true" className="absolute rounded-full"
             style={{ ...at(aim, 0.5 + ease(after / 250) * 0.6), width: s * 2.2, height: s * 2.2, opacity: 0.8 * (1 - clamp(after / 500)),
-              background: "radial-gradient(circle, color-mix(in oklab, var(--ase-cyan), white 60%) 0%, color-mix(in oklab, var(--ase-cyan) 45%, transparent) 35%, transparent 68%)" }} />
-          <Image src="/logo.svg" alt="" aria-hidden="true" width={240} height={240} className="absolute z-20 drop-shadow-[0_0_18px_var(--ase-cyan)]"
+              background: "radial-gradient(circle, color-mix(in oklab, var(--ase-signal-teal), white 60%) 0%, color-mix(in oklab, var(--ase-signal-teal) 45%, transparent) 35%, transparent 68%)" }} />
+          <Image src="/logo.svg" alt="" aria-hidden="true" width={240} height={240} className="absolute z-20 drop-shadow-[0_0_18px_var(--ase-signal-teal)]"
             style={{ ...at(aim, 0.9 + Math.pow(toward, 2.4) * 24), width: s, height: s,
               opacity: 1 - clamp((toward - 0.82) / 0.18), filter: `blur(${clamp((toward - 0.6) / 0.4) * 8}px)` }} />
         </>
