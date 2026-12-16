@@ -87,14 +87,14 @@
 }
 
 .dark {
-  --background: #0d0f0f;
+  --background: var(--ase-harbor-night);
   --foreground: #f5fafa;
   --card: oklch(0.205 0.006 220);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
   --primary: var(--ase-signal-teal);
-  --primary-foreground: #0d0f0f;
+  --primary-foreground: var(--ase-harbor-night);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -126,7 +126,7 @@
   /* the shipping container: painted wall, steel rails and posts, roof, doors with locking bars, and the tall
      lettering of a brand painted on its side */
   --font-container: "Oswald Variable", ui-sans-serif, sans-serif;
-  --container-ink: #0d0f0f;
+  --container-ink: var(--ase-harbor-night);
   --container-ink-muted: #0d2a33;
   --container-rail: linear-gradient(#1f7fa8, #17668b);
   --container-post: linear-gradient(90deg, #1b6f96, #2589b5);
