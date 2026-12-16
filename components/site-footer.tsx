@@ -2,30 +2,34 @@ import Link from "next/link"
 
 import { site } from "@/lib/site"
 
-function GitHubIcon(props: React.ComponentProps<"svg">) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3" />
-    </svg>
-  )
-}
+const links = [
+  { text: "Docs", href: "/docs" },
+  { text: "Privacy", href: "/privacy" },
+  { text: "GitHub", href: site.links.github, external: true },
+]
 
-/** The foot every page ends with: the copyright and the privacy page, and GitHub at the right, the site's one link to it. */
+/**
+ * The foot every page ends with: the copyright and the site's links in one quiet row, stacked on phones, and below them
+ * the whole ASE lettering from artwork's lockup in the tide, standing on the bottom edge of the page.
+ */
 export function SiteFooter() {
   return (
     <footer className="border-t">
-      <div className="mx-auto flex max-w-(--fd-layout-width) items-center justify-between px-4 py-8 text-sm text-muted-foreground">
-        <div className="flex gap-4">
+      <div className="mx-auto max-w-(--fd-layout-width) px-6 pt-18 md:px-4 md:pt-28">
+        <div className="flex flex-col items-center gap-5 text-(length:--footer-link-size) tracking-(--footer-link-tracking) text-muted-foreground opacity-(--footer-link-opacity) md:flex-row md:justify-between">
           <p>
             © {new Date().getFullYear()} {site.name}
           </p>
-          <Link href="/privacy" className="transition-colors hover:text-fd-foreground">
-            Privacy
-          </Link>
+          <nav aria-label="Footer" className="flex gap-8 md:gap-10">
+            {links.map(({ text, href, external }) => (
+              <Link key={text} href={href} {...(external && { target: "_blank", rel: "noreferrer" })}
+                className="transition-colors hover:text-fd-foreground">
+                {text}
+              </Link>
+            ))}
+          </nav>
         </div>
-        <a href={site.links.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="transition-colors hover:text-fd-foreground">
-          <GitHubIcon className="size-4" />
-        </a>
+        <div aria-hidden="true" className="ase-lettering mt-14 w-full bg-(image:--ase-tide) opacity-(--footer-lettering-opacity) md:mt-22" />
       </div>
     </footer>
   )
