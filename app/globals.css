@@ -3,6 +3,7 @@
 @import "fumadocs-ui/css/shadcn.css";
 @import "fumadocs-ui/css/preset.css";
 @import "@fontsource-variable/oswald/wght.css";
+@import "./brand/colors.css";
 @import "./fonts/fonts.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -119,14 +120,9 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-/* ASE: the brand colours. Components take their colours from these names, and a dark page overrides the few that
-   differ below. */
+/* ASE: the brand colours and the tide gradient come from artwork through ./brand/colors.css. The scene colours below
+   join them, components take their colours from these names, and a dark page overrides the few that differ. */
 :root {
-  /* the logo's tide in artwork's names, from Signal Teal through Current Cyan to Ocean Blue */
-  --ase-signal-teal: #4bdfcb;
-  --ase-current-cyan: #27bbe5;
-  --ase-ocean-blue: #3798dc;
-  --ase-gradient: linear-gradient(135deg, var(--ase-signal-teal), var(--ase-current-cyan) 60%, var(--ase-ocean-blue));
   /* the shipping container: painted wall, steel rails and posts, roof, doors with locking bars, and the tall
      lettering of a brand painted on its side */
   --font-container: "Oswald Variable", ui-sans-serif, sans-serif;
