@@ -4,6 +4,7 @@
 @import "fumadocs-ui/css/preset.css";
 @import "@fontsource-variable/oswald/wght.css";
 @import "./brand/colors.css";
+@import "./brand/lettering.css";
 @import "./fonts/fonts.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -142,6 +143,11 @@
   --wall-hole-depth: radial-gradient(circle at 50% 40%, #000 55%, #050808);
   --wall-crack: rgb(40 60 66 / 0.45);
   --wall-shard: linear-gradient(135deg, #46524f, #161b1c);
+  /* the footer: its quiet links and the ASE lettering at the page's foot */
+  --footer-link-opacity: 0.85;
+  --footer-link-size: 0.8125rem;
+  --footer-link-tracking: 0.01em;
+  --footer-lettering-opacity: 0.7;
   /* the size of every icon on the site */
   --icon-size: 1rem;
   /* the height of the navbar both sites share, matching the layouts' header */
