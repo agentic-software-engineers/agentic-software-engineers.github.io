@@ -8,7 +8,7 @@ import { ANSWER, ANSWER_AT, answerShown, BREAK, CLAIM, CLAIM_AT, CLAIM_LEN, clai
 function Mark({ children, p }: { children: React.ReactNode; p: number }) {
   return (
     <span className="bg-no-repeat [box-decoration-break:clone]"
-      style={{ backgroundImage: "linear-gradient(var(--ase-cyan), var(--ase-cyan))", backgroundSize: `${ease(p) * 100}% 100%`,
+      style={{ backgroundImage: "linear-gradient(var(--ase-signal-teal), var(--ase-signal-teal))", backgroundSize: `${ease(p) * 100}% 100%`,
         ...(p > 0.5 ? { textShadow: "none" } : {}) }}>
       {children}
     </span>

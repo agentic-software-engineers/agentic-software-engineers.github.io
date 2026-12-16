@@ -63,7 +63,7 @@ function Container({ name, serial }: { name: string; serial: number }) {
 
       {/* Frame the side wall with its rails and corner posts, and paint the name and number on it */}
       <div className="relative flex aspect-[12/5] items-center justify-center px-8 text-center text-(--container-ink) md:px-12"
-        style={{ background: "var(--ase-gradient)" }}>
+        style={{ background: "var(--ase-tide)" }}>
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-(--rail) bg-(image:--container-rail)" />
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-(--rail) bg-(image:--container-rail)" />
         <span aria-hidden="true" className="absolute inset-y-0 left-0 w-(--post) bg-(image:--container-post)" />

@@ -1,8 +1,8 @@
 /**
  * Brings the ASE brand into the site: takes artwork at the commit scripts/artwork.commit names, in the checkout in
  * .artwork (CI places one there). It copies each font its style/tokens.json names into app/fonts, with the faces and
- * the font variables the site's theme reads, the ASE lockup in its light and dark variants into public/brand, and each
- * project's mark into public/brand/marks.
+ * the font variables the site's theme reads, the brand colours into app/brand, the ASE lockup in its light and dark
+ * variants into public/brand, and each project's mark into public/brand/marks.
  */
 import { execFileSync } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -53,6 +53,13 @@ for (const [role, font] of Object.entries(fonts)) {
 
 writeFileSync(`${target}/fonts.css`, `/* Written by scripts/brand.mjs from artwork's style/tokens.json */\n\n${faces.join("\n\n")}\n\n:root {\n${variables.join("\n")}\n}\n`)
 console.log(`fonts: ${Object.values(fonts).map((font) => font.family).join(", ")} copied to ${target} from artwork ${commit.slice(0, 7)}`)
+
+// Bring the brand colours and the tide gradient as artwork defines them
+const colors = "app/brand"
+rmSync(colors, { recursive: true, force: true })
+mkdirSync(colors, { recursive: true })
+copyFileSync(`${checkout}/colors/tokens.css`, `${colors}/colors.css`)
+console.log(`colors: tokens.css copied to ${colors}/colors.css from artwork ${commit.slice(0, 7)}`)
 
 // Bring the ASE lockup, the mark with its lettering, for the light and the dark theme
 const lockup = "public/brand/lockup"

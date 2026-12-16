@@ -3,6 +3,7 @@
 @import "fumadocs-ui/css/shadcn.css";
 @import "fumadocs-ui/css/preset.css";
 @import "@fontsource-variable/oswald/wght.css";
+@import "./brand/colors.css";
 @import "./fonts/fonts.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -92,7 +93,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: var(--ase-cyan);
+  --primary: var(--ase-signal-teal);
   --primary-foreground: #0d0f0f;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -119,14 +120,9 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
-/* ASE: the brand colours. Components take their colours from these names, and a dark page overrides the few that
-   differ below. */
+/* ASE: the brand colours and the tide gradient come from artwork through ./brand/colors.css. The scene colours below
+   join them, components take their colours from these names, and a dark page overrides the few that differ. */
 :root {
-  /* the logo's tide, from cyan to blue */
-  --ase-cyan: #4bdfcb;
-  --ase-sky: #27bbe5;
-  --ase-blue: #3798dc;
-  --ase-gradient: linear-gradient(135deg, var(--ase-cyan), var(--ase-sky) 60%, var(--ase-blue));
   /* the shipping container: painted wall, steel rails and posts, roof, doors with locking bars, and the tall
      lettering of a brand painted on its side */
   --font-container: "Oswald Variable", ui-sans-serif, sans-serif;
