@@ -1,6 +1,7 @@
 "use client"
 
 import type * as PageTree from "fumadocs-core/page-tree"
+import { createContext, use } from "react"
 import { usePathname } from "fumadocs-core/framework"
 import { Menu, X } from "lucide-react"
 import { buttonVariants } from "fumadocs-ui/components/ui/button"
@@ -35,16 +36,35 @@ export function MenuTrigger({ className }: { className?: string }) {
   )
 }
 
+/* The depth of a project's folder, inside Docs */
+const projectDepth = 2
+
 /* The rows of the menu, drawn as the Fumadocs docs sidebar draws its own, each level indented one step further. */
 const row = "relative flex flex-row items-center gap-2 rounded-lg p-2 text-start text-fd-muted-foreground wrap-anywhere [&_svg]:size-4 [&_svg]:shrink-0 transition-colors hover:bg-fd-accent/50 hover:text-fd-accent-foreground/80 hover:transition-none"
 const current = "data-[active=true]:bg-fd-primary/10 data-[active=true]:text-fd-primary data-[active=true]:hover:transition-colors"
-const marked = "data-[active=true]:before:absolute data-[active=true]:before:inset-y-2.5 data-[active=true]:before:inset-s-2.5 data-[active=true]:before:w-px data-[active=true]:before:bg-fd-primary data-[active=true]:before:content-['']"
-const indent = (depth: number) => ({ paddingInlineStart: `calc(${2 + 3 * depth} * var(--spacing))` })
+const marked = "data-[active=true]:before:absolute data-[active=true]:before:inset-y-2.5 data-[active=true]:before:inset-s-7 data-[active=true]:before:w-px data-[active=true]:before:bg-fd-primary data-[active=true]:before:content-['']"
+/* A project's pages start in line with the project's title after its mark, one step deeper than Fumadocs indents them */
+const indent = (level: number) => ({ paddingInlineStart: `calc(${2 + 3 * (level >= projectDepth ? level + 1 : level)} * var(--spacing))` })
+/* The folders on the way to the page shown stand out of the muted rows, and the project holding it is set as the card
+   Fumadocs' sidebar tabs set the chosen project in, so Docs, the project and the page read as one path. */
+const onPath = "font-medium text-fd-foreground"
+const project = "border bg-fd-secondary/50"
+
+/** Whether the folder around a row lies on the way to the page shown. */
+const OnPath = createContext(false)
+
+function Folder({ active = false, ...props }: React.ComponentProps<typeof SidebarFolder>) {
+  return (
+    <OnPath value={active}>
+      <SidebarFolder active={active} {...props} />
+    </OnPath>
+  )
+}
 
 function FolderContent({ children, ...props }: React.ComponentProps<typeof SidebarFolderContent>) {
   const depth = useFolderDepth()
   return (
-    <SidebarFolderContent {...props} className={cn("relative", depth === 1 && "before:absolute before:inset-y-1 before:inset-s-2.5 before:w-px before:bg-fd-border before:content-['']")}>
+    <SidebarFolderContent {...props} className={cn("relative", depth === projectDepth && "before:absolute before:inset-y-1 before:inset-s-7 before:w-px before:bg-fd-border before:content-['']")}>
       <div className="flex flex-col gap-0.5 pt-0.5">{children}</div>
     </SidebarFolderContent>
   )
@@ -52,17 +72,19 @@ function FolderContent({ children, ...props }: React.ComponentProps<typeof Sideb
 
 function FolderTrigger(props: React.ComponentProps<typeof SidebarFolderTrigger>) {
   const depth = useFolderDepth()
-  return <SidebarFolderTrigger {...props} className={cn(row, "w-full")} style={indent(depth - 1)} />
+  const active = use(OnPath)
+  return <SidebarFolderTrigger {...props} className={cn(row, "w-full", active && onPath, active && depth === projectDepth && project)} style={indent(depth - 1)} />
 }
 
 function FolderLink(props: React.ComponentProps<typeof SidebarFolderLink>) {
   const depth = useFolderDepth()
-  return <SidebarFolderLink {...props} className={cn(row, current, depth > 1 && marked, "w-full")} style={indent(depth - 1)} />
+  const active = use(OnPath)
+  return <SidebarFolderLink {...props} className={cn(row, current, active && onPath, active && depth === projectDepth && project, depth > projectDepth && marked, "w-full")} style={indent(depth - 1)} />
 }
 
 function Item({ className, ...props }: React.ComponentProps<typeof SidebarItem>) {
   const depth = useFolderDepth()
-  return <SidebarItem {...props} className={cn(row, current, depth >= 1 && marked, className)} style={indent(depth)} />
+  return <SidebarItem {...props} className={cn(row, current, depth >= projectDepth && marked, className)} style={indent(depth)} />
 }
 
 function Separator(props: React.ComponentProps<typeof SidebarSeparator>) {
@@ -71,7 +93,7 @@ function Separator(props: React.ComponentProps<typeof SidebarSeparator>) {
 }
 
 const PageTreeRows = createPageTreeRenderer({
-  SidebarFolder,
+  SidebarFolder: Folder,
   SidebarFolderContent: FolderContent,
   SidebarFolderLink: FolderLink,
   SidebarFolderTrigger: FolderTrigger,
@@ -99,12 +121,12 @@ export function SiteMenuDrawer({ tree }: { tree: PageTree.Root }) {
         <SidebarViewport>
           {site.nav.map((item) =>
             item.url === "/docs" ? (
-              <SidebarFolder key={item.url} defaultOpen={pathname.startsWith("/docs")}>
+              <Folder key={item.url} active={pathname.startsWith("/docs")}>
                 <FolderTrigger>{item.text}</FolderTrigger>
                 <FolderContent>
                   <PageTreeRows />
                 </FolderContent>
-              </SidebarFolder>
+              </Folder>
             ) : (
               <Item key={item.url} href={item.url} onClick={() => setOpen(false)}>
                 {item.text}
