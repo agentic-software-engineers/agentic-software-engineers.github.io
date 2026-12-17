@@ -146,7 +146,7 @@
   --hero-read: 1.4s;
   --hero-turn: 0.6s;
   --hero-year: clamp(5rem, 15vw, 11rem);
-  /* where the site's code lives, beside search: its width, the GitHub mark, the repository's name and its facts */
+  /* the project's repository: its width, the GitHub mark, the repository's name and its facts */
   --source-fact: 0.6875rem;
   --source-mark: 1.25rem;
   --source-name: 0.8125rem;
