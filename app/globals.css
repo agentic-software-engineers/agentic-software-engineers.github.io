@@ -121,7 +121,7 @@
 }
 
 /* ASE: the brand colours and the tide gradient come from artwork through ./brand/colors.css. The scene colours below
-   join them, components take their colours from these names, and a dark page overrides the few that differ. */
+   join them, and components take their colours from these names. */
 :root {
   /* the shipping container: painted wall, steel rails and posts, roof, doors with locking bars, and the tall
      lettering of a brand painted on its side */
@@ -137,21 +137,20 @@
   --container-hinge: #13506e;
   --container-casting: #134b66;
   --container-casting-hole: #071a24;
-  /* the wall the ship breaks through: the hole's rim and depth, the cracks, the pieces */
-  --wall-hole-rim: #9db0ae;
-  --wall-hole-depth: radial-gradient(circle at 50% 40%, #000 55%, #050808);
-  --wall-crack: rgb(40 60 66 / 0.45);
-  --wall-shard: linear-gradient(135deg, #46524f, #161b1c);
+  /* the hero: the size of its year, question and lockup, the time to read a year, to turn the drum, and to morph into
+     the lockup */
+  --hero-gap: 1.4rem;
+  --hero-lockup: clamp(16rem, 48vw, 36rem);
+  --hero-morph: 1.5s;
+  --hero-question: clamp(1.4rem, 3.2vw, 2.4rem);
+  --hero-read: 1.4s;
+  --hero-turn: 0.6s;
+  --hero-year: clamp(5rem, 15vw, 11rem);
   /* the size of every icon on the site */
   --icon-size: 1rem;
   /* the height of the navbar both sites share, matching the layouts' header, and of the footer, so a page starts and
      ends at the same height */
   --site-nav: 3.5rem;
-}
-
-/* the wall the ship breaks through, on a dark page */
-.dark {
-  --wall-crack: rgb(200 230 235 / 0.6);
 }
 
 @layer base {
@@ -166,10 +165,224 @@
   }
 }
 
-/* the typing caret */
-@keyframes caret {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+/* The hero plays once and rests. Every rule below states the resting picture, and each animation fills both ways, so
+   the film starts from its first frame and ends on that picture, which reduced motion shows straight away. A year's
+   moment on the timeline is its index --i times one step, a read and a turn. */
+.hero-morph,
+.drum-question {
+  --hero-step: calc(var(--hero-read) + var(--hero-turn));
+}
+
+.hero-morph {
+  --hero-tracking: -0.03em;
+  --hero-ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--hero-tracking);
+  line-height: 1;
+  /* the threshold joins the two blurred layers into one shape while they morph */
+  animation: hero-threshold var(--hero-morph) linear calc(var(--hero-read) + var(--i) * var(--hero-step));
+}
+
+.hero-morph > * {
+  grid-area: 1 / 1;
+}
+
+/* The drum seen at a slight angle, a face for each year's last digit, a quarter turn apart. */
+.drum-stage {
+  display: flex;
+  justify-content: center;
+  perspective: 900px;
+}
+
+.drum-angle {
+  --drum-radius: 0.5em;
+
+  display: flex;
+  align-items: center;
+  height: 1em;
+  font-size: var(--hero-year);
+  transform: rotateY(-12deg) rotateX(4deg);
+  transform-style: preserve-3d;
+}
+
+/* One tide runs across the whole year: the stem's three digits and the face in front share a gradient four digits
+   wide, each showing its own stretch of it. Tabular digits are one ch wide, less the tracking after each. */
+.drum-stem,
+.drum-face {
+  --drum-stem: calc(3ch + 3 * var(--hero-tracking));
+
+  background: var(--ase-tide) 0 0 / calc(var(--drum-stem) + 1ch) 100% no-repeat;
+  background-clip: text;
+  color: transparent;
+}
+
+.drum-face {
+  background-position-x: calc(-1 * var(--drum-stem));
+}
+
+.drum-roll {
+  position: relative;
+  width: 1ch;
+  height: 1em;
+  transform: translateZ(calc(-1 * var(--drum-radius)));
+  transform-style: preserve-3d;
+}
+
+.drum-turn {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(90deg);
+  transform-style: preserve-3d;
+  animation: drum-turn var(--hero-turn) var(--hero-ease) calc(var(--hero-read) + var(--i) * var(--hero-step)) both;
+}
+
+.drum-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  transform: rotateX(calc(var(--i) * -90deg)) translateZ(var(--drum-radius));
+  opacity: 0;
+  filter: blur(6px);
+  /* a face comes into focus with the turn that brings it to the front, blurs with the turn that takes it away, and
+     is gone with the next, before the drum brings it round again */
+  animation:
+    drum-arrive var(--hero-turn) linear calc(var(--hero-read) + (var(--i) - 1) * var(--hero-step)) both,
+    drum-leave var(--hero-turn) linear calc(var(--hero-read) + var(--i) * var(--hero-step)) forwards,
+    drum-gone var(--hero-turn) linear calc(var(--hero-read) + (var(--i) + 1) * var(--hero-step)) forwards;
+}
+
+.drum-face:first-child {
+  animation:
+    drum-leave var(--hero-turn) linear var(--hero-read) both,
+    drum-gone var(--hero-turn) linear calc(var(--hero-read) + var(--hero-step)) forwards;
+}
+
+.drum-face:last-child {
+  opacity: 1;
+  filter: none;
+  animation: drum-arrive var(--hero-turn) linear calc(var(--hero-read) + (var(--i) - 1) * var(--hero-step)) both;
+}
+
+/* The question stays flat and straight, and hands over to the next one in the middle of the turn. */
+.drum-question {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: var(--hero-question);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--foreground);
+  opacity: 0;
+  animation:
+    hero-fade calc(var(--hero-turn) / 2) linear calc(var(--hero-read) + (var(--i) - 1) * var(--hero-step) + var(--hero-turn) / 2) both,
+    hero-fade calc(var(--hero-turn) / 2) linear calc(var(--hero-read) + var(--i) * var(--hero-step)) reverse forwards;
+}
+
+.drum-question:first-child {
+  animation: hero-fade calc(var(--hero-turn) / 2) linear var(--hero-read) reverse both;
+}
+
+.drum-question:last-child {
+  opacity: 1;
+  animation: hero-fade calc(var(--hero-turn) / 2) linear calc(var(--hero-read) + (var(--i) - 1) * var(--hero-step) + var(--hero-turn) / 2) both;
+}
+
+/* The last year morphs into the ASE lockup: the two layers cross with blur under the threshold, which joins them into
+   one shape. The question stays outside, so the threshold leaves its small letters whole. */
+.hero-morph-from {
+  opacity: 0;
+  animation: hero-morph var(--hero-morph) linear calc(var(--hero-read) + var(--i) * var(--hero-step)) reverse both;
+}
+
+.hero-morph-to {
+  animation: hero-morph var(--hero-morph) linear calc(var(--hero-read) + var(--i) * var(--hero-step)) both;
+}
+
+@keyframes drum-turn {
+  from {
+    transform: rotateX(0deg);
+  }
+}
+
+/* A face is unseen until its turn begins, and once in front it stands sharp with no filter at all. */
+@keyframes drum-arrive {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@keyframes drum-leave {
+  from {
+    opacity: 1;
+    filter: none;
+  }
+  to {
+    opacity: 0.25;
+    filter: blur(6px);
+  }
+}
+
+@keyframes drum-gone {
+  from {
+    opacity: 0.25;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+/* The morph's curve, sampled: at fraction f a layer shows blur(8 / f - 8) and opacity f^0.4. */
+@keyframes hero-morph {
+  0% { opacity: 0; filter: blur(100px); }
+  10% { opacity: 0.4; filter: blur(72px); }
+  20% { opacity: 0.53; filter: blur(32px); }
+  30% { opacity: 0.62; filter: blur(18.7px); }
+  40% { opacity: 0.69; filter: blur(12px); }
+  50% { opacity: 0.76; filter: blur(8px); }
+  60% { opacity: 0.82; filter: blur(5.3px); }
+  70% { opacity: 0.87; filter: blur(3.4px); }
+  80% { opacity: 0.92; filter: blur(2px); }
+  90% { opacity: 0.96; filter: blur(0.9px); }
+  100% { opacity: 1; filter: blur(0); }
+}
+
+@keyframes hero-threshold {
+  from,
+  to {
+    filter: url(#hero-threshold) blur(0.6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* the film stops whole, over the rules for its first and last faces and questions */
+  .hero-morph,
+  .hero-morph *,
+  .drum-question {
+    animation: none !important;
+  }
 }
 
 /* Code shows each character as typed, so a command like "github.com --port 22" keeps the space before its flag, which
