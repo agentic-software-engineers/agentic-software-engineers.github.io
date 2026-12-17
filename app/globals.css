@@ -165,8 +165,8 @@
   }
 }
 
-/* The hero plays once and rests. Every rule below states the resting picture, and each animation fills both ways, so
-   the film starts from its first frame and ends on that picture, which reduced motion shows straight away. A year's
+/* The hero plays once and rests. Every rule below states the resting picture, and each animation holds its first frame
+   until it starts and ends on that picture, which reduced motion shows straight away. A year's
    moment on the timeline is its index --i times one step, a read and a turn. */
 .hero-morph,
 .drum-question {
@@ -189,22 +189,18 @@
   grid-area: 1 / 1;
 }
 
-/* The drum seen at a slight angle, a face for each year's last digit, a quarter turn apart. */
+/* The year seen at a slight angle, as one flat picture, so every engine paints its gradient text the same way. */
 .drum-stage {
   display: flex;
   justify-content: center;
-  perspective: 900px;
 }
 
 .drum-angle {
-  --drum-radius: 0.5em;
-
   display: flex;
   align-items: center;
   height: 1em;
   font-size: var(--hero-year);
-  transform: rotateY(-12deg) rotateX(4deg);
-  transform-style: preserve-3d;
+  transform: perspective(900px) rotateY(-12deg) rotateX(4deg);
 }
 
 /* One tide runs across the whole year: the stem's three digits and the face in front share a gradient four digits
@@ -219,53 +215,30 @@
 }
 
 .drum-face {
-  background-position-x: calc(-1 * var(--drum-stem));
-}
-
-.drum-roll {
-  position: relative;
-  width: 1ch;
-  height: 1em;
-  transform: translateZ(calc(-1 * var(--drum-radius)));
-  transform-style: preserve-3d;
-}
-
-.drum-turn {
-  position: absolute;
-  inset: 0;
-  transform: rotateX(90deg);
-  transform-style: preserve-3d;
-  animation: drum-turn var(--hero-turn) var(--hero-ease) calc(var(--hero-read) + var(--i) * var(--hero-step)) both;
-}
-
-.drum-face {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  backface-visibility: hidden;
-  transform: rotateX(calc(var(--i) * -90deg)) translateZ(var(--drum-radius));
-  opacity: 0;
-  filter: blur(6px);
-  /* a face comes into focus with the turn that brings it to the front, blurs with the turn that takes it away, and
-     is gone with the next, before the drum brings it round again */
-  animation:
-    drum-arrive var(--hero-turn) linear calc(var(--hero-read) + (var(--i) - 1) * var(--hero-step)) both,
-    drum-leave var(--hero-turn) linear calc(var(--hero-read) + var(--i) * var(--hero-step)) forwards,
-    drum-gone var(--hero-turn) linear calc(var(--hero-read) + (var(--i) + 1) * var(--hero-step)) forwards;
+  height: 1em;
+  background-position-x: calc(-1 * var(--drum-stem));
 }
 
-.drum-face:first-child {
-  animation:
-    drum-leave var(--hero-turn) linear var(--hero-read) both,
-    drum-gone var(--hero-turn) linear calc(var(--hero-read) + var(--hero-step)) forwards;
+/* The last digit rolls like an odometer's wheel: a window one digit high shows one face of a column of faces. Each
+   year's turn is one more animation on the column, and every turn adds one face's height to the ones before, so the
+   column stays a single element on a single timeline. */
+.drum-window {
+  width: 1ch;
+  height: 1em;
+  overflow: hidden;
 }
 
-.drum-face:last-child {
-  opacity: 1;
-  filter: none;
-  animation: drum-arrive var(--hero-turn) linear calc(var(--hero-read) + (var(--i) - 1) * var(--hero-step)) both;
+.drum-roll {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--drum-turns) * -1em));
+  animation-duration: var(--hero-turn);
+  animation-timing-function: var(--hero-ease);
+  animation-fill-mode: both;
+  animation-composition: add;
 }
 
 /* The question stays flat and straight, and hands over to the next one in the middle of the turn. */
@@ -293,64 +266,34 @@
 }
 
 /* The last year morphs into the ASE lockup: the two layers cross with blur under the threshold, which joins them into
-   one shape. The question stays outside, so the threshold leaves its small letters whole. */
+   one shape. The question stays outside, so the threshold leaves its small letters whole. Each layer holds the morph's
+   first frame until it starts and then rests on its own rule, so neither keeps a filter once the film ends. */
 .hero-morph-from {
   opacity: 0;
-  animation: hero-morph var(--hero-morph) linear calc(var(--hero-read) + var(--i) * var(--hero-step)) reverse both;
+  animation: hero-morph var(--hero-morph) linear calc(var(--hero-read) + var(--i) * var(--hero-step)) reverse backwards;
 }
 
 .hero-morph-to {
-  animation: hero-morph var(--hero-morph) linear calc(var(--hero-read) + var(--i) * var(--hero-step)) both;
+  animation: hero-morph var(--hero-morph) linear calc(var(--hero-read) + var(--i) * var(--hero-step)) backwards;
 }
 
+/* One face's height, added onto the column's resting place */
 @keyframes drum-turn {
   from {
-    transform: rotateX(0deg);
-  }
-}
-
-/* A face is unseen until its turn begins, and once in front it stands sharp with no filter at all. */
-@keyframes drum-arrive {
-  from {
-    opacity: 0;
-    filter: blur(6px);
+    transform: translateY(1em);
   }
   to {
-    opacity: 1;
-    filter: none;
+    transform: translateY(0);
   }
 }
 
-@keyframes drum-leave {
-  from {
-    opacity: 1;
-    filter: none;
-  }
-  to {
-    opacity: 0.25;
-    filter: blur(6px);
-  }
-}
-
-@keyframes drum-gone {
-  from {
-    opacity: 0.25;
-    filter: blur(6px);
-  }
-  to {
-    opacity: 0;
-    filter: blur(6px);
-  }
-}
-
+/* The question fades by opacity alone, so its letters stay as sharp as the page's text */
 @keyframes hero-fade {
   from {
     opacity: 0;
-    filter: blur(8px);
   }
   to {
     opacity: 1;
-    filter: blur(0);
   }
 }
 
@@ -366,7 +309,7 @@
   70% { opacity: 0.87; filter: blur(3.4px); }
   80% { opacity: 0.92; filter: blur(2px); }
   90% { opacity: 0.96; filter: blur(0.9px); }
-  100% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; filter: none; }
 }
 
 @keyframes hero-threshold {

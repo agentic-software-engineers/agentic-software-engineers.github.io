@@ -11,29 +11,18 @@ const YEARS = [
 
 const at = (i: number) => ({ "--i": i }) as CSSProperties
 
-/**
- * The drum's turns, one inside the other, each turning by one face after its year is read. Nesting adds the turns up,
- * so every year keeps its own moment on the timeline.
- */
-function Turns({ from }: { from: number }) {
-  if (from === YEARS.length - 1) {
-    return YEARS.map(([year], i) => (
-      <span key={year} className="drum-face" style={at(i)}>
-        {year.slice(3)}
-      </span>
-    ))
-  }
-  return (
-    <div className="drum-turn" style={at(from)}>
-      <Turns from={from + 1} />
-    </div>
-  )
-}
+/* The column rolls one face on after each year but the last is read, every turn adding to the ones before */
+const turns = YEARS.slice(1).map((_, i) => i)
+const roll = {
+  "--drum-turns": turns.length,
+  animationName: turns.map(() => "drum-turn").join(", "),
+  animationDelay: turns.map((i) => `calc(var(--hero-read) + ${i} * var(--hero-step))`).join(", "),
+} as CSSProperties
 
 /**
- * The hero plays once and rests. The year's last digit rolls on a drum like an odometer, the question under it fades
- * from one to the next, and the last year morphs into the ASE lockup in its place, above the last question. The film runs in CSS alone, and its end is the page's
- * resting state, which reduced motion shows straight away.
+ * The hero plays once and rests. The year's last digit rolls like an odometer's wheel, the question under it fades
+ * from one to the next, and the last year morphs into the ASE lockup in its place, above the last question. The film
+ * runs in CSS alone, and its end is the page's resting state, which reduced motion shows straight away.
  */
 export function Hero() {
   return (
@@ -50,8 +39,14 @@ export function Hero() {
           <div className="hero-morph-from drum-stage">
             <div className="drum-angle">
               <span className="drum-stem">{YEARS[0][0].slice(0, 3)}</span>
-              <div className="drum-roll">
-                <Turns from={0} />
+              <div className="drum-window">
+                <div className="drum-roll" style={roll}>
+                  {YEARS.map(([year]) => (
+                    <span key={year} className="drum-face">
+                      {year.slice(3)}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
