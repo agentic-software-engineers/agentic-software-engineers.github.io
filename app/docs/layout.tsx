@@ -1,20 +1,21 @@
 import { DocsLayout } from "fumadocs-ui/layouts/notebook"
 
 import { PlatformScript } from "@/components/docs/platform"
+import { docsSidebar } from "@/components/docs/sidebar"
 import { SiteFooter } from "@/components/site-footer"
 import { baseOptions } from "@/app/layout.shared"
 import { source } from "@/lib/source"
 
 /**
  * The docs: the site's navbar on top, and in the sidebar below it every product with its pages, as wide as the landing
- * page, and the site's footer below. On phones the navbar's menu button opens the sidebar.
+ * page, and the site's footer below. On phones the navbar's menu button opens the site's menu, as on every page.
  */
 export default function Layout({ children }: LayoutProps<"/docs">) {
   const base = baseOptions({ sidebar: true })
   return (
     <>
       <PlatformScript />
-      <DocsLayout tree={source.getPageTree()} {...base} nav={{ ...base.nav, mode: "top" }} tabs={false}
+      <DocsLayout tree={source.getPageTree()} {...base} nav={{ ...base.nav, mode: "top" }} tabs={false} slots={{ sidebar: docsSidebar }}
         containerProps={{ className: "[--fd-layout-width:1200px]" }}>
         {children}
       </DocsLayout>
