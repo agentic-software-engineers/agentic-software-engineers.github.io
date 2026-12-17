@@ -176,6 +176,13 @@
   50% { opacity: 0; }
 }
 
+/* Code shows each character as typed, so a command like "github.com --port 22" keeps the space before its flag, which
+   the code font's contextual ligatures join to the dashes. */
+code,
+pre {
+  font-variant-ligatures: none;
+}
+
 /* Code blocks wrap long lines to the width of the page, and a wrapped line continues indented under its start. */
 .shiki:not(.not-fumadocs-codeblock *) pre {
   /* a wrapped line hangs one step deeper than the two levels of indent a nested config line starts at */
