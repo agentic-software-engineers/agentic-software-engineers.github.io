@@ -12,7 +12,7 @@ import { createRelativeLink } from "fumadocs-ui/mdx"
 import { getMDXComponents } from "@/components/docs/mdx"
 import { OpenIn } from "@/components/docs/open-in"
 import { PlatformTabs } from "@/components/docs/platform"
-import { markdownUrl, siteUrl, source } from "@/lib/source"
+import { markdownUrl, neighbours, siteUrl, source } from "@/lib/source"
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params
@@ -28,8 +28,8 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     <DocsPage
       toc={page.data.toc}
       full={page.data.full}
-      // Align the links to the previous and next page to the start, as the page reads
-      footer={{ className: "[&_a]:text-start [&_a>div]:self-start" }}
+      // Link the previous and next page within the project, aligned to the start as the page reads
+      footer={{ items: neighbours(page.url), className: "[&_a]:text-start [&_a>div]:self-start" }}
     >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>

@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs"
 import { createElement } from "react"
+import { findNeighbour, flattenTree, type Root } from "fumadocs-core/page-tree"
 import { llms, loader } from "fumadocs-core/source"
 import { defineDocs } from "fumadocs-mdx/macro"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
@@ -49,6 +50,17 @@ export const source = loader({
     },
   ],
 })
+
+/**
+ * The pages before and after a page, within its project: a project's docs read as one book of their own, and the
+ * pages outside every project follow the whole tree.
+ */
+export function neighbours(url: string) {
+  const tree = source.getPageTree()
+  const project = tree.children.find((node) => node.type === "folder" && flattenTree([node]).some((page) => page.url === url))
+  const scope: Root = project ? { name: project.name, children: [project] } : tree
+  return findNeighbour(scope, url, { separateRoot: false })
+}
 
 export const docsLlms = llms(source, {
   renderPage: async (page) => `# ${page.data.title} (${siteUrl}${page.url})
