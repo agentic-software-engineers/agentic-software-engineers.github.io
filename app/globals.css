@@ -146,6 +146,11 @@
   --hero-read: 1.4s;
   --hero-turn: 0.6s;
   --hero-year: clamp(5rem, 15vw, 11rem);
+  /* the project's repository: its width, the GitHub mark, the repository's name and its facts */
+  --source-fact: 0.6875rem;
+  --source-mark: 1.25rem;
+  --source-name: 0.8125rem;
+  --source-width: 11.75rem;
   /* the size of every icon on the site */
   --icon-size: 1rem;
   /* the height of the navbar both sites share, matching the layouts' header, and of the footer, so a page starts and
