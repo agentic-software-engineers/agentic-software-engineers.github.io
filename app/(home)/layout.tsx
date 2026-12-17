@@ -10,7 +10,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
     <HomeMenu>
       <HomeLayout {...baseOptions()} className="[--fd-layout-width:1200px]">
         {children}
-        <SiteFooter lettering />
+        <SiteFooter />
       </HomeLayout>
     </HomeMenu>
   )
