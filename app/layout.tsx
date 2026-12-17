@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 
 import { Provider } from "@/components/provider"
+import { ReposProvider } from "@/components/site-source"
+import { productRepos } from "@/lib/repos"
 
 import "./globals.css"
 
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
@@ -28,7 +30,9 @@ export default function RootLayout({
     // Let the provider set the theme class on this element
     <html lang="en" className="font-sans antialiased" suppressHydrationWarning>
       <body className="flex min-h-svh flex-col">
-        <Provider>{children}</Provider>
+        <Provider>
+          <ReposProvider repos={await productRepos()}>{children}</ReposProvider>
+        </Provider>
       </body>
     </html>
   )

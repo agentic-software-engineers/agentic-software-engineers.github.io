@@ -12,6 +12,7 @@ import { createRelativeLink } from "fumadocs-ui/mdx"
 import { getMDXComponents } from "@/components/docs/mdx"
 import { OpenIn } from "@/components/docs/open-in"
 import { PlatformTabs } from "@/components/docs/platform"
+import { SiteSource } from "@/components/site-source"
 import { markdownUrl, neighbours, siteUrl, source } from "@/lib/source"
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
@@ -28,9 +29,13 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     <DocsPage
       toc={page.data.toc}
       full={page.data.full}
+      // Show the project's repository above the page's contents wherever the contents column shows
+      tableOfContent={{ header: <SiteSource className="mb-6 w-full" /> }}
       // Link the previous and next page within the project, aligned to the start as the page reads
       footer={{ items: neighbours(page.url), className: "[&_a]:text-start [&_a>div]:self-start" }}
     >
+      {/* Below that width, the repository leads the page and scrolls away with it */}
+      <SiteSource className="w-full xl:hidden" />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       {/* the page actions, sharing the full width on phones, and the platform tabs below them */}
