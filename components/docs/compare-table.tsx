@@ -2,22 +2,41 @@
 
 import { Check, ChevronsUpDown, Columns3 } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "fumadocs-ui/components/ui/popover"
-import { Fragment, type ReactElement, useState } from "react"
+import { Fragment, type ReactElement, useState, useSyncExternalStore } from "react"
 
 // a row of the table: its cells, or the name of the group heading the rows below it
 export type Row = { cells: ReactElement[] } | { group: string }
 
+/* The most things a table compares at once: four beside each other, two on phones, so each column keeps room to read */
+const phone = "(max-width: 767px)"
+
+function useMost() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(phone)
+      query.addEventListener("change", onChange)
+      return () => query.removeEventListener("change", onChange)
+    },
+    () => (window.matchMedia(phone).matches ? 2 : 4),
+    () => 4,
+  )
+}
+
 // a table that compares things side by side: the row labels, then one column for each thing. A menu above it
-// chooses the things to show. On phones the menu spans the table.
+// chooses the things to show, up to the most the width holds, starting with the first ones. On phones the menu spans
+// the table.
 export function CompareTable({ names, header, rows, legend }: {
   names: string[]; header: ReactElement[]; rows: Row[]; legend: { name: string; icon: ReactElement }[]
 }) {
-  const [shown, setShown] = useState(() => names.map(() => true))
+  const most = useMost()
+  const [chosen, setChosen] = useState<boolean[] | null>(null)
+  // the things chosen, kept to the first ones within the most the width holds
+  const shown = (chosen ?? names.map(() => true)).reduce<boolean[]>((kept, on) => [...kept, on && kept.filter(Boolean).length < most], [])
   const count = shown.filter(Boolean).length
   // the label column, and each thing chosen
   const cells = (row: ReactElement[]) => row.filter((_, i) => i === 0 || shown[i - 1]).map((cell, i) => <Fragment key={i}>{cell}</Fragment>)
   const grouped = rows.some((row) => "group" in row)
-  const toggle = (i: number) => setShown((s) => s.map((on, k) => (k === i ? !on : on)))
+  const toggle = (i: number) => setChosen(shown.map((on, k) => (k === i ? !on : on)))
 
   return (
     <div className="my-6">
@@ -33,8 +52,9 @@ export function CompareTable({ names, header, rows, legend }: {
           </PopoverTrigger>
           <PopoverContent align="end" className="flex min-w-(--radix-popover-trigger-width) flex-col bg-fd-popover p-1">
             {names.map((name, i) => (
-              // the last thing shown stays, so the table always compares something
-              <button key={name} type="button" role="checkbox" aria-checked={shown[i]} disabled={shown[i] && count === 1}
+              // the last thing shown stays, so the table always compares something, and others join while fewer than the
+              // most are shown
+              <button key={name} type="button" role="checkbox" aria-checked={shown[i]} disabled={shown[i] ? count === 1 : count === most}
                 onClick={() => toggle(i)}
                 className="group flex items-center gap-2.5 rounded-md px-3 py-2 text-start hover:bg-fd-accent disabled:opacity-50 disabled:hover:bg-transparent">
                 <span className="flex size-4 shrink-0 items-center justify-center rounded border group-aria-checked:border-fd-primary group-aria-checked:bg-fd-primary">
