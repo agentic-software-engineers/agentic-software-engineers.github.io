@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/source"
 
 export const dynamic = "force-static"
 
-/** Every crawler may read every page, and finds them all in the sitemap. */
+/** Opens the whole site to search engines and points them at the sitemap. */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },
