@@ -14,3 +14,8 @@
 <p align="center">
   <b>Add the page. Push the code. Get the site.</b>
 </p>
+
+<p align="center">
+  <a href="https://github.com/agentic-software-engineers/agentic-software-engineers.github.io/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/agentic-software-engineers/agentic-software-engineers.github.io/pages.yml?branch=main&event=push&label=ci" alt="ci"></a>
+  <a href="https://github.com/agentic-software-engineers/agentic-software-engineers.github.io/blob/main/LICENSE"><img src="https://img.shields.io/github/license/agentic-software-engineers/agentic-software-engineers.github.io" alt="license"></a>
+</p>
