@@ -21,6 +21,11 @@
       "matchDepNames": ["artwork"],
       "groupName": "artwork",
       "automerge": false
+    },
+    {
+      "description": "Move Playwright and the image whose browsers it drives in one pull request, as each version needs its own browsers.",
+      "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
+      "groupName": "playwright"
     }
   ]
 }
