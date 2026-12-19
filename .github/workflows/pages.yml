@@ -67,13 +67,46 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      # check every link and anchor between the built pages, offline, a page's folder standing for its .html beside it
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --offline --include-fragments --no-progress
+            --root-dir ${{ github.workspace }}/out --index-files index.html,. --fallback-extensions html
+            'out/**/*.html'
+
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ./out
 
+  browsers:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # the official image, whose browsers match the Playwright version the lockfile names
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # take the site the build made, exactly as it would be published
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+      - run: mkdir out && tar -xf artifact.tar -C out
+
+      - run: npm ci
+
+      # open every page the sitemap lists in Chromium, Firefox and WebKit, and click through the navigation
+      - run: npx playwright test
+
   deploy:
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [build, browsers]
     runs-on: ubuntu-latest
     # publish one change at a time, letting a running deployment finish
     concurrency:
