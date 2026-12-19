@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # publish once a day too, so the site's snapshot of the feature stores follows their releases
+  schedule:
+    - cron: "23 4 * * *"
   workflow_dispatch:
 
 # stop a pull request's run once a newer push supersedes it
@@ -62,7 +65,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
 
-      # build the static site, reading the project texts from the GitHub API
+      # build the static site, reading the project texts from the GitHub API and the feature stores from their registries
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ github.token }}
