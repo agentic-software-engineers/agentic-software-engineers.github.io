@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/brand.mjs && node scripts/products.mjs",
+    "predev": "node scripts/brand.mjs && node scripts/products.mjs && node scripts/stores.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/brand.mjs && node scripts/products.mjs",
+    "prebuild": "node scripts/brand.mjs && node scripts/products.mjs && node scripts/stores.mjs",
     "build": "next build",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit"
