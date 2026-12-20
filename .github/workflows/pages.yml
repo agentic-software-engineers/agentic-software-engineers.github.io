@@ -52,6 +52,12 @@ jobs:
           path: .products/o3s
           persist-credentials: false
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: agentic-software-engineers/taperec
+          path: .products/taperec
+          persist-credentials: false
+
       # install the Node the site builds with, fresh on every run, since the build publishes
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

@@ -7,6 +7,7 @@ import { site } from "@/lib/site"
 const products = [
   { repo: "devcontainer-features", release: false },
   { repo: "o3s", release: true },
+  { repo: "taperec", release: true },
 ]
 
 const org = "agentic-software-engineers"
