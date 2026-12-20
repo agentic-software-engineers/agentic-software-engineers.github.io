@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
-/** The exported site in Chromium, Firefox and WebKit, served with clean URLs and its 404 page, as GitHub Pages serves it. */
+/** The exported site in Chromium, Firefox and WebKit, on desktop and on phones, served with clean URLs and its 404 page, as GitHub Pages serves it. */
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
@@ -14,7 +14,9 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium phone", use: { ...devices["Pixel 7"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "webkit phone", use: { ...devices["iPhone 15"] } },
   ],
 })
