@@ -2,10 +2,11 @@ import { existsSync } from "node:fs"
 import { createElement } from "react"
 import { findNeighbour, flattenTree, type Root } from "fumadocs-core/page-tree"
 import { llms, loader } from "fumadocs-core/source"
-import { defineDocs } from "fumadocs-mdx/macro"
+import { defineCollections, defineDocs } from "fumadocs-mdx/macro"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
 
 import { SimpleIcon } from "@/components/docs/simple-icon"
+import { blogPageSchema } from "@/lib/blog"
 
 /** The site's address, for links that leave it, like the ones agents follow from llms.txt. */
 export const siteUrl = "https://agentic-software-engineers.com"
@@ -70,3 +71,8 @@ ${await page.data.getText("processed")}`,
   renderUrl: (item) =>
     /^\/.*\.(md|txt)$/.test(item.url) ? `${siteUrl}/llms.mdx${item.url}` : `${siteUrl}${item.url}`,
 })
+
+/** The blog's posts, each a page under /blog. */
+const blog = defineCollections({ type: "doc", dir: "content/blog", schema: blogPageSchema })
+
+export const blogSource = loader({ baseUrl: "/blog", source: blog.toFumadocsSource() })

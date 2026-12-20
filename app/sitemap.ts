@@ -2,7 +2,7 @@ import { globSync } from "node:fs"
 import { dirname, sep } from "node:path"
 import type { MetadataRoute } from "next"
 
-import { siteUrl, source } from "@/lib/source"
+import { blogSource, siteUrl, source } from "@/lib/source"
 
 export const dynamic = "force-static"
 
@@ -17,6 +17,6 @@ function routes() {
 
 /** Lists every page of the site so search engines can find each one. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = [...routes(), ...source.getPages().map((page) => page.url)].sort()
+  const pages = [...routes(), ...[...source.getPages(), ...blogSource.getPages()].map((page) => page.url)].sort()
   return pages.map((url) => ({ url: `${siteUrl}${url === "/" ? "" : url}` }))
 }
