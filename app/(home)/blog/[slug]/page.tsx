@@ -26,7 +26,7 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
   const date = new Date(page.data.date)
   const Body = page.data.body
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-16">
+    <div className="mx-auto w-full max-w-3xl px-4 py-16">
       <Link href="/blog" className="inline-flex items-center gap-1 text-sm text-fd-muted-foreground hover:text-fd-primary">
         <ChevronLeft className="size-4" /> Blog
       </Link>
@@ -39,6 +39,6 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
       <article className="prose mt-8">
         <Body components={getMDXComponents()} />
       </article>
-    </main>
+    </div>
   )
 }

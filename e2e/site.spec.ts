@@ -15,12 +15,31 @@ function watch(page: Page) {
   return problems
 }
 
+/**
+ * Whatever is wrong with the page's frame: it holds one main landmark and one footer, and the footer closes the page,
+ * at the window's foot when the page is short and below the page when it is long.
+ */
+async function frame(page: Page) {
+  return page.evaluate(() => {
+    const problems: string[] = []
+    const mains = document.querySelectorAll("main").length
+    if (mains !== 1) problems.push(`${mains} main landmarks`)
+    const footers = document.querySelectorAll("footer")
+    if (footers.length !== 1) return [...problems, `${footers.length} footers`]
+    const foot = footers[0].getBoundingClientRect().bottom + scrollY
+    const end = Math.max(document.documentElement.scrollHeight, innerHeight)
+    if (Math.abs(foot - end) > 1) problems.push(`the footer ends at ${Math.round(foot)} px, the page at ${end} px`)
+    return problems
+  })
+}
+
 test("every page opens cleanly", async ({ page }) => {
   expect(pages.length).toBeGreaterThan(0)
   const problems = watch(page)
   for (const path of pages) {
     const response = await page.goto(path, { waitUntil: "networkidle" })
     if (!response?.ok()) problems.push(`${path}: status ${response?.status()}`)
+    problems.push(...(await frame(page)).map((problem) => `${path}: ${problem}`))
   }
   expect(problems).toEqual([])
 })

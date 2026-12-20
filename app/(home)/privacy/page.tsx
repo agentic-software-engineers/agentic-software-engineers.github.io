@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 /** The privacy page: a static site that sets no cookies, runs no analytics and loads nothing from other servers. */
 export default function PrivacyPage() {
   return (
-    <main className="prose mx-auto w-full max-w-3xl px-4 py-16">
+    <div className="prose mx-auto w-full max-w-3xl px-4 py-16">
       <h1>Privacy</h1>
       <p>This site is static. It sets no cookies, runs no analytics and loads nothing from other servers.</p>
 
@@ -62,6 +62,6 @@ export default function PrivacyPage() {
         </a>{" "}
         covers.
       </p>
-    </main>
+    </div>
   )
 }
