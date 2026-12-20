@@ -4,10 +4,10 @@
  * public/stores/<store>/devcontainer-collection.json. The site build runs it on each deploy and on its daily schedule.
  */
 import { createHash } from "node:crypto"
-import { mkdirSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 
-/** The stores o3s offers features from until someone adds their own, as its default configuration names them. */
-const stores = ["ghcr.io/agentic-software-engineers/devcontainer-features", "ghcr.io/devcontainers/features"]
+/** The stores a new o3s home offers features from, as o3s names them in the checkout products.mjs brought in. */
+const { stores } = JSON.parse(readFileSync(".products/o3s/docs/stores.json", "utf8"))
 
 /** The media type the Dev Container spec gives a store's collection layer. */
 const collection = "application/vnd.devcontainers.collection.layer.v1+json"
