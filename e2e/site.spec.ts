@@ -30,15 +30,26 @@ const phone = (page: Page) => page.locator("header button[aria-label='Menu']").i
 
 /** The docs page tree with every folder open: the sidebar on wide windows, the menu drawer on phones. */
 async function sidebar(page: Page) {
-  let tree = page.locator("#nd-sidebar")
-  // Phones hold the tree in the drawer behind the header's menu button
-  if (await phone(page)) {
-    tree = page.locator("#nd-sidebar-mobile")
-    if ((await tree.getAttribute("data-state")) !== "open") await page.locator("header button[aria-label='Menu']").click()
-    await expect(tree).toHaveAttribute("data-state", "open")
+  const mobile = await phone(page)
+  const tree = page.locator(mobile ? "#nd-sidebar-mobile" : "#nd-sidebar")
+  // A folder opens from its button, or from its link when it has a page of its own
+  const closed = tree.locator("[aria-expanded='false']:visible, [data-state='closed'] > a:visible")
+  for (;;) {
+    // Phones hold the tree in the drawer behind the header's menu button, which closes again on every page change
+    if (mobile && (await tree.getAttribute("data-state")) !== "open") {
+      await page.locator("header button[aria-label='Menu']").click()
+      await expect(tree).toHaveAttribute("data-state", "open")
+    }
+    if (!(await closed.count())) return tree
+    const folder = closed.first()
+    const href = await folder.getAttribute("href")
+    await folder.click()
+    // A folder's own page loads first, and on phones the drawer closes with it
+    if (href) {
+      await expect(page).toHaveURL(new RegExp(`${href}$`))
+      if (mobile) await expect(tree).toHaveAttribute("data-state", "closed")
+    }
   }
-  for (let closed = tree.locator("[aria-expanded='false']:visible"); await closed.count(); ) await closed.first().click()
-  return tree
 }
 
 test("the navigation leads to each page it lists", async ({ page }) => {
@@ -50,15 +61,13 @@ test("the navigation leads to each page it lists", async ({ page }) => {
     await expect(page).toHaveURL(/\/docs$/)
   }
   const hrefs = await (await sidebar(page)).locator("a[href^='/docs']").evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!))])
-  expect(hrefs.length).toBeGreaterThan(0)
-  const visited: string[] = []
+  // The tree lists every docs page the sitemap holds, and nothing beyond them
+  expect([...hrefs].sort()).toEqual(pages.filter((path) => path === "/docs" || path.startsWith("/docs/")).sort())
   // Reach every page through the tree as it stands on the page before, opening its folders again each time
   for (const href of hrefs) {
     await (await sidebar(page)).locator(`a[href='${href}']`).first().click()
     await expect(page).toHaveURL(new RegExp(`${href}$`))
     await expect(page.locator("h1").first()).toBeVisible()
-    visited.push(href)
   }
-  expect(visited).toEqual(hrefs)
   expect(problems).toEqual([])
 })
