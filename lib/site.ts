@@ -8,6 +8,7 @@ export const site = {
   nav: [
     { text: "Projects", url: "/#projects" },
     { text: "FAQ", url: "/#faq" },
+    { text: "Blog", url: "/blog" },
     { text: "Docs", url: "/docs" },
   ],
 }
