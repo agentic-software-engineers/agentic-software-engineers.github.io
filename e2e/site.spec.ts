@@ -17,7 +17,8 @@ function watch(page: Page) {
 
 /**
  * Whatever is wrong with the page's frame: it holds one main landmark and one footer, and the footer closes the page,
- * at the window's foot when the page is short and below the page when it is long.
+ * at the window's foot when the page is short and below the page when it is long. A canvas page fills the window
+ * exactly instead, with no footer.
  */
 async function frame(page: Page) {
   return page.evaluate(() => {
@@ -25,6 +26,15 @@ async function frame(page: Page) {
     const mains = document.querySelectorAll("main").length
     if (mains !== 1) problems.push(`${mains} main landmarks`)
     const footers = document.querySelectorAll("footer")
+    // A canvas fills the window below the navbar and leaves no page to scroll and no footer
+    const canvas = document.querySelector("[data-canvas]")
+    if (canvas) {
+      if (footers.length) problems.push(`${footers.length} footers on a canvas`)
+      const bottom = canvas.getBoundingClientRect().bottom
+      if (Math.abs(bottom - innerHeight) > 1) problems.push(`the canvas ends at ${Math.round(bottom)} px, the window at ${innerHeight} px`)
+      if (document.documentElement.scrollHeight > innerHeight + 1) problems.push(`the canvas page scrolls to ${document.documentElement.scrollHeight} px`)
+      return problems
+    }
     if (footers.length !== 1) return [...problems, `${footers.length} footers`]
     const foot = footers[0].getBoundingClientRect().bottom + scrollY
     const end = Math.max(document.documentElement.scrollHeight, innerHeight)
