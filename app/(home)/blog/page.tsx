@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: `Blog | ${site.name}`, description: "
 export default function BlogPage() {
   const posts = getPosts(blogSource.getPages())
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-16">
+    <div className="mx-auto w-full max-w-3xl px-4 py-16">
       <h1 className="text-3xl font-semibold">Blog</h1>
       <ol className="mt-10 flex flex-col gap-4">
         {posts.map((post) => (
@@ -24,6 +24,6 @@ export default function BlogPage() {
           </li>
         ))}
       </ol>
-    </main>
+    </div>
   )
 }
