@@ -89,6 +89,7 @@ function GroupNode({ data }: NodeProps<Node<{ group: MapGroup }>>) {
 function through(points: { x: number; y: number }[], radius = 12) {
   return points
     .map((p, i) => {
+      // The ends start and finish the line, and each corner between them turns on a curve
       if (i === 0 || i === points.length - 1) return `${i ? "L" : "M"}${p.x},${p.y}`
       const [a, b] = [points[i - 1], points[i + 1]]
       const r = Math.min(radius, Math.hypot(p.x - a.x, p.y - a.y) / 2, Math.hypot(b.x - p.x, b.y - p.y) / 2)
@@ -136,8 +137,10 @@ function Camera({ group, screen, groups }: { group: string | undefined; screen: 
   const width = useStore((s) => s.width)
   const height = useStore((s) => s.height)
   useEffect(() => {
+    // Move once the canvas knows its size
     if (!width || !height) return
     const timer = setTimeout(() => {
+      // A chosen screen takes the view, clear of its panel
       if (screen) return flow.fitView({ nodes: [{ id: screen }], padding: clearance(), maxZoom: 1.2, duration: 400 })
       const inGroup = group && groups.some((g) => g.id === group)
       const box = flow.getNodesBounds(inGroup ? [`group-${group}`] : flow.getNodes())
@@ -229,6 +232,7 @@ function ScreenCanvas({ map }: { map: ScreenMapData }) {
         nodesDraggable={false}
         nodesConnectable={false}
         onNodeClick={(_, node) => {
+          // Group areas frame the map, and screens and commands open their panel
           if (node.type === "group") return
           setSelected(node.id)
         }}

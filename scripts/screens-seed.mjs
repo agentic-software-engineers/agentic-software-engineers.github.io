@@ -21,6 +21,7 @@ if (!placed) {
   const node = (id) => ({ id, ...size[id] })
   // Every node in the order the menu reaches it from the first screen, the order ELK keeps
   const order = ["main"]
+  // Walk the answers outward from the first screen
   for (const id of order) for (const [s, t] of graph.edges) if (s === id && !order.includes(t)) order.push(t)
   const ranked = Object.keys(size).sort((a, b) => order.indexOf(a) - order.indexOf(b))
   const groups = [...new Set(Object.values(group))].filter((g) => g !== "main").sort()
@@ -69,16 +70,21 @@ if (!placed) {
 } else {
   // Add what is missing beside the screen that leads to it, keeping every placed position
   for (const [source, target] of graph.edges) {
+    // Place a node beside the screen that leads to it, once that screen has a place
     if (!placed.nodes[target] && placed.nodes[source]) placed.nodes[target] = { x: placed.nodes[source].x + size[source].width + 160, y: placed.nodes[source].y }
   }
+  // Add each missing answer's label between its two nodes
   for (const e of graph.edges) {
     const [s, t] = [placed.nodes[e[0]], placed.nodes[e[1]]]
+    // Place the label once both nodes have a place
     if (!placed.labels[edgeId(e)] && s && t) placed.labels[edgeId(e)] = { x: snap((s.x + size[e[0]].width + t.x) / 2), y: snap(t.y) }
   }
   // Draft each missing line below both nodes, one lane apart from the others, for someone to route clear by hand
   placed.routes ??= {}
+  // Draft each missing route
   for (const [i, e] of [...graph.edges, ...graph.returns].entries()) {
     const [s, t] = [placed.nodes[e[0]], placed.nodes[e[1]]]
+    // Keep placed routes and wait for both nodes to have a place
     if (placed.routes[edgeId(e)] || !s || !t) continue
     const [sx, tx] = [s.x + snap(size[e[0]].width / 2), t.x + snap(size[e[1]].width / 2) + (e[0] === e[1] ? 32 : 0)]
     const lane = Math.max(s.y + size[e[0]].height, t.y + size[e[1]].height) + 32 + (i % 8) * 16
