@@ -24,6 +24,7 @@ async function pull(url, accept, token) {
     // Fail the build when the registry asks for a login the snapshot lacks
     if (!challenge.startsWith("Bearer") || !params.realm) throw new Error(`${url} asks for ${challenge || "a login"}`)
     const auth = new URL(params.realm)
+    // Pass on the service and scope the challenge names
     for (const key of ["service", "scope"]) if (params[key]) auth.searchParams.set(key, params[key])
     const answer = await fetch(auth)
     // Fail the build when the registry withholds the token
@@ -37,6 +38,7 @@ async function pull(url, accept, token) {
 }
 
 rmSync(target, { recursive: true, force: true })
+// Bring each store's collection, checked against its digest
 for (const store of stores) {
   const [registry, ...path] = store.split("/")
   const base = `https://${registry}/v2/${path.join("/")}`

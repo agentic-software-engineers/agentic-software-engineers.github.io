@@ -39,11 +39,13 @@ export const source = loader({
         // Lead each project's folder with the project's mark, which scripts/brand.mjs brings from artwork
         folder(node, folderPath) {
           const mark = `/brand/marks/${folderPath}.svg`
+          // Mark only the top-level folders of a project with a mark
           if (folderPath.includes("/") || !existsSync(`public${mark}`)) return node
           return { ...node, icon: createElement("img", { src: mark, alt: "", className: "size-4" }) }
         },
         // Lead a page with the tool's mark its frontmatter names as simple-icons:<slug>
         file(node) {
+          // Mark only the pages that name a simple-icons mark
           if (typeof node.icon !== "string" || !node.icon.startsWith("simple-icons:")) return node
           return { ...node, icon: createElement(SimpleIcon, { slug: node.icon.slice("simple-icons:".length) }) }
         },
