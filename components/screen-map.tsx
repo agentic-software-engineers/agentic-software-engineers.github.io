@@ -6,7 +6,6 @@ import {
   Background,
   BackgroundVariant,
   BaseEdge,
-  Controls,
   type Edge,
   type EdgeProps,
   EdgeLabelRenderer,
@@ -25,6 +24,7 @@ import "@xyflow/react/dist/style.css"
 import { X } from "lucide-react"
 import { Window } from "@agentic-software-engineers/elements/components"
 import { CopyIcon, IssueIcon, SaveIcon } from "@/components/screen-icons"
+import { CanvasBar, clearance as bar, room as free, Zoom } from "@/components/canvas-controls"
 
 import type { MapGroup, MapNode, screenMap } from "@/lib/screen-map"
 
@@ -118,10 +118,11 @@ function AnswerEdge({ data, markerEnd }: EdgeProps<Edge<AnswerData>>) {
 const nodeTypes = { screen: ScreenNode, command: CommandNode, group: GroupNode }
 const edgeTypes = { answer: AnswerEdge }
 
-/* How far a chosen screen keeps clear of its panel: on the right on wide windows, at the foot on phones */
+/* How far a chosen screen keeps clear of the bar, the zoom group and its panel: the panel on the right on wide windows,
+   at the foot on phones */
 function clearance() {
   const narrow = matchMedia("(max-width: 639px)").matches
-  return narrow ? ({ top: "90px", left: "12px", right: "12px", bottom: "60%" } as const) : ({ top: "90px", left: "24px", right: "600px", bottom: "24px" } as const)
+  return narrow ? ({ ...bar, bottom: "60%" } as const) : ({ ...bar, right: "600px" } as const)
 }
 
 /* The dotted ground every canvas page shares, coloured by the canvas tokens. The screens are large, so the map sits far
@@ -145,7 +146,7 @@ function Camera({ group, screen, groups }: { group: string | undefined; screen: 
       const inGroup = group && groups.some((g) => g.id === group)
       const box = flow.getNodesBounds(inGroup ? [`group-${group}`] : flow.getNodes())
       // Fit the width or the height, whichever is tighter, and start the view at the top so the rest follows below
-      const room = { top: 90, side: 24, bottom: 24 }
+      const room = { top: parseInt(bar.top), side: parseInt(bar.left), bottom: parseInt(bar.bottom) }
       const zoom = Math.min((width - 2 * room.side) / box.width, (height - room.top - room.bottom) / box.height, 1.2)
       const x = room.side + (width - 2 * room.side - box.width * zoom) / 2 - box.x * zoom
       flow.setViewport({ x, y: room.top - box.y * zoom, zoom }, { duration: inGroup ? 500 : 400 })
@@ -220,7 +221,7 @@ function ScreenCanvas({ map }: { map: ScreenMapData }) {
   }))
 
   return (
-    <div className="ase-canvas relative size-full">
+    <div className="ase-canvas relative size-full" style={free}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -241,10 +242,10 @@ function ScreenCanvas({ map }: { map: ScreenMapData }) {
       >
         <Ground />
         <Camera group={group} screen={screen?.id} groups={map.groups} />
-        {/* The zoom controls in a row above the map, in the band the camera keeps clear, so they never cover a screen */}
-        <Controls showInteractive={false} position="top-left" orientation="horizontal" />
+        <CanvasBar><span className="truncate px-2 text-sm font-medium">o3s screens</span></CanvasBar>
+        <Zoom />
         {screen && (
-          <Panel position="top-right" className="max-sm:!top-auto max-sm:!bottom-2 max-sm:!left-(--ase-content-inset) max-sm:!m-0">
+          <Panel position="top-right" className="!top-(--ase-canvas-top) max-sm:!top-auto max-sm:!bottom-(--ase-canvas-bottom) max-sm:!left-(--ase-content-inset) max-sm:!m-0">
             <aside className="relative flex w-[min(560px,calc(100vw-2rem))] flex-col gap-2 rounded-xl border bg-fd-background p-2 shadow-lg">
               <div className="flex flex-wrap items-center gap-1">
                 <span className="me-auto px-1.5 text-sm font-medium max-sm:w-full max-sm:pe-8">{screen.title}</span>

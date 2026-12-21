@@ -100,3 +100,30 @@ test("the navigation leads to each page it lists", async ({ page }) => {
   }
   expect(problems).toEqual([])
 })
+
+/** Whether every node a canvas shows sits between its bar and its zoom group. */
+const clear = (page: Page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector(".ase-canvas-bar")!.getBoundingClientRect()
+    const zoom = document.querySelector(".ase-canvas-zoom")!.getBoundingClientRect()
+    const nodes = [...document.querySelectorAll(".react-flow__node")].map((node) => node.getBoundingClientRect())
+    return nodes.every((node) => node.top >= bar.bottom && node.bottom <= zoom.top)
+  })
+
+// A canvas fitted to its content, on opening and from the fit button, keeps it clear of the bar and the zoom group
+test("a fitted canvas keeps its content clear of its controls", async ({ page }) => {
+  const canvases = pages.filter((path) => /^\/(architecture|screens)\//.test(path))
+  expect(canvases.length).toBeGreaterThan(0)
+
+  // Each canvas is checked as it opens, then zoomed in and fitted again
+  for (const path of canvases) {
+    await page.goto(path, { waitUntil: "networkidle" })
+    await expect(page.getByRole("button", { name: "Fit to screen" })).toBeVisible()
+    await expect.poll(() => clear(page), { message: `${path} on opening` }).toBe(true)
+    await page.getByRole("button", { name: "Zoom in" }).click()
+    await page.getByRole("button", { name: "Zoom in" }).click()
+    await page.getByRole("button", { name: "Fit to screen" }).click()
+
+    await expect.poll(() => clear(page), { message: `${path} after fit` }).toBe(true)
+  }
+})

@@ -393,3 +393,10 @@ figure.shiki > div:first-child svg {
 .ase-canvas .react-flow__node [data-slot="window"] {
   box-shadow: none !important;
 }
+.ase-canvas .react-flow__panel.ase-canvas-bar {
+  left: var(--ase-content-inset);
+  right: var(--ase-content-inset);
+}
+.ase-canvas .react-flow__panel.ase-canvas-zoom {
+  left: var(--ase-content-inset);
+}
