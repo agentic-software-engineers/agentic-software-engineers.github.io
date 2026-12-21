@@ -15,6 +15,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const page = blogSource.getPage([(await props.params).slug])
+  // Answer an unknown post's address with the not-found page
   if (!page) notFound()
   return { title: `${page.data.title} | ${site.name}`, description: page.data.description }
 }
@@ -22,6 +23,7 @@ export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promis
 /** One post: its day, title and the people who wrote it over the text. */
 export default async function PostPage(props: PageProps<"/blog/[slug]">) {
   const page = blogSource.getPage([(await props.params).slug])
+  // Answer an unknown post's address with the not-found page
   if (!page) notFound()
   const date = new Date(page.data.date)
   const Body = page.data.body

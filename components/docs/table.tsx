@@ -11,7 +11,9 @@ const elements = (node: ReactNode) => Children.toArray(node).filter(isValidEleme
 
 // the words a node shows, for naming a column or a group
 function text(node: ReactNode): string {
+  // words and numbers read as they stand
   if (typeof node === "string" || typeof node === "number") return String(node)
+  // a list reads as its items joined
   if (Array.isArray(node)) return node.map(text).join("")
   return isValidElement<{ children?: ReactNode }>(node) ? text(node.props.children) : ""
 }
@@ -22,11 +24,13 @@ function text(node: ReactNode): string {
 export function Table(props: ComponentProps<"table">) {
   const [head, body] = elements(props.children)
   const header = elements(elements(head?.props.children)[0]?.props.children)
+  // a comparison starts with an empty top-left cell, and every other table keeps the Fumadocs table
   if (header.length < 2 || text(header[0]) !== "") return <defaultMdxComponents.table {...props} />
   const used = new Set<string>()
   // a cell holding only a mark shows its icon, named for screen readers
   const marked = (cell: Element) => {
     const mark = markOf(text(cell))
+    // a cell of text stays as written
     if (!mark) return cell
     used.add(mark.symbol)
     return cloneElement(cell, undefined, <span role="img" aria-label={mark.name} className="inline-flex justify-self-center">{mark.icon}</span>)

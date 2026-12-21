@@ -16,7 +16,9 @@ const choose = `(() => {
   const ids = ${JSON.stringify(ids)}
   let id = null
   try { id = localStorage.getItem(${JSON.stringify(KEY)}) } catch {}
+  // Guess the reader's platform until a choice is stored
   if (!ids.includes(id)) id = /Mac/.test(navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent) ? "macos" : ids[0]
+  // Hold to the listed platforms, led by the first
   if (!ids.includes(id)) id = ids[0]
   document.documentElement.dataset.platform = id
 })()`
