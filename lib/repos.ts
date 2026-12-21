@@ -7,6 +7,7 @@ import { site } from "@/lib/site"
 const products = [
   { repo: "devcontainer-features", release: false },
   { repo: "o3s", release: true },
+  { repo: "taperec", release: true },
 ]
 
 const org = "agentic-software-engineers"
@@ -33,6 +34,7 @@ export async function productRepos(): Promise<Record<string, Repo>> {
         github<{ stargazers_count: number; forks_count: number }>(repo),
         whole ? github<{ tag_name: string }>(`${repo}/releases/latest`) : undefined,
       ])
+      // Require every listed repository on GitHub
       if (!info) throw new Error(`GitHub has no repository ${org}/${repo}`)
       const facts: Repo = { name: `${org}/${repo}`, url: `${site.links.github}/${repo}`, version: release?.tag_name, stars: info.stargazers_count, forks: info.forks_count }
       return [`/docs/${repo}`, facts] as const

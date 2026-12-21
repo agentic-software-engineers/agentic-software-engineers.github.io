@@ -14,6 +14,7 @@ const commit = readFileSync("scripts/artwork.commit", "utf8").trim()
 
 // Take the checkout CI placed, or bring artwork to the pinned commit
 const git = (...args) => execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8", stdio: "pipe" }).trim()
+// Start an empty checkout with artwork as its origin
 if (!existsSync(checkout)) {
   execFileSync("git", ["init", "--quiet", checkout])
   git("remote", "add", "origin", "https://github.com/agentic-software-engineers/artwork.git")
@@ -26,6 +27,7 @@ const head = () => {
     return ""
   }
 }
+// Move the checkout to the pinned commit when it stands elsewhere
 if (head() !== commit) {
   git("fetch", "--quiet", "--depth", "1", "origin", commit)
   git("checkout", "--quiet", "--detach", commit)
@@ -38,6 +40,7 @@ mkdirSync(target, { recursive: true })
 // Give each font its file, its license and one variable face covering every weight
 const faces = []
 const variables = []
+// Copy each font with its license and write its face
 for (const [role, font] of Object.entries(fonts)) {
   copyFileSync(`${checkout}/${font.file}`, `${target}/${basename(font.file)}`)
   copyFileSync(`${checkout}/${font.license}`, `${target}/${basename(font.license)}`)
@@ -65,6 +68,7 @@ console.log(`colors: tokens.css copied to ${colors}/colors.css from artwork ${co
 const lockup = "public/brand/lockup"
 rmSync(lockup, { recursive: true, force: true })
 mkdirSync(lockup, { recursive: true })
+// Copy the lockup of each theme
 for (const theme of ["dark", "light"]) copyFileSync(`${checkout}/ase/logo/lockup/${theme}.svg`, `${lockup}/${theme}.svg`)
 console.log(`lockup: dark and light copied to ${lockup} from artwork ${commit.slice(0, 7)}`)
 
@@ -73,5 +77,6 @@ const marks = "public/brand/marks"
 rmSync(marks, { recursive: true, force: true })
 mkdirSync(marks, { recursive: true })
 const projects = readdirSync(checkout).filter((name) => existsSync(`${checkout}/${name}/logo/mark/color.svg`))
+// Copy the mark of each project
 for (const project of projects) copyFileSync(`${checkout}/${project}/logo/mark/color.svg`, `${marks}/${project}.svg`)
 console.log(`marks: ${projects.join(", ")} copied to ${marks} from artwork ${commit.slice(0, 7)}`)
