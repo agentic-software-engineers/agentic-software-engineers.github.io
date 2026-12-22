@@ -4,7 +4,7 @@
  * them, from the system's context down to where it is deployed.
  */
 import { execFileSync } from "node:child_process"
-import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 
 const source = ".products/o3s/docs/architecture"
 const target = ".architecture"
@@ -15,6 +15,10 @@ const run = (command, ...args) => execFileSync(`node_modules/.bin/${command}`, a
 rmSync(target, { recursive: true, force: true })
 // Lay out the model once for each theme, as each project carries one theme's colors
 for (const mode of ["dark", "light"]) {
+  // Name the folder o3s commits for this theme when the checkout carries none
+  if (!existsSync(`${source}/likec4/${mode}/likec4.config.json`)) {
+    throw new Error(`architecture: ${source}/likec4/${mode} holds no LikeC4 project, which o3s commits with its architecture`)
+  }
   run("likec4", "export", "json", "--no-use-dot", "-o", `${target}/${mode}.json`, `${source}/likec4/${mode}`)
   const model = JSON.parse(readFileSync(`${target}/${mode}.json`, "utf8"))
   // The page shows the views o3s draws, without the overview LikeC4 adds on its own
