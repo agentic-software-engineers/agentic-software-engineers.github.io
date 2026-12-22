@@ -3,8 +3,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react"
 import { useTheme } from "next-themes"
 import {
-  Background,
-  BackgroundVariant,
   BaseEdge,
   type Edge,
   type EdgeProps,
@@ -24,7 +22,7 @@ import "@xyflow/react/dist/style.css"
 import { X } from "lucide-react"
 import { Window } from "@agentic-software-engineers/elements/components"
 import { CopyIcon, IssueIcon, SaveIcon } from "@/components/screen-icons"
-import { CanvasBar, clearance as bar, room as free, Zoom } from "@/components/canvas-controls"
+import { CanvasBar, clearance as bar, Ground, room as free, Zoom } from "@/components/canvas-controls"
 
 import type { MapGroup, MapNode, screenMap } from "@/lib/screen-map"
 
@@ -123,13 +121,6 @@ const edgeTypes = { answer: AnswerEdge }
 function clearance() {
   const narrow = matchMedia("(max-width: 639px)").matches
   return narrow ? ({ ...bar, bottom: "60%" } as const) : ({ ...bar, right: "600px" } as const)
-}
-
-/* The dotted ground every canvas page shares, coloured by the canvas tokens. The screens are large, so the map sits far
-   out, and the dots keep the size and spacing the architecture views show at full size at every zoom. */
-function Ground() {
-  const zoom = useStore((s) => s.transform[2])
-  return <Background variant={BackgroundVariant.Dots} gap={20 / zoom} size={2 / zoom} />
 }
 
 /* Moves the camera to a chosen screen, or lays a group's area or the whole map along the top of the window */

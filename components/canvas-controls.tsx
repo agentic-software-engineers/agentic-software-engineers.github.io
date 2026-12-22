@@ -1,6 +1,6 @@
 "use client"
 
-import { Panel, useReactFlow, useStore } from "@xyflow/react"
+import { Background, BackgroundVariant, Panel, useReactFlow, useStore } from "@xyflow/react"
 import { Maximize, Minus, Plus } from "lucide-react"
 import type { CSSProperties, ReactNode } from "react"
 
@@ -25,6 +25,13 @@ export const room = { "--ase-canvas-top": `${gap + barHeight + gap}px`, "--ase-c
 
 /* Apple devices name the command key, every other system names Ctrl */
 export const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"
+
+/** The dotted ground every canvas shares, coloured by the canvas tokens, its dots the same size and spacing on screen at
+    every zoom. */
+export function Ground() {
+  const zoom = useStore((s) => s.transform[2])
+  return <Background variant={BackgroundVariant.Dots} gap={20 / zoom} size={2 / zoom} />
+}
 
 /** The bar across the top of a canvas: where you are and where you can go, in the navbar's column. */
 export function CanvasBar({ children }: { children: ReactNode }) {

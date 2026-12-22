@@ -1,3 +1,7 @@
+/* One order for the site's layers and the architecture library's: the library's layers in the order it asks for,
+   between the site's base and the site's utilities, so the site's utilities have the last word */
+@layer theme, base, reset, mantine, xyflow, tokens, recipes, compositions, slots, variants, components, utilities;
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "fumadocs-ui/css/shadcn.css";
@@ -404,4 +408,15 @@ figure.shiki > div:first-child svg {
 }
 .ase-canvas .react-flow__panel.ase-canvas-zoom {
   left: var(--ase-content-inset);
+}
+/* The page around the architecture keeps the site's body, which the library's global styles would set to its own */
+body:has(.ase-architecture) {
+  background-color: var(--background);
+  color: var(--foreground);
+  font: inherit;
+}
+/* The architecture lies on the canvas's own ground */
+.ase-architecture {
+  --colors-diagram-background: var(--ase-canvas-ground);
+  --colors-diagram-background-pattern: var(--ase-canvas-dot);
 }
