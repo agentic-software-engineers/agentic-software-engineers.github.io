@@ -1,11 +1,12 @@
 import type { Metadata } from "next"
 
-import { site } from "@/lib/site"
+import { pageMetadata, site } from "@/lib/site"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: `Privacy · ${site.name}`,
   description: "What this site processes, and what stays in your browser.",
-}
+  path: "/privacy",
+})
 
 /** The privacy page: a static site that sets no cookies, runs no analytics and loads nothing from other servers. */
 export default function PrivacyPage() {
