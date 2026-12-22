@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react"
 import { Avatars } from "@agentic-software-engineers/elements/components"
 
 import { getMDXComponents } from "@/components/docs/mdx"
-import { avatars } from "@/lib/avatars"
+import { avatarLoader, avatarSizes } from "@/lib/avatars"
 import { day } from "@/lib/blog"
 import { site } from "@/lib/site"
 import { blogSource } from "@/lib/source"
@@ -28,7 +28,6 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
   if (!page) notFound()
   const date = new Date(page.data.date)
   const Body = page.data.body
-  const loader = await avatars(page.data.authors, 32)
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-16">
       <Link href="/blog" className="inline-flex items-center gap-1 text-sm text-fd-muted-foreground hover:text-fd-primary">
@@ -38,7 +37,7 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
         <time dateTime={date.toISOString()} className="text-xs text-fd-muted-foreground">{day.format(date)}</time>
         <h1 className="text-3xl font-semibold">{page.data.title}</h1>
         {page.data.description && <p className="text-lg text-fd-muted-foreground">{page.data.description}</p>}
-        <Avatars logins={page.data.authors} size={32} loader={loader} />
+        <Avatars logins={page.data.authors} size={avatarSizes.post} loader={avatarLoader} />
       </header>
       <article className="prose mt-8">
         <Body components={getMDXComponents()} />
