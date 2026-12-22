@@ -1,7 +1,7 @@
 /**
  * Brings each product's docs into content/docs/<repo>: takes the checkout in .products/<repo>
- * (CI places one there), or clones the product's main branch, runs its generator, copies
- * its docs/content, then sets its description from GitHub.
+ * (CI places one there), or clones the product's main branch with the history that dates each page,
+ * runs its generator, copies its docs/content, then sets its description from GitHub.
  */
 import { execFileSync } from "node:child_process"
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -26,9 +26,9 @@ for (const repo of products) {
   const checkout = `.products/${repo}`
   const target = `content/docs/${repo}`
 
-  // Take the checkout CI placed, or clone the product's main branch
+  // Take the checkout CI placed, or clone the product's main branch with its history
   if (!existsSync(checkout)) {
-    execFileSync("git", ["clone", "--depth", "1", `https://github.com/${org}/${repo}.git`, checkout], { stdio: "inherit" })
+    execFileSync("git", ["clone", "--filter=blob:none", `https://github.com/${org}/${repo}.git`, checkout], { stdio: "inherit" })
   }
 
   rmSync(target, { recursive: true, force: true })

@@ -2,8 +2,11 @@ import { readFileSync } from "node:fs"
 
 import { expect, type Page, test } from "@playwright/test"
 
-/* Every page the sitemap lists, by its path */
-const pages = [...readFileSync("out/sitemap.xml", "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname)
+/* Every page the sitemap lists, by its path, with the day it names as the page's last change */
+const sitemap = [...readFileSync("out/sitemap.xml", "utf8").matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(
+  ([, url, lastmod]) => ({ path: new URL(url).pathname, lastmod }),
+)
+const pages = sitemap.map(({ path }) => path)
 
 /* Every docs page the sitemap lists, in order */
 const docs = pages.filter((path) => path === "/docs" || path.startsWith("/docs/")).sort()
@@ -170,6 +173,62 @@ test("every page previews itself", async ({ page }) => {
     if (head.title !== head.pageTitle) problems.push(`${path}: previews the title ${head.title}`)
     // The preview carries the page's description, which every page names
     if (!head.description || head.description !== head.pageDescription) problems.push(`${path}: previews the description ${head.description}`)
+  }
+
+  expect(problems).toEqual([])
+})
+
+/** The structured data a page should carry, by the schema.org types of its items: none on pages Google reads no type for. */
+function expectedTypes(path: string) {
+  // The home page names the site and the community behind it, a post is a blog post and a docs page an article
+  if (path === "/") return ["Organization", "WebSite"]
+  if (/^\/blog\/./.test(path)) return ["BlogPosting"]
+  if (path === "/docs" || path.startsWith("/docs/")) return ["Article"]
+  return []
+}
+
+/** Whatever is wrong with one item of a page's structured data, against the properties Google reads for its type. */
+function checkItem(item: Record<string, unknown>, path: string, lastmod: string | undefined) {
+  const problems: string[] = []
+  const text = (key: string) => typeof item[key] === "string" && (item[key] as string).length > 0
+  const address = (key: string) => text(key) && URL.canParse(item[key] as string)
+  // Every item names itself and its address
+  if (!text("name") && !text("headline")) problems.push(`${item["@type"]} names nothing`)
+  if (!address("url")) problems.push(`${item["@type"]} has no address`)
+  // The organization shows its logo
+  if (item["@type"] === "Organization" && !address("logo")) problems.push("Organization has no logo")
+  // An article stands at the page's own address, with its picture and the day the sitemap names
+  if (item["@type"] === "Article" || item["@type"] === "BlogPosting") {
+    if (new URL(item.url as string).pathname !== path) problems.push(`${item["@type"]} stands at ${item.url}`)
+    if (!address("image")) problems.push(`${item["@type"]} has no image`)
+    if (item.dateModified !== lastmod) problems.push(`${item["@type"]} last changed ${item.dateModified}, the sitemap says ${lastmod}`)
+  }
+  // A post names the day it went out and each author by name and profile
+  if (item["@type"] === "BlogPosting") {
+    const authors = item.author as { name?: string; url?: string }[]
+    if (!text("datePublished")) problems.push("BlogPosting names no day it went out")
+    if (!authors?.length || authors.some((author) => !author.name || !author.url)) problems.push("BlogPosting names its authors incompletely")
+  }
+  return problems
+}
+
+// Every page carries the structured data of its kind, complete for Google and dated like the sitemap.
+test("every page describes itself in structured data", async ({ page }) => {
+  const problems: string[] = []
+
+  // Visit each page and read the structured data it carries
+  for (const { path, lastmod } of sitemap) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    const scripts = await page.locator("script[type='application/ld+json']").allTextContents()
+    const items = scripts.map((script) => JSON.parse(script) as Record<string, unknown>).flatMap((data) => {
+      // Each script speaks schema.org, as one item or a graph of them
+      if (data["@context"] !== "https://schema.org") problems.push(`${path}: context ${data["@context"]}`)
+      return (data["@graph"] as Record<string, unknown>[] | undefined) ?? [data]
+    })
+    const types = items.map((item) => item["@type"] as string).sort()
+    // The page carries exactly the types its kind expects
+    if (types.join() !== expectedTypes(path).join()) problems.push(`${path}: carries ${types.join() || "nothing"}`)
+    problems.push(...items.flatMap((item) => checkItem(item, path, lastmod).map((problem) => `${path}: ${problem}`)))
   }
 
   expect(problems).toEqual([])

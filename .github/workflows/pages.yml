@@ -25,8 +25,12 @@ jobs:
     permissions:
       contents: read
     steps:
+      # check out the site with its whole history, which dates each page in the sitemap and the structured data, without
+      # the contents of older files
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
 
       # read the artwork commit the site is pinned to
@@ -41,23 +45,29 @@ jobs:
           path: .artwork
           persist-credentials: false
 
-      # check out each product whose docs the site carries
+      # check out each product whose docs the site carries, with its whole history, which dates each of its pages
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: agentic-software-engineers/devcontainer-features
           path: .products/devcontainer-features
+          fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: agentic-software-engineers/o3s
           path: .products/o3s
+          fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: agentic-software-engineers/taperec
           path: .products/taperec
+          fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
 
       # install the Node the site builds with, fresh on every run, since the build publishes
