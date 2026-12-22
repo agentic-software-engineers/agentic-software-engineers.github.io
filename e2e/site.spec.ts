@@ -61,7 +61,7 @@ async function sidebar(page: Page) {
   const mobile = await phone(page)
   const tree = page.locator(mobile ? "#nd-sidebar-mobile" : "#nd-sidebar")
   // A folder opens from its button, or from its link when it has a page of its own
-  const closed = tree.locator("[aria-expanded='false']:visible, [data-state='closed'] > a:visible")
+  const closed = tree.locator("[aria-expanded='false']:visible, [data-closed] > a:visible")
   // Open one folder at a time until every folder stands open
   for (;;) {
     // Phones hold the tree in the drawer behind the header's menu button, which closes again on every page change

@@ -3,6 +3,7 @@ import { DocsLayout } from "fumadocs-ui/layouts/notebook"
 import { PlatformScript } from "@/components/docs/platform"
 import { docsSidebar } from "@/components/docs/sidebar"
 import { SiteFooter } from "@/components/site-footer"
+import { DocsHeader } from "@/components/site-header"
 import { baseOptions } from "@/app/layout.shared"
 import { source } from "@/lib/source"
 
@@ -11,11 +12,10 @@ import { source } from "@/lib/source"
  * page, and the site's footer below. On phones the navbar's menu button opens the site's menu, as on every page.
  */
 export default function Layout({ children }: LayoutProps<"/docs">) {
-  const base = baseOptions({ sidebar: true })
   return (
     <>
       <PlatformScript />
-      <DocsLayout tree={source.getPageTree()} {...base} nav={{ ...base.nav, mode: "top" }} tabs={false} slots={{ sidebar: docsSidebar }}
+      <DocsLayout tree={source.getPageTree()} {...baseOptions()} nav={{ mode: "top" }} tabs={false} slots={{ header: DocsHeader, sidebar: docsSidebar }}
         containerProps={{ className: "[--fd-layout-width:1200px]" }}>
         {children}
       </DocsLayout>
