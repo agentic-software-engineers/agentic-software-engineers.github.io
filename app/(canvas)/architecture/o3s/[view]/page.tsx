@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { ArchitectureLazy } from "@/components/architecture-lazy"
-import { architectureViews } from "@/lib/architecture-views"
+import { architectureViews } from "@/lib/architecture"
 
 export function generateStaticParams() {
   return architectureViews.map(({ id }) => ({ view: id }))

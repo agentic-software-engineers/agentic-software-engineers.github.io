@@ -8,6 +8,7 @@
     "lint": "eslint",
     "prebuild": "node scripts/brand.mjs && node scripts/products.mjs && node scripts/stores.mjs && node scripts/screens-render.mjs && node scripts/screens-check.mjs && node scripts/architecture.mjs",
     "predev": "node scripts/brand.mjs && node scripts/products.mjs && node scripts/stores.mjs && node scripts/screens-render.mjs && node scripts/screens-check.mjs && node scripts/architecture.mjs",
+    "pretypecheck": "node scripts/architecture.mjs",
     "screens:seed": "node scripts/screens-seed.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
