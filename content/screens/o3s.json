@@ -305,7 +305,7 @@
    "y": 3968
   },
   "secret/Secrets/+add/done": {
-   "x": 7386,
+   "x": 7450,
    "y": 4027
   },
   "secret/Secrets/<held-secret>/replace/done": {
@@ -317,7 +317,7 @@
    "y": 3976
   },
   "secret/Secrets/+add/apply": {
-   "x": 6614,
+   "x": 6678,
    "y": 3960
   },
   "update": {
@@ -651,7 +651,7 @@
    "y": 3805
   },
   "secret/Secrets/+add/apply->secret/Secrets/+add/done": {
-   "x": 7276,
+   "x": 7340,
    "y": 4066
   },
   "secret/Secrets/+add/bind->secret/Secrets/+add/host": {
@@ -660,7 +660,7 @@
   },
   "secret/Secrets/+add/bind->secret/Secrets/+add/done": {
    "x": 5874,
-   "y": 4179
+   "y": 4195
   },
   "secret/Secrets/+add/host->secret/Secrets/+add/inject": {
    "x": 5519,
@@ -2280,11 +2280,11 @@
   ],
   "secret/Secrets/+add/apply->secret/Secrets/+add/done": [
    {
-    "x": 7256,
+    "x": 7320,
     "y": 4063
    },
    {
-    "x": 7386,
+    "x": 7450,
     "y": 4063
    }
   ],
@@ -2309,18 +2309,18 @@
   "secret/Secrets/+add/bind->secret/Secrets/+add/done": [
    {
     "x": 4655,
-    "y": 4176
+    "y": 4192
    },
    {
-    "x": 7366,
-    "y": 4176
+    "x": 7430,
+    "y": 4192
    },
    {
-    "x": 7366,
+    "x": 7430,
     "y": 4075
    },
    {
-    "x": 7386,
+    "x": 7450,
     "y": 4075
    }
   ],
@@ -2340,7 +2340,7 @@
     "y": 4063
    },
    {
-    "x": 6614,
+    "x": 6678,
     "y": 4063
    }
   ],
@@ -3403,11 +3403,11 @@
    },
    {
     "x": 10934,
-    "y": 1987
+    "y": 2007
    },
    {
     "x": 1390,
-    "y": 1987
+    "y": 2007
    },
    {
     "x": 1390,
@@ -4080,15 +4080,15 @@
   ],
   "secret/Secrets/+add/done->secret": [
    {
-    "x": 7386,
+    "x": 7450,
     "y": 4051
    },
    {
-    "x": 7366,
+    "x": 7430,
     "y": 4051
    },
    {
-    "x": 7366,
+    "x": 7430,
     "y": 3949
    },
    {
@@ -4106,15 +4106,15 @@
   ],
   "secret/Secrets/+add/done->main": [
    {
-    "x": 7386,
+    "x": 7450,
     "y": 4039
    },
    {
-    "x": 7376,
+    "x": 7440,
     "y": 4039
    },
    {
-    "x": 7376,
+    "x": 7440,
     "y": 3220
    },
    {
