@@ -123,13 +123,18 @@ test("every page holds one main landmark and closes with its footer or its canva
   expect(problems).toEqual([])
 })
 
-// Every page loads everything it shows from the site itself, including what loads lazily further down.
+// Every page loads everything it shows from the site itself, including what loads lazily further down, and the site
+// answers each of those requests with success.
 test("every page loads from the site alone", async ({ page, baseURL }) => {
-  const outside = new Set<string>()
+  const problems = new Set<string>()
   page.on("request", (request) => {
     const origin = new URL(request.url()).origin
     // Keep each origin beyond the site's own, with the page that asked for it
-    if (origin !== new URL(baseURL!).origin && !request.url().startsWith("data:")) outside.add(`${page.url()}: ${origin}`)
+    if (origin !== new URL(baseURL!).origin && !request.url().startsWith("data:")) problems.add(`${page.url()}: ${origin}`)
+  })
+  page.on("response", (response) => {
+    // Keep each request the site answers with an error, with the page that made it
+    if (response.status() >= 400) problems.add(`${page.url()}: ${response.status()} for ${response.url()}`)
   })
 
   // Visit each page and scroll to its foot, so lazy pictures load too
@@ -139,7 +144,7 @@ test("every page loads from the site alone", async ({ page, baseURL }) => {
     await page.waitForLoadState("networkidle")
   }
 
-  expect([...outside]).toEqual([])
+  expect([...problems]).toEqual([])
 })
 
 // The docs tree lists every docs page the sitemap holds, and nothing beyond them.
