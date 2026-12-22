@@ -2,7 +2,8 @@ import { globSync } from "node:fs"
 import { dirname, sep } from "node:path"
 import type { MetadataRoute } from "next"
 
-import { docsChange, postChange } from "@/lib/changes"
+import { architecturePage, architectureViews } from "@/lib/architecture"
+import { architectureChange, docsChange, postChange } from "@/lib/changes"
 import { blogSource, siteUrl, source } from "@/lib/source"
 
 export const dynamic = "force-static"
@@ -18,15 +19,17 @@ function routes() {
 
 /**
  * Lists every page of the site so search engines can find each one, with the day each content page last changed. The
- * blog changes with its newest change to a post, and the other fixed pages, drawn from many files, name no day.
+ * blog changes with its newest change to a post, the architecture with o3s's architecture folder, and the other fixed
+ * pages, drawn from many files, name no day.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = blogSource.getPages().map((page) => ({ url: page.url, lastModified: postChange(page.path) }))
   const docs = source.getPages().map((page) => ({ url: page.url, lastModified: docsChange(page.path) }))
+  const architecture = ["/architecture/o3s", ...architectureViews.map(({ id }) => architecturePage(id))].map((url) => ({ url, lastModified: architectureChange() }))
   const newest = Math.max(...posts.map((post) => post.lastModified.getTime()))
   // The blog dates itself by its newest change once it holds a post
   const blog = posts.length ? [{ url: "/blog", lastModified: new Date(newest) }] : []
-  const known = new Map([...posts, ...docs, ...blog].map((page) => [page.url, page.lastModified]))
+  const known = new Map([...posts, ...docs, ...architecture, ...blog].map((page) => [page.url, page.lastModified]))
   const pages = [...new Set([...routes(), ...known.keys()])].sort()
   return pages.map((url) => ({ url: `${siteUrl}${url === "/" ? "" : url}`, lastModified: known.get(url) }))
 }

@@ -36,3 +36,6 @@ export function docsChange(path: string) {
 
 /** The day a blog post last changed in the site's content/blog. */
 export const postChange = (path: string) => lastChange(".", `content/blog/${path}`)
+
+/** The day the o3s architecture last changed, in the architecture folder of the o3s checkout every view is drawn from. */
+export const architectureChange = () => lastChange(".products/o3s", "docs/architecture")
