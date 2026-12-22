@@ -142,6 +142,34 @@ test("every page loads from the site alone", async ({ page, baseURL }) => {
   expect([...outside]).toEqual([])
 })
 
+// Every page's link preview names the page's own address, title and description.
+test("every page previews itself", async ({ page }) => {
+  const problems: string[] = []
+
+  // Visit each page and compare its preview with the page
+  for (const path of pages) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    const head = await page.evaluate(() => {
+      const content = (selector: string) => document.head.querySelector(selector)?.getAttribute("content") ?? null
+      return {
+        url: content("meta[property='og:url']"),
+        title: content("meta[property='og:title']"),
+        description: content("meta[property='og:description']"),
+        pageTitle: document.title,
+        pageDescription: content("meta[name='description']"),
+      }
+    })
+    // The preview's address is the page's own
+    if (new URL(head.url ?? "/", "http://site").pathname !== path) problems.push(`${path}: previews ${head.url}`)
+    // The preview's title is the page's title
+    if (head.title !== head.pageTitle) problems.push(`${path}: previews the title ${head.title}`)
+    // The preview carries the page's description, which every page names
+    if (!head.description || head.description !== head.pageDescription) problems.push(`${path}: previews the description ${head.description}`)
+  }
+
+  expect(problems).toEqual([])
+})
+
 // The docs tree lists every docs page the sitemap holds, and nothing beyond them.
 test("the docs tree lists every docs page", async ({ page }) => {
   const tree = await docsTree(page)
