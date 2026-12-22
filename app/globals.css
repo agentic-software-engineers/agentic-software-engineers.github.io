@@ -371,3 +371,32 @@ figure.shiki > div:first-child svg {
 [data-theme-toggle] button {
   padding: calc((--spacing(6.5) - var(--icon-size)) / 2);
 }
+
+/* A canvas page: its panels line up with the navbar's content, and its ground is the page's background dotted with
+   the border colour, read by the flow library */
+.ase-canvas {
+  --ase-content-inset: max(1rem, calc((100% - var(--fd-layout-width)) / 2 + 1rem));
+  --ase-canvas-ground: var(--background);
+  --ase-canvas-dot: var(--border);
+  --xy-background-color: var(--ase-canvas-ground);
+  --xy-background-pattern-color: var(--ase-canvas-dot);
+}
+.ase-canvas .react-flow__panel.left {
+  left: var(--ase-content-inset);
+  margin-inline-start: 0;
+}
+.ase-canvas .react-flow__panel.right {
+  right: var(--ase-content-inset);
+  margin-inline-end: 0;
+}
+/* Windows on the map lie flat on the ground */
+.ase-canvas .react-flow__node [data-slot="window"] {
+  box-shadow: none !important;
+}
+.ase-canvas .react-flow__panel.ase-canvas-bar {
+  left: var(--ase-content-inset);
+  right: var(--ase-content-inset);
+}
+.ase-canvas .react-flow__panel.ase-canvas-zoom {
+  left: var(--ase-content-inset);
+}

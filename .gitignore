@@ -49,6 +49,9 @@ next-env.d.ts
 # feature stores
 /public/stores/
 
+# o3s screens
+/public/screens/
+
 # fumadocs
 /.products/
 /content/docs/*/

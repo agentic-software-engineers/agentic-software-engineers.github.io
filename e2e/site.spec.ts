@@ -21,7 +21,8 @@ function watch(page: Page) {
 
 /**
  * Whatever is wrong with the page's frame: it holds one main landmark and one footer, and the footer closes the page,
- * at the window's foot when the page is short and below the page when it is long.
+ * at the window's foot when the page is short and below the page when it is long. A canvas page fills the window
+ * exactly instead, with no footer.
  */
 async function frame(page: Page) {
   return page.evaluate(() => {
@@ -30,6 +31,18 @@ async function frame(page: Page) {
     // The page holds exactly one main landmark
     if (mains !== 1) problems.push(`${mains} main landmarks`)
     const footers = document.querySelectorAll("footer")
+    const canvas = document.querySelector("[data-canvas]")
+    // A canvas fills the window below the navbar and leaves no page to scroll and no footer
+    if (canvas) {
+      // The canvas carries no footer
+      if (footers.length) problems.push(`${footers.length} footers on a canvas`)
+      const bottom = canvas.getBoundingClientRect().bottom
+      // The canvas ends at the window's foot
+      if (Math.abs(bottom - innerHeight) > 1) problems.push(`the canvas ends at ${Math.round(bottom)} px, the window at ${innerHeight} px`)
+      // The canvas page holds no more than the window
+      if (document.documentElement.scrollHeight > innerHeight + 1) problems.push(`the canvas page scrolls to ${document.documentElement.scrollHeight} px`)
+      return problems
+    }
     // The page holds exactly one footer, which the rest of the frame is measured by
     if (footers.length !== 1) return [...problems, `${footers.length} footers`]
     const foot = footers[0].getBoundingClientRect().bottom + scrollY
@@ -96,8 +109,9 @@ test("every page opens cleanly", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
-// Every page holds one main landmark and closes with its footer at the window's foot or below the page.
-test("every page holds one main landmark and closes with its footer", async ({ page }) => {
+// Every page holds one main landmark and closes with its footer at the window's foot or below the page, and a canvas
+// page fills the window instead.
+test("every page holds one main landmark and closes with its footer or its canvas", async ({ page }) => {
   const problems: string[] = []
 
   // Visit each page and note what is wrong with its frame
@@ -133,4 +147,31 @@ test("the docs tree leads to each page it lists", async ({ page }) => {
   }
 
   expect(problems).toEqual([])
+})
+
+/** Whether every node a canvas shows sits between its bar and its zoom group. */
+const clear = (page: Page) =>
+  page.evaluate(() => {
+    const bar = document.querySelector(".ase-canvas-bar")!.getBoundingClientRect()
+    const zoom = document.querySelector(".ase-canvas-zoom")!.getBoundingClientRect()
+    const nodes = [...document.querySelectorAll(".react-flow__node")].map((node) => node.getBoundingClientRect())
+    return nodes.every((node) => node.top >= bar.bottom && node.bottom <= zoom.top)
+  })
+
+// A canvas fitted to its content, on opening and from the fit button, keeps it clear of the bar and the zoom group.
+test("a fitted canvas keeps its content clear of its controls", async ({ page }) => {
+  const canvases = pages.filter((path) => /^\/(architecture|screens)\//.test(path))
+  expect(canvases.length).toBeGreaterThan(0)
+
+  // Check each canvas as it opens, then zoom in and fit it again
+  for (const path of canvases) {
+    await page.goto(path, { waitUntil: "networkidle" })
+    await expect(page.getByRole("button", { name: "Fit to screen" })).toBeVisible()
+    await expect.poll(() => clear(page), { message: `${path} on opening` }).toBe(true)
+    await page.getByRole("button", { name: "Zoom in" }).click()
+    await page.getByRole("button", { name: "Zoom in" }).click()
+    await page.getByRole("button", { name: "Fit to screen" }).click()
+
+    await expect.poll(() => clear(page), { message: `${path} after fit` }).toBe(true)
+  }
 })
