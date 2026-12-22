@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { Avatars } from "@agentic-software-engineers/elements/components"
 
+import { avatarLoader, avatarSizes } from "@/lib/avatars"
 import { day, getPosts } from "@/lib/blog"
 import { site } from "@/lib/site"
 import { blogSource } from "@/lib/source"
@@ -20,7 +21,7 @@ export default function BlogPage() {
             <time dateTime={post.date.toISOString()} className="text-xs text-fd-muted-foreground">{day.format(post.date)}</time>
             <Link href={post.url} className="text-lg font-semibold after:absolute after:inset-0">{post.title}</Link>
             {post.description && <p className="text-fd-muted-foreground">{post.description}</p>}
-            <Avatars logins={post.authors} size={24} className="relative w-fit" />
+            <Avatars logins={post.authors} size={avatarSizes.list} loader={avatarLoader} className="relative w-fit" />
           </li>
         ))}
       </ol>
