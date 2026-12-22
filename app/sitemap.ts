@@ -2,7 +2,8 @@ import { globSync } from "node:fs"
 import { dirname, sep } from "node:path"
 import type { MetadataRoute } from "next"
 
-import { architecturePage, architectureViews } from "@/lib/architecture"
+import { architecturePage } from "@/lib/architecture"
+import { architectureViews } from "@/lib/architecture-views"
 import { blogSource, siteUrl, source } from "@/lib/source"
 
 export const dynamic = "force-static"

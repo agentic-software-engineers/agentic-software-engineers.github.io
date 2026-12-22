@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 import { ArchitectureLazy } from "@/components/architecture-lazy"
-import { architectureViews } from "@/lib/architecture"
+import { architectureViews } from "@/lib/architecture-views"
 
 export const metadata: Metadata = {
   title: "o3s architecture",

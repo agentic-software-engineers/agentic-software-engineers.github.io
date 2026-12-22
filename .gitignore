@@ -51,6 +51,7 @@ next-env.d.ts
 
 # o3s architecture
 /.architecture/
+/public/architecture/
 
 # o3s screens
 /public/screens/

@@ -6,15 +6,24 @@ import { LikeC4Model } from "@likec4/core/model"
 import { LikeC4Diagram, LikeC4MantineProvider, LikeC4ModelProvider, useCurrentView, useDiagram, useDiagramSelector, useLikeC4ViewModel } from "@likec4/diagram"
 import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 import { useTheme } from "next-themes"
-import { useState } from "react"
+import { Suspense, use, useState } from "react"
 
-import dark from "@/.architecture/dark.json"
-import light from "@/.architecture/light.json"
 import { CanvasBar, clearance, Ground, mod, tool, Zoom } from "@/components/canvas-controls"
 import { architecturePage } from "@/lib/architecture"
 
-/* One model for each theme, each drawn in its theme's colors and laid out the same, with the layouts the views' places give */
-const models = { dark: LikeC4Model.create(dark as never), light: LikeC4Model.create(light as never) }
+type Scheme = "dark" | "light"
+
+/* One model for each theme, each drawn in its theme's colors and laid out the same, fetched once a visit */
+const models = new Map<Scheme, Promise<LikeC4Model>>()
+
+/** The model in a theme's colors, with the layouts the views' places give. */
+function model(scheme: Scheme) {
+  // Fetch a theme's model the first time the page asks for it
+  if (!models.has(scheme)) {
+    models.set(scheme, fetch(`/architecture/o3s/model.${scheme}.json`).then((response) => response.json()).then((dump) => LikeC4Model.create(dump)))
+  }
+  return models.get(scheme)!
+}
 
 /* The library's panels and dialogs set their text in the site's type */
 const type = { fontFamily: "var(--font-sans)", fontFamilyMonospace: "var(--font-mono)", headings: { fontFamily: "var(--font-sans)" } }
@@ -49,10 +58,10 @@ function Bar() {
 
 /** A view on a canvas, opening the views its parts lead to at their own addresses. */
 function Canvas({ view, onView }: { view: string; onView: (view: string) => void }) {
-  const model = useLikeC4ViewModel(view as never)
+  const shown = useLikeC4ViewModel(view as never)
   return (
     <LikeC4Diagram
-      view={model.$layouted}
+      view={shown.$layouted}
       pannable
       zoomable
       controls={false}
@@ -77,6 +86,17 @@ function Canvas({ view, onView }: { view: string; onView: (view: string) => void
   )
 }
 
+/** The model in the given theme around a view of it. */
+function Themed({ scheme, view, onView }: { scheme: Scheme; view: string; onView: (view: string) => void }) {
+  return (
+    <LikeC4MantineProvider forceColorScheme={scheme} theme={type}>
+      <LikeC4ModelProvider key={scheme} likec4model={use(model(scheme))}>
+        <Canvas view={view} onView={onView} />
+      </LikeC4ModelProvider>
+    </LikeC4MantineProvider>
+  )
+}
+
 /** The o3s architecture from the given view, in the page's theme, filling the room it is given. The view shown stays
     when the theme changes. */
 export function Architecture({ view }: { view: string }) {
@@ -85,11 +105,9 @@ export function Architecture({ view }: { view: string }) {
   const scheme = resolvedTheme === "light" ? "light" : "dark"
   return (
     <div className="ase-architecture ase-canvas relative size-full">
-      <LikeC4MantineProvider forceColorScheme={scheme} theme={type}>
-        <LikeC4ModelProvider key={scheme} likec4model={models[scheme]}>
-          <Canvas view={current} onView={setCurrent} />
-        </LikeC4ModelProvider>
-      </LikeC4MantineProvider>
+      <Suspense>
+        <Themed scheme={scheme} view={current} onView={setCurrent} />
+      </Suspense>
     </div>
   )
 }
