@@ -8,8 +8,6 @@ export const site = {
   },
   /** The navbar's links, the same on every page. */
   nav: [
-    { text: "Projects", url: "/#projects" },
-    { text: "FAQ", url: "/#faq" },
     { text: "Blog", url: "/blog" },
     { text: "Docs", url: "/docs" },
   ],
