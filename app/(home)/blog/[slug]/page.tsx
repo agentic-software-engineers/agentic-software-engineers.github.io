@@ -7,7 +7,7 @@ import { Avatars } from "@agentic-software-engineers/elements/components"
 import { getMDXComponents } from "@/components/docs/mdx"
 import { avatarLoader, avatarSizes } from "@/lib/avatars"
 import { day } from "@/lib/blog"
-import { site } from "@/lib/site"
+import { pageMetadata, site } from "@/lib/site"
 import { blogSource } from "@/lib/source"
 
 export function generateStaticParams() {
@@ -18,7 +18,7 @@ export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promis
   const page = blogSource.getPage([(await props.params).slug])
   // Answer an unknown post's address with the not-found page
   if (!page) notFound()
-  return { title: `${page.data.title} | ${site.name}`, description: page.data.description }
+  return pageMetadata({ title: `${page.data.title} | ${site.name}`, description: page.data.description, path: page.url })
 }
 
 /** One post: its day, title and the people who wrote it over the text. */

@@ -13,6 +13,7 @@ import { getMDXComponents } from "@/components/docs/mdx"
 import { OpenIn } from "@/components/docs/open-in"
 import { PlatformTabs } from "@/components/docs/platform"
 import { SiteSource } from "@/components/site-source"
+import { pageMetadata } from "@/lib/site"
 import { markdownUrl, neighbours, siteUrl, source } from "@/lib/source"
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
@@ -68,8 +69,5 @@ export async function generateMetadata(props: PageProps<"/docs/[[...slug]]">): P
   // Show the not-found page for a path outside the docs
   if (!page) notFound()
 
-  return {
-    title: `${page.data.title} · Docs`,
-    description: page.data.description,
-  }
+  return pageMetadata({ title: `${page.data.title} · Docs`, description: page.data.description, path: page.url })
 }
