@@ -123,6 +123,25 @@ test("every page holds one main landmark and closes with its footer or its canva
   expect(problems).toEqual([])
 })
 
+// Every page loads everything it shows from the site itself, including what loads lazily further down.
+test("every page loads from the site alone", async ({ page, baseURL }) => {
+  const outside = new Set<string>()
+  page.on("request", (request) => {
+    const origin = new URL(request.url()).origin
+    // Keep each origin beyond the site's own, with the page that asked for it
+    if (origin !== new URL(baseURL!).origin && !request.url().startsWith("data:")) outside.add(`${page.url()}: ${origin}`)
+  })
+
+  // Visit each page and scroll to its foot, so lazy pictures load too
+  for (const path of pages) {
+    await page.goto(path, { waitUntil: "networkidle" })
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+    await page.waitForLoadState("networkidle")
+  }
+
+  expect([...outside]).toEqual([])
+})
+
 // The docs tree lists every docs page the sitemap holds, and nothing beyond them.
 test("the docs tree lists every docs page", async ({ page }) => {
   const tree = await docsTree(page)
