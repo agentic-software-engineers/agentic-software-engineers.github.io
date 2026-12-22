@@ -1,7 +1,8 @@
 /**
  * Brings each product's docs into content/docs/<repo>: takes the checkout in .products/<repo>
- * (CI places one there), or clones the product's main branch, runs its generator, copies
- * its docs/content, then sets its description from GitHub.
+ * (CI places one there), or clones the product's main branch, or the commit scripts/<repo>.commit
+ * pins for a product the site reads at a fixed commit, runs its generator, copies its docs/content,
+ * then sets its description from GitHub.
  */
 import { execFileSync } from "node:child_process"
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -21,6 +22,15 @@ async function description(repo) {
   return data.description ?? ""
 }
 
+/** Moves a checkout to the given commit, fetching it when the checkout lacks it. */
+function pin(checkout, commit) {
+  const git = (...args) => execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8", stdio: "pipe" }).trim()
+  // Leave a checkout that already stands at the commit as it is
+  if (git("rev-parse", "HEAD") === commit) return
+  git("fetch", "--quiet", "--depth", "1", "origin", commit)
+  git("checkout", "--quiet", "--detach", commit)
+}
+
 // Bring in the docs of each product
 for (const repo of products) {
   const checkout = `.products/${repo}`
@@ -30,6 +40,8 @@ for (const repo of products) {
   if (!existsSync(checkout)) {
     execFileSync("git", ["clone", "--depth", "1", `https://github.com/${org}/${repo}.git`, checkout], { stdio: "inherit" })
   }
+  // Move a pinned product's checkout to the commit its pin names when it stands elsewhere
+  if (existsSync(`scripts/${repo}.commit`)) pin(checkout, readFileSync(`scripts/${repo}.commit`, "utf8").trim())
 
   rmSync(target, { recursive: true, force: true })
   // Give a section to each product with docs, and add the others once they have some

@@ -48,9 +48,14 @@ jobs:
           path: .products/devcontainer-features
           persist-credentials: false
 
+      # read the o3s commit the site is pinned to, whose screens the committed screen map places
+      - id: o3s
+        run: echo "commit=$(cat scripts/o3s.commit)" >> "${GITHUB_OUTPUT}"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: agentic-software-engineers/o3s
+          ref: ${{ steps.o3s.outputs.commit }}
           path: .products/o3s
           persist-credentials: false
 
