@@ -6,7 +6,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   timeout: 5 * 60_000,
-  use: { baseURL: "http://127.0.0.1:3000" },
+  // A failing test keeps its trace, which shows each step, the page and the network as the test saw them
+  use: { baseURL: "http://127.0.0.1:3000", trace: "retain-on-failure" },
   webServer: {
     command: "npx serve out --config ../e2e/serve.json --listen 3000 --no-request-logging --no-port-switching",
     url: "http://127.0.0.1:3000",

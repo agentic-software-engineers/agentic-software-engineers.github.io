@@ -115,6 +115,14 @@ jobs:
       # open every page the sitemap lists in Chromium, Firefox and WebKit, and click through the navigation
       - run: npx playwright test
 
+      # keep the traces of a failing run, to open with npx playwright show-trace
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 30
+
   deploy:
     # publish from main, its daily run and on demand, while pull requests and the merge queue only check
     if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
