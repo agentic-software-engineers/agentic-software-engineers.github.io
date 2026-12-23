@@ -28,11 +28,20 @@ function lastChange(repo: string, file: string) {
   return new Date(git(repo, ["log", "-1", "--format=%cI"]))
 }
 
+/** A docs page as the loader holds it: its path in the docs tree and the day its frontmatter names, if any. */
+export interface DocsPage {
+  path: string
+  data: { lastmod?: string | Date }
+}
+
 /**
- * The day a docs page last changed. A product's page comes from the docs/content folder of its checkout in
- * .products, and every other page from the site's own content/docs.
+ * The day a docs page last changed. A generated page carries that day in its frontmatter, written by the product's
+ * generator from the commits of its inputs. Every other page dates by its file's history: a product's page in the
+ * docs/content folder of its checkout in .products, and the site's own pages in content/docs.
  */
-export function docsChange(path: string) {
+export function docsChange({ path, data }: DocsPage) {
+  // The generator knows the inputs of the page it writes, so its date leads
+  if (data.lastmod) return new Date(data.lastmod)
   const [folder, ...rest] = path.split("/")
   const product = `.products/${folder}`
   // A page under a product's folder changes in the product's repository

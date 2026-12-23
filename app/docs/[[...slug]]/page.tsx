@@ -45,7 +45,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     >
       {/* Below that width, the repository leads the page and scrolls away with it */}
       <SiteSource className="w-full xl:hidden" />
-      <JsonLd data={article(docsInfo(page), { modified: docsChange(page.path) })} />
+      <JsonLd data={article(docsInfo(page), { modified: docsChange(page) })} />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       {/* the page actions, sharing the full width on phones, and the platform tabs below them */}

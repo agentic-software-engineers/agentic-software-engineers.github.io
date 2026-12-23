@@ -4,6 +4,7 @@ import { findNeighbour, flattenTree, type Root } from "fumadocs-core/page-tree"
 import { llms, loader } from "fumadocs-core/source"
 import { defineCollections, defineDocs } from "fumadocs-mdx/macro"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
+import { z } from "zod"
 
 import { SimpleIcon } from "@/components/docs/simple-icon"
 import { blogPageSchema } from "@/lib/blog"
@@ -16,11 +17,16 @@ export function markdownUrl(url: string) {
   return `/llms.mdx${url.replace(/\/$/, "")}.md`
 }
 
+/** A docs page's frontmatter, with the day its generator dates it to when a product generates the page. */
+const docsPageSchema = pageSchema.extend({
+  lastmod: z.iso.datetime({ offset: true }).or(z.date()).optional(),
+})
+
 /** The docs home lives here, and each product's docs are copied in by scripts/products.mjs. */
 const docs = defineDocs({
   dir: "content/docs",
   docs: {
-    schema: pageSchema,
+    schema: docsPageSchema,
     postprocess: {
       includeProcessedMarkdown: true,
     },
