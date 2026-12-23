@@ -286,6 +286,44 @@ test("the docs tree leads to each page it lists", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+/* The maps of o3s, in the order its docs folder lists them after its last page */
+const maps = [
+  { name: "Screens", href: "/screens/o3s" },
+  { name: "Architecture", href: "/architecture/o3s" },
+]
+
+// The o3s docs folder ends after its last page on a Maps group that links each map.
+test("the o3s docs end on a group of its maps", async ({ page }) => {
+  const tree = await docsTree(page)
+
+  const rows = await tree.locator("a[href='/docs/o3s/release']").evaluate((release) =>
+    [...release.parentElement!.children].slice(-4).map((row) => ({ tag: row.tagName, text: row.textContent, href: row.getAttribute("href") })),
+  )
+
+  expect(rows).toEqual([
+    { tag: "A", text: "Release", href: "/docs/o3s/release" },
+    { tag: "P", text: "Maps", href: null },
+    ...maps.map(({ name, href }) => ({ tag: "A", text: name, href })),
+  ])
+})
+
+// Each map's link in the docs tree opens its page in the same tab.
+test("the docs tree opens each map in the same tab", async ({ page, context }) => {
+  const problems = watch(page)
+
+  // Follow each map's link from the docs tree, reached again for every map
+  for (const { href } of maps) {
+    const link = (await docsTree(page)).locator(`a[href='${href}']`)
+    await expect(link).not.toHaveAttribute("target", /./)
+    await link.click()
+    await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
+    await expect(page.locator("[data-canvas]")).toBeVisible()
+  }
+
+  expect(context.pages()).toHaveLength(1)
+  expect(problems).toEqual([])
+})
+
 /** Whether every node a canvas shows sits between its bar and its zoom group. */
 const clear = (page: Page) =>
   page.evaluate(() => {
