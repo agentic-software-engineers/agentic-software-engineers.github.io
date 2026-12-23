@@ -335,3 +335,17 @@ test("a link opens its page at the top", async ({ page }) => {
 
   expect(problems).toEqual([])
 })
+
+// A post's citation is a link to its entry in the References list that closes the post.
+test("a citation links to its entry in the references at the post's end", async ({ page }) => {
+  await page.goto("/blog/our-future-arrived-early", { waitUntil: "networkidle" })
+  const citation = page.locator("article a[href^='#bib-']").first()
+  const href = (await citation.getAttribute("href"))!
+
+  await citation.click()
+
+  await expect(citation).toHaveText("1")
+  await expect(page).toHaveURL(new RegExp(`${href}$`))
+  await expect(page.locator("article > h2:nth-last-child(2) > a")).toHaveText("References")
+  await expect(page.locator(`article > :last-child ${href}`)).toBeInViewport()
+})
