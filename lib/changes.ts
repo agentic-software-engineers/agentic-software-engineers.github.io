@@ -31,7 +31,7 @@ function lastChange(repo: string, file: string) {
 /** A docs page as the loader holds it: its path in the docs tree and the day its frontmatter names, if any. */
 export interface DocsPage {
   path: string
-  data: { lastModified?: string | Date }
+  data: { lastmod?: string | Date }
 }
 
 /**
@@ -41,7 +41,7 @@ export interface DocsPage {
  */
 export function docsChange({ path, data }: DocsPage) {
   // The generator knows the inputs of the page it writes, so its date leads
-  if (data.lastModified) return new Date(data.lastModified)
+  if (data.lastmod) return new Date(data.lastmod)
   const [folder, ...rest] = path.split("/")
   const product = `.products/${folder}`
   // A page under a product's folder changes in the product's repository

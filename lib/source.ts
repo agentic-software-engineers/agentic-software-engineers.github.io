@@ -19,7 +19,7 @@ export function markdownUrl(url: string) {
 
 /** A docs page's frontmatter, with the day its generator dates it to when a product generates the page. */
 const docsPageSchema = pageSchema.extend({
-  lastModified: z.iso.datetime({ offset: true }).or(z.date()).optional(),
+  lastmod: z.iso.datetime({ offset: true }).or(z.date()).optional(),
 })
 
 /** The docs home lives here, and each product's docs are copied in by scripts/products.mjs. */
