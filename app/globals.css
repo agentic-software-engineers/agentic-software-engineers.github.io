@@ -173,6 +173,11 @@
   html {
     @apply scroll-smooth;
   }
+  /* Under the home layout the sticky navbar covers the window's top strip, so a link to a section and Next.js's scroll
+     to the top of a new page both leave that strip free */
+  html:has(#nd-home-layout) {
+    scroll-padding-top: var(--site-nav);
+  }
 }
 
 /* The hero plays once and rests. Every rule below states the resting picture, and each animation holds its first frame

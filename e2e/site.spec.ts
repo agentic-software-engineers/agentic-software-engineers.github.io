@@ -227,3 +227,41 @@ test("a fitted canvas keeps its content clear of its controls", async ({ page })
     await expect.poll(() => clear(page), { message: `${path} after fit` }).toBe(true)
   }
 })
+
+/** How far the window stands scrolled once the page has drawn two frames. */
+const scrolled = (page: Page) =>
+  page.evaluate(() => new Promise<number>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY)))))
+
+/* Links a reader follows from far down a page, each to a page of its own: through the navbar, from the blog to a post
+   and from a docs page to the next one */
+const journeys = [
+  { name: "the navbar", from: "/docs/o3s/configuration", link: (page: Page) => page.getByRole("link", { name: "Blog", exact: true }).locator("visible=true").first() },
+  { name: "the blog", from: "/blog", link: (page: Page) => page.locator("main ol a[href^='/blog/']").first() },
+  { name: "the docs", from: "/docs/o3s/configuration", link: (page: Page) => page.locator("main div.\\@container > a").last() },
+]
+
+// A link to another page opens it at its top, however far down the page before stood scrolled.
+test("a link opens its page at the top", async ({ page }) => {
+  // A short window lets every page scroll, the blog with few posts too
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 400 })
+  const problems: string[] = []
+
+  // Follow each link from the foot of its page
+  for (const { name, from, link } of journeys) {
+    await page.goto(from, { waitUntil: "networkidle" })
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }))
+    expect(await scrolled(page), `${from} scrolls`).toBeGreaterThan(0)
+    // Phones reach the navbar's links through the menu
+    if (name === "the navbar" && (await phone(page))) await page.locator("header button[aria-label='Menu']").click()
+    const target = link(page)
+    const href = (await target.getAttribute("href"))!
+    await target.click()
+    await expect(page).toHaveURL(new RegExp(`${href}$`))
+    await expect(page.locator("h1").first()).toBeVisible()
+    const top = await scrolled(page)
+    // The new page stands at its top
+    if (top !== 0) problems.push(`${name}: ${from} to ${href} opens ${top} px down`)
+  }
+
+  expect(problems).toEqual([])
+})
