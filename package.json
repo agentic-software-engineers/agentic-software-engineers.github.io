@@ -17,7 +17,7 @@
     "@fontsource-variable/oswald": "^5.3.0",
     "@likec4/core": "^1.62.0",
     "@likec4/diagram": "^1.62.0",
-    "@xyflow/react": "^12.12.1",
+    "@xyflow/react": "^13.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "fumadocs-core": "^16.19.7",
