@@ -1,7 +1,9 @@
 import { existsSync } from "node:fs"
 import { createElement } from "react"
+import rehypeCitation from "rehype-citation"
 import { findNeighbour, flattenTree, type Root } from "fumadocs-core/page-tree"
 import { llms, loader } from "fumadocs-core/source"
+import { applyMdxPreset } from "fumadocs-mdx/config"
 import { defineCollections, defineDocs } from "fumadocs-mdx/macro"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
 import { z } from "zod"
@@ -80,7 +82,18 @@ ${await page.data.getText("processed")}`,
     /^\/.*\.(md|txt)$/.test(item.url) ? `${siteUrl}/llms.mdx${item.url}` : `${siteUrl}${item.url}`,
 })
 
-/** The blog's posts, each a page under /blog. */
-const blog = defineCollections({ type: "doc", dir: "content/blog", schema: blogPageSchema })
+/**
+ * The blog's posts, each a page under /blog. A post cites a source from the blog's bibliography as [@key], which shows
+ * as a numbered link in IEEE style to its entry in the references, placed where the post writes [^ref]. The Fumadocs
+ * preset keeps the plugins every page gets.
+ */
+const blog = defineCollections({
+  type: "doc",
+  dir: "content/blog",
+  schema: blogPageSchema,
+  mdxOptions: applyMdxPreset({
+    rehypePlugins: [[rehypeCitation, { bibliography: "references.bib", csl: "ieee.csl", linkCitations: true, path: "content/blog" }]],
+  }),
+})
 
 export const blogSource = loader({ baseUrl: "/blog", source: blog.toFumadocsSource() })
