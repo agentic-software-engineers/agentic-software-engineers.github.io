@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Locator, type Page, test } from "@playwright/test"
 
 /* Every page the sitemap lists, by its path, with the day it names as the page's last change */
 const sitemap = [...readFileSync("out/sitemap.xml", "utf8").matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(
@@ -71,6 +71,10 @@ async function open(page: Page, path: string) {
 /** Whether the page shows the phone layout, which lists the site's links and the docs in the menu drawer. */
 const phone = (page: Page) => page.locator("header button[aria-label='Menu']").isVisible()
 
+/** Resolves once every animation in the element and below it has run its course, so the element holds still. */
+const settled = (element: Locator) =>
+  element.evaluate((node) => Promise.allSettled(node.getAnimations({ subtree: true }).map((animation) => animation.finished)))
+
 /** The docs page tree with every folder open: the sidebar on wide windows, the menu drawer on phones. */
 async function sidebar(page: Page) {
   const mobile = await phone(page)
@@ -84,14 +88,17 @@ async function sidebar(page: Page) {
       await page.locator("header button[aria-label='Menu']").click()
       await expect(tree).toHaveAttribute("data-state", "open")
     }
+    // A folder still opening moves the folders below it, so each click waits for the tree to hold still
+    await settled(tree)
     // The tree is ready once every folder stands open
     if (!(await closed.count())) return tree
     const folder = closed.first()
     const href = await folder.getAttribute("href")
     await folder.click()
-    // A folder's own page loads first, and on phones the drawer closes with it
+    // A folder's own page loads first and marks its link as the current page, and on phones the drawer closes with it
     if (href) {
       await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
+      await expect(tree.locator(`[data-state] > a[href='${href}']`)).toHaveAttribute("aria-current", "page")
       // Phones wait for the drawer to close
       if (mobile) await expect(tree).toHaveAttribute("data-state", "closed")
     }
