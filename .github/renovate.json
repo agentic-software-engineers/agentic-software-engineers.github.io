@@ -26,6 +26,11 @@
       "description": "Move Playwright and the image whose browsers it drives in one pull request, as each version needs its own browsers.",
       "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
       "groupName": "playwright"
+    },
+    {
+      "description": "Move the fumadocs packages in one pull request, as fumadocs-ui pins the fumadocs-core it was released with.",
+      "matchPackageNames": ["fumadocs-core", "fumadocs-mdx", "fumadocs-ui"],
+      "groupName": "fumadocs"
     }
   ]
 }
