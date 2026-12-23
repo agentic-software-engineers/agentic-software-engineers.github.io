@@ -24,7 +24,7 @@ function routes() {
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = blogSource.getPages().map((page) => ({ url: page.url, lastModified: postChange(page.path) }))
-  const docs = source.getPages().map((page) => ({ url: page.url, lastModified: docsChange(page.path) }))
+  const docs = source.getPages().map((page) => ({ url: page.url, lastModified: docsChange(page) }))
   const architecture = ["/architecture/o3s", ...architectureViews.map(({ id }) => architecturePage(id))].map((url) => ({ url, lastModified: architectureChange() }))
   const newest = Math.max(...posts.map((post) => post.lastModified.getTime()))
   // The blog dates itself by its newest change once it holds a post
