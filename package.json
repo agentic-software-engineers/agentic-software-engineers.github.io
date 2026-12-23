@@ -13,7 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@agentic-software-engineers/elements": "^0.6.0",
+    "@agentic-software-engineers/elements": "^0.5.6",
     "@fontsource-variable/oswald": "^5.3.0",
     "@likec4/core": "^1.62.0",
     "@likec4/diagram": "^1.62.0",
