@@ -13,6 +13,16 @@
       "packageNameTemplate": "https://github.com/agentic-software-engineers/artwork",
       "currentValueTemplate": "main",
       "datasourceTemplate": "git-refs"
+    },
+    {
+      "description": "o3s, pinned to the commit whose screens the committed screen map places, so each bump brings its layout along.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/o3s\\.commit$/"],
+      "matchStrings": ["^(?<currentDigest>[0-9a-f]{40})\\s*$"],
+      "depNameTemplate": "o3s",
+      "packageNameTemplate": "https://github.com/agentic-software-engineers/o3s",
+      "currentValueTemplate": "main",
+      "datasourceTemplate": "git-refs"
     }
   ],
   "packageRules": [
@@ -20,6 +30,12 @@
       "description": "Bring each new artwork commit in its own pull request, for a person to review how the site looks.",
       "matchDepNames": ["artwork"],
       "groupName": "artwork",
+      "automerge": false
+    },
+    {
+      "description": "Bring each new o3s commit in its own pull request, which also places any screen it changes on the screen map.",
+      "matchDepNames": ["o3s"],
+      "groupName": "o3s",
       "automerge": false
     },
     {
