@@ -53,6 +53,18 @@ async function frame(page: Page) {
   })
 }
 
+/**
+ * Opens the page and waits until it shows what it loads lazily, so the next page change cuts no load short. A canvas
+ * page loads its canvas only once it runs in the browser, and the canvas is ready once it draws its controls, however
+ * long the browser takes to get there.
+ */
+async function open(page: Page, path: string) {
+  const response = await page.goto(path, { waitUntil: "networkidle" })
+  // A canvas page waits for its canvas, which loads after the page itself
+  if (await page.locator("[data-canvas]").count()) await page.getByRole("button", { name: "Fit to screen" }).waitFor()
+  return response
+}
+
 /** Whether the page shows the phone layout, which lists the site's links and the docs in the menu drawer. */
 const phone = (page: Page) => page.locator("header button[aria-label='Menu']").isVisible()
 
@@ -76,7 +88,7 @@ async function sidebar(page: Page) {
     await folder.click()
     // A folder's own page loads first, and on phones the drawer closes with it
     if (href) {
-      await expect(page).toHaveURL(new RegExp(`${href}$`))
+      await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
       // Phones wait for the drawer to close
       if (mobile) await expect(tree).toHaveAttribute("data-state", "closed")
     }
@@ -89,7 +101,7 @@ async function docsTree(page: Page) {
   // Wide windows reach the docs through the navbar, phones through the drawer that lists them on every page
   if (!(await phone(page))) {
     await page.locator("header").getByRole("link", { name: "Docs", exact: true }).first().click()
-    await expect(page).toHaveURL(/\/docs$/)
+    await page.waitForURL(/\/docs$/, { waitUntil: "commit" })
   }
   return sidebar(page)
 }
@@ -100,7 +112,7 @@ test("every page opens cleanly", async ({ page }) => {
 
   // Visit each page and note any that answers with an error
   for (const path of pages) {
-    const response = await page.goto(path, { waitUntil: "networkidle" })
+    const response = await open(page, path)
     // An answer outside the success range names its status
     if (!response?.ok()) problems.push(`${path}: status ${response?.status()}`)
   }
@@ -116,7 +128,7 @@ test("every page holds one main landmark and closes with its footer or its canva
 
   // Visit each page and note what is wrong with its frame
   for (const path of pages) {
-    await page.goto(path, { waitUntil: "networkidle" })
+    await open(page, path)
     problems.push(...(await frame(page)).map((problem) => `${path}: ${problem}`))
   }
 
@@ -139,7 +151,7 @@ test("every page loads from the site alone", async ({ page, baseURL }) => {
 
   // Visit each page and scroll to its foot, so lazy pictures load too
   for (const path of pages) {
-    await page.goto(path, { waitUntil: "networkidle" })
+    await open(page, path)
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
     await page.waitForLoadState("networkidle")
   }
@@ -194,7 +206,7 @@ test("the docs tree leads to each page it lists", async ({ page }) => {
     const link = (await sidebar(page)).locator(`a[href='${href}']`).first()
     const title = (await link.innerText()).trim()
     await link.click()
-    await expect(page).toHaveURL(new RegExp(`${href}$`))
+    await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
     await expect(page.locator("h1").first()).toHaveText(title)
   }
 
@@ -217,8 +229,7 @@ test("a fitted canvas keeps its content clear of its controls", async ({ page })
 
   // Check each canvas as it opens, then zoom in and fit it again
   for (const path of canvases) {
-    await page.goto(path, { waitUntil: "networkidle" })
-    await expect(page.getByRole("button", { name: "Fit to screen" })).toBeVisible()
+    await open(page, path)
     await expect.poll(() => clear(page), { message: `${path} on opening` }).toBe(true)
     await page.getByRole("button", { name: "Zoom in" }).click()
     await page.getByRole("button", { name: "Zoom in" }).click()
