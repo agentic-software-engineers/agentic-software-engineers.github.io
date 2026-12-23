@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process"
 import { existsSync } from "node:fs"
+import { join } from "node:path"
 
 const git = (repo: string, args: string[]) => execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim()
 
@@ -19,7 +20,12 @@ function lastChange(repo: string, file: string) {
     }
     full.add(repo)
   }
-  return new Date(git(repo, ["log", "-1", "--format=%cI", "--", file]) || git(repo, ["log", "-1", "--format=%cI"]))
+  const tracked = git(repo, ["log", "-1", "--format=%cI", "--", file])
+  // A tracked file dates itself, and a file the repository builds dates to the repository's latest commit
+  if (tracked) return new Date(tracked)
+  // A path that names no file in the checkout is a wrong mapping, which fails the build
+  if (!existsSync(join(repo, file))) throw new Error(`${repo} holds no ${file} to date`)
+  return new Date(git(repo, ["log", "-1", "--format=%cI"]))
 }
 
 /**
