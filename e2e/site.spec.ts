@@ -71,9 +71,16 @@ async function open(page: Page, path: string) {
 /** Whether the page shows the phone layout, which lists the site's links and the docs in the menu drawer. */
 const phone = (page: Page) => page.locator("header button[aria-label='Menu']").isVisible()
 
-/** Resolves once every animation in the element and below it has run its course, so the element holds still. */
+/** Resolves once every finite animation in the element and below it has run its course, so the element holds still. */
 const settled = (element: Locator) =>
-  element.evaluate((node) => Promise.allSettled(node.getAnimations({ subtree: true }).map((animation) => animation.finished)))
+  element.evaluate((node) =>
+    Promise.allSettled(
+      node
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+        .map((animation) => animation.finished),
+    ),
+  )
 
 /** The docs page tree with every folder open: the sidebar on wide windows, the menu drawer on phones. */
 async function sidebar(page: Page) {
