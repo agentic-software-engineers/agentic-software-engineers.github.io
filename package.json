@@ -44,6 +44,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "likec4": "^1.62.0",
+    "schema-dts": "^2.1.0",
     "serve": "14.2.8",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
