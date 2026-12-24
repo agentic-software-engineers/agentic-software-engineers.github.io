@@ -286,40 +286,82 @@ test("the docs tree leads to each page it lists", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
-/* The maps of o3s, in the order its docs folder lists them after its last page */
-const maps = [
-  { name: "Screens", href: "/screens/o3s" },
-  { name: "Architecture", href: "/architecture/o3s" },
-]
+/* The C4 levels in reading order, each named in the title of every view at that level */
+const levels = ["Context", "Container", "Deployment"]
 
-// The o3s docs folder ends after its last page on a Maps folder that links each map.
-test("the o3s docs end on a folder of its maps", async ({ page }) => {
+/* The views of the o3s architecture the sitemap lists, each a page of its own */
+const views = pages.filter((path) => path.startsWith("/architecture/o3s/")).sort()
+
+/* The links of the docs tree that lead to the site's maps */
+const mapLinks = "a[href^='/screens/'], a[href^='/architecture/']"
+
+// The o3s docs folder ends after its last page on a CLI folder that closes with the screen map and an Architecture
+// folder that links each view of the architecture in C4 order.
+test("the o3s docs end on its CLI and Architecture folders", async ({ page }) => {
   const tree = await docsTree(page)
 
-  const end = await tree.locator("a[href='/docs/o3s/release']").evaluate((release) => {
-    const [last, folder] = [...release.parentElement!.children].slice(-2)
-    const links = [...folder.querySelectorAll("a")].map((link) => ({ text: link.textContent, href: link.getAttribute("href") }))
-    return { last: last.getAttribute("href"), folder: folder.querySelector("button")?.textContent, links }
-  })
+  const [last, cli, architecture] = await tree.locator("a[href='/docs/o3s/release']").evaluate((release) =>
+    [...release.parentElement!.children].slice(-3).map((row) => ({
+      href: row.getAttribute("href"),
+      title: row.querySelector("button")?.textContent,
+      links: [...row.querySelectorAll("a")].map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })),
+    })),
+  )
+  const order = architecture.links.map(({ text }) => levels.findIndex((level) => text.includes(level)))
 
-  expect(end).toEqual({ last: "/docs/o3s/release", folder: "Maps", links: maps.map(({ name, href }) => ({ text: name, href })) })
+  expect(last.href).toBe("/docs/o3s/release")
+  expect(cli.title).toBe("CLI")
+  expect(cli.links.at(-1)).toEqual({ text: "Screens", href: "/screens/o3s" })
+  expect(architecture.title).toBe("Architecture")
+  expect(architecture.links.map(({ href }) => href).sort()).toEqual(views)
+  expect(order).not.toContain(-1)
+  expect(order).toEqual([...order].sort())
 })
 
-// Each map's link in the docs tree opens its page in the same tab.
+// Each map's link in the docs tree opens its page in the same tab, titled as the link names it.
 test("the docs tree opens each map in the same tab", async ({ page, context }) => {
   const problems = watch(page)
+  const links = await (await docsTree(page)).locator(mapLinks).evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
+  expect(links.length).toBeGreaterThan(1)
 
   // Follow each map's link from the docs tree, reached again for every map
-  for (const { href } of maps) {
+  for (const { text, href } of links) {
     const link = (await docsTree(page)).locator(`a[href='${href}']`)
     await expect(link).not.toHaveAttribute("target", /./)
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
     await expect(page.locator("[data-canvas]")).toBeVisible()
+    // A view of the architecture shows the title its link names
+    if (href.startsWith("/architecture/")) await expect(page.locator("[data-canvas] h1")).toHaveText(text)
   }
 
   expect(context.pages()).toHaveLength(1)
   expect(problems).toEqual([])
+})
+
+/** The addresses the footer of the page shown leads to, before and after it. */
+const footer = (page: Page) => page.locator("main div.\\@container > a").evaluateAll((links) => links.map((link) => link.getAttribute("href")!))
+
+// The footer of every docs page leads only to other docs pages.
+test("the docs footer leads only to docs pages", async ({ page }) => {
+  const problems: string[] = []
+
+  // Read the footer of each docs page
+  for (const path of docs) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    problems.push(...(await footer(page)).filter((href) => !href.startsWith("/docs")).map((href) => `${path}: leads to ${href}`))
+  }
+
+  expect(problems).toEqual([])
+})
+
+// The footer of a project's last docs page leads back to the page before it.
+test("the last docs page of a project leads back to the page before it", async ({ page }) => {
+  await page.goto("/docs/o3s/release")
+
+  const hrefs = await footer(page)
+
+  expect(hrefs).toEqual(["/docs/o3s/comparison"])
 })
 
 /** Whether every node a canvas shows sits between its bar and its zoom group. */
