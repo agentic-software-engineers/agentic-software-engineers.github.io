@@ -420,3 +420,18 @@ body:has(.ase-architecture) {
   --colors-diagram-background: var(--ase-canvas-ground);
   --colors-diagram-background-pattern: var(--ase-canvas-dot);
 }
+
+/* A post's references hang their numbers in a column of their own, and each entry's text runs beside its number. */
+.csl-bib-body {
+  display: grid;
+  gap: --spacing(2);
+  @apply text-sm;
+}
+.csl-entry {
+  display: grid;
+  grid-template-columns: 2.5em 1fr;
+}
+.csl-left-margin {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
