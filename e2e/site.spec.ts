@@ -292,19 +292,17 @@ const maps = [
   { name: "Architecture", href: "/architecture/o3s" },
 ]
 
-// The o3s docs folder ends after its last page on a Maps group that links each map.
-test("the o3s docs end on a group of its maps", async ({ page }) => {
+// The o3s docs folder ends after its last page on a Maps folder that links each map.
+test("the o3s docs end on a folder of its maps", async ({ page }) => {
   const tree = await docsTree(page)
 
-  const rows = await tree.locator("a[href='/docs/o3s/release']").evaluate((release) =>
-    [...release.parentElement!.children].slice(-4).map((row) => ({ tag: row.tagName, text: row.textContent, href: row.getAttribute("href") })),
-  )
+  const end = await tree.locator("a[href='/docs/o3s/release']").evaluate((release) => {
+    const [last, folder] = [...release.parentElement!.children].slice(-2)
+    const links = [...folder.querySelectorAll("a")].map((link) => ({ text: link.textContent, href: link.getAttribute("href") }))
+    return { last: last.getAttribute("href"), folder: folder.querySelector("button")?.textContent, links }
+  })
 
-  expect(rows).toEqual([
-    { tag: "A", text: "Release", href: "/docs/o3s/release" },
-    { tag: "P", text: "Maps", href: null },
-    ...maps.map(({ name, href }) => ({ tag: "A", text: name, href })),
-  ])
+  expect(end).toEqual({ last: "/docs/o3s/release", folder: "Maps", links: maps.map(({ name, href }) => ({ text: name, href })) })
 })
 
 // Each map's link in the docs tree opens its page in the same tab.
