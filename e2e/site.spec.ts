@@ -295,23 +295,26 @@ const views = pages.filter((path) => path.startsWith("/architecture/o3s/")).sort
 /* The links of the docs tree that lead to the site's maps */
 const mapLinks = "a[href^='/screens/'], a[href^='/architecture/']"
 
-// The o3s docs folder holds one CLI folder that closes with the screen map, and ends on an Architecture folder that
-// links each view of the architecture in C4 order.
-test("the o3s docs hold a CLI folder and end on an Architecture folder", async ({ page }) => {
+/* The rows of the o3s docs the reader follows in this order, around the pages o3s adds between them */
+const o3sOrder = ["Introduction", "Configuration", "Comparison", "CLI", "Architecture"]
+
+// The o3s docs read Introduction, Configuration, Comparison, CLI and Architecture in this order, the CLI folder closing
+// with the screen map and the Architecture folder, last, linking each view of the architecture in C4 order.
+test("the o3s docs end on the CLI and Architecture folders in order", async ({ page }) => {
   const tree = await docsTree(page)
 
   const rows = await tree.locator("a[href='/docs/o3s/release']").evaluate((release) =>
     [...release.parentElement!.children].map((row) => ({
-      title: row.querySelector("button")?.textContent,
+      title: (row.querySelector("button") ?? row).textContent!.trim(),
       links: [...row.querySelectorAll("a")].map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })),
     })),
   )
-  const cli = rows.filter(({ title }) => title === "CLI")
+  const cli = rows.find(({ title }) => title === "CLI")!
   const architecture = rows.at(-1)!
   const order = architecture.links.map(({ text }) => levels.findIndex((level) => text.includes(level)))
 
-  expect(cli).toHaveLength(1)
-  expect(cli[0].links.at(-1)).toEqual({ text: "Screens", href: "/screens/o3s" })
+  expect(rows.map(({ title }) => title).filter((title) => o3sOrder.includes(title))).toEqual(o3sOrder)
+  expect(cli.links.at(-1)).toEqual({ text: "Screens", href: "/screens/o3s" })
   expect(architecture.title).toBe("Architecture")
   expect(architecture.links.map(({ href }) => href).sort()).toEqual(views)
   expect(order).not.toContain(-1)

@@ -17,9 +17,23 @@ test("a map folder the product lacks takes the site's title", () => {
   expect(folders.cli).toEqual({ title: "CLI", pages: ["...", "[Screens](/screens/example)"] })
 })
 
-// The product lists each map folder once, where it names it, and the others after its own pages.
-test("the product lists each map folder once", () => {
+// A product that names no map folder lists them after its own pages, in the site's order.
+test("the map folders follow the product's own pages", () => {
   const { meta } = withMaps(product.meta, product.folders, {})
 
-  expect(meta.pages).toEqual(["index", "cli", "guide", "architecture"])
+  expect(meta.pages).toEqual(["index", "setup", "comparison", "cli", "architecture"])
+})
+
+// A product that names a map folder keeps it where it names it, once.
+test("a map folder stays where the product names it", () => {
+  const { meta } = withMaps({ ...product.meta, pages: ["index", "cli", "setup", "comparison"] }, product.folders, {})
+
+  expect(meta.pages).toEqual(["index", "cli", "setup", "comparison", "architecture"])
+})
+
+// A map folder the site places last stays last, wherever the product names it.
+test("a map folder placed last stays last", () => {
+  const { meta } = withMaps({ ...product.meta, pages: ["index", "architecture", "setup", "comparison"] }, product.folders, {})
+
+  expect(meta.pages).toEqual(["index", "setup", "comparison", "cli", "architecture"])
 })
