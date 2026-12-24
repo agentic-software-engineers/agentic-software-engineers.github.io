@@ -10,6 +10,7 @@ import { z } from "zod"
 
 import { SimpleIcon } from "@/components/docs/simple-icon"
 import { blogPageSchema } from "@/lib/blog"
+import { rehypeReferenceLinks } from "@/lib/references"
 
 /** The site's address, for links that leave it, like the ones agents follow from llms.txt. */
 export const siteUrl = "https://agentic-software-engineers.com"
@@ -82,17 +83,23 @@ ${await page.data.getText("processed")}`,
     /^\/.*\.(md|txt)$/.test(item.url) ? `${siteUrl}/llms.mdx${item.url}` : `${siteUrl}${item.url}`,
 })
 
+/** The blog's bibliography, which the citations and the links to each source both read. */
+const bibliography = { bibliography: "references.bib", path: "content/blog" }
+
 /**
  * The blog's posts, each a page under /blog. A post cites a source from the blog's bibliography as [@key], which shows
- * as a numbered link in IEEE style to its entry in the references, placed where the post writes [^ref]. The Fumadocs
- * preset keeps the plugins every page gets.
+ * as a plain number in IEEE style, and the references list the sources where the post writes [^ref], each linking its
+ * title and address to the source. The Fumadocs preset keeps the plugins every page gets.
  */
 const blog = defineCollections({
   type: "doc",
   dir: "content/blog",
   schema: blogPageSchema,
   mdxOptions: applyMdxPreset({
-    rehypePlugins: [[rehypeCitation, { bibliography: "references.bib", csl: "ieee.csl", linkCitations: true, path: "content/blog" }]],
+    rehypePlugins: [
+      [rehypeCitation, { ...bibliography, csl: "ieee.csl", linkCitations: false }],
+      [rehypeReferenceLinks, bibliography],
+    ],
   }),
 })
 
