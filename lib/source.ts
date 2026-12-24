@@ -29,9 +29,6 @@ const docs = defineDocs({
   dir: "content/docs",
   docs: {
     schema: docsPageSchema,
-    postprocess: {
-      includeProcessedMarkdown: true,
-    },
   },
   meta: {
     schema: metaSchema,
