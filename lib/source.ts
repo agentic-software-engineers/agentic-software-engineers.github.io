@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { createElement } from "react"
 import rehypeCitation from "rehype-citation"
-import { findNeighbour, flattenTree, type Root } from "fumadocs-core/page-tree"
+import { flattenTree } from "fumadocs-core/page-tree"
 import { llms, loader } from "fumadocs-core/source"
 import { applyMdxPreset } from "fumadocs-mdx/config"
 import { defineCollections, defineDocs } from "fumadocs-mdx/macro"
@@ -62,13 +62,17 @@ export const source = loader({
 
 /**
  * The pages before and after a page, within its project: a project's docs read as one book of their own, and the
- * pages outside every project follow the whole tree.
+ * pages outside every project follow the whole tree. The book holds the docs pages alone, so the tree's links to pages
+ * elsewhere on the site stay in the sidebar.
  */
 export function neighbours(url: string) {
   const tree = source.getPageTree()
   const project = tree.children.find((node) => node.type === "folder" && flattenTree([node]).some((page) => page.url === url))
-  const scope: Root = project ? { name: project.name, children: [project] } : tree
-  return findNeighbour(scope, url, { separateRoot: false })
+  const pages = flattenTree(project ? [project] : tree.children).filter((node) => source.getNodePage(node))
+  const index = pages.findIndex((page) => page.url === url)
+  // A page the tree leaves out reads on its own, with no page before or after it
+  if (index === -1) return {}
+  return { previous: pages[index - 1], next: pages[index + 1] }
 }
 
 export const docsLlms = llms(source, {

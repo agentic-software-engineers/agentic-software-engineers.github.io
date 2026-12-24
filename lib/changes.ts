@@ -54,3 +54,9 @@ export const postChange = (path: string) => lastChange(".", `content/blog/${path
 
 /** The day the o3s architecture last changed, in the architecture folder of the o3s checkout every view is drawn from. */
 export const architectureChange = () => lastChange(".products/o3s", "docs/architecture")
+
+/**
+ * The day the o3s screen map last changed, in the screens o3s records for every dialog the map shows. o3s records them
+ * again with each change to those dialogs and their answers, so they date the map's pictures and its paths alike.
+ */
+export const screensChange = () => lastChange(".products/o3s", "docs/screens.json")
