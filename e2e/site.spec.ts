@@ -303,8 +303,8 @@ const o3sOrder = ["Introduction", "Configuration", "Comparison", "CLI", "Archite
 test("the o3s docs end on the CLI and Architecture folders in order", async ({ page }) => {
   const tree = await docsTree(page)
 
-  const rows = await tree.locator("a[href='/docs/o3s/release']").evaluate((release) =>
-    [...release.parentElement!.children].map((row) => ({
+  const rows = await tree.locator("a[href='/docs/o3s/configuration']").evaluate((configuration) =>
+    [...configuration.parentElement!.children].map((row) => ({
       title: (row.querySelector("button") ?? row).textContent!.trim(),
       links: [...row.querySelectorAll("a")].map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })),
     })),
@@ -360,11 +360,12 @@ test("the docs footer leads only to docs pages", async ({ page }) => {
 
 // The footer of a project's last docs page leads back to the page before it.
 test("the last docs page of a project leads back to the page before it", async ({ page }) => {
-  await page.goto("/docs/o3s/release")
+  const pages = await (await docsTree(page)).locator("a[href^='/docs/o3s/']").evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!))])
+  await page.goto(pages.at(-1)!)
 
   const hrefs = await footer(page)
 
-  expect(hrefs).toEqual(["/docs/o3s/comparison"])
+  expect(hrefs).toEqual([pages.at(-2)])
 })
 
 /** Whether every node a canvas shows sits between its bar and its zoom group. */
