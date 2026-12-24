@@ -1,6 +1,6 @@
 name: Board
 # check that each pull request of a person closes an issue, and keep the organization's board equal to this
-# repository's issues after every change to an issue, pull request or milestone
+# repository's issues after every change to an issue, branch, pull request or milestone
 on:
   # check the pull requests that close an issue again when its label, assignee or milestone changes
   issues:
@@ -12,6 +12,9 @@ on:
   merge_group:
   milestone:
     types: [created, opened, edited, closed, deleted]
+  # move an issue in or out of progress when the branch it links appears or leaves
+  create:
+  delete:
 
 permissions: {}
 
