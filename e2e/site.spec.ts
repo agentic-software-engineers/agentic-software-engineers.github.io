@@ -295,23 +295,23 @@ const views = pages.filter((path) => path.startsWith("/architecture/o3s/")).sort
 /* The links of the docs tree that lead to the site's maps */
 const mapLinks = "a[href^='/screens/'], a[href^='/architecture/']"
 
-// The o3s docs folder ends after its last page on a CLI folder that closes with the screen map and an Architecture
-// folder that links each view of the architecture in C4 order.
-test("the o3s docs end on its CLI and Architecture folders", async ({ page }) => {
+// The o3s docs folder holds one CLI folder that closes with the screen map, and ends on an Architecture folder that
+// links each view of the architecture in C4 order.
+test("the o3s docs hold a CLI folder and end on an Architecture folder", async ({ page }) => {
   const tree = await docsTree(page)
 
-  const [last, cli, architecture] = await tree.locator("a[href='/docs/o3s/release']").evaluate((release) =>
-    [...release.parentElement!.children].slice(-3).map((row) => ({
-      href: row.getAttribute("href"),
+  const rows = await tree.locator("a[href='/docs/o3s/release']").evaluate((release) =>
+    [...release.parentElement!.children].map((row) => ({
       title: row.querySelector("button")?.textContent,
       links: [...row.querySelectorAll("a")].map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })),
     })),
   )
+  const cli = rows.filter(({ title }) => title === "CLI")
+  const architecture = rows.at(-1)!
   const order = architecture.links.map(({ text }) => levels.findIndex((level) => text.includes(level)))
 
-  expect(last.href).toBe("/docs/o3s/release")
-  expect(cli.title).toBe("CLI")
-  expect(cli.links.at(-1)).toEqual({ text: "Screens", href: "/screens/o3s" })
+  expect(cli).toHaveLength(1)
+  expect(cli[0].links.at(-1)).toEqual({ text: "Screens", href: "/screens/o3s" })
   expect(architecture.title).toBe("Architecture")
   expect(architecture.links.map(({ href }) => href).sort()).toEqual(views)
   expect(order).not.toContain(-1)
