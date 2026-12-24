@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 
+import ogImage from "@/assets/og-image.png"
+
 export const site = {
   name: "Agentic Software Engineers",
   links: {
@@ -13,11 +15,14 @@ export const site = {
   ],
 }
 
-/** The link preview every page shares: the site's name and its picture. */
+/**
+ * The link preview every page shares: the site's name and its picture. The build names the picture's file by its
+ * content, so a new picture reaches link previews at an address no crawler holds yet.
+ */
 export const preview = {
   type: "website" as const,
   siteName: site.name,
-  images: [{ url: "/og-image.png", width: 1200, height: 630 }],
+  images: [{ url: ogImage.src, width: ogImage.width, height: ogImage.height, type: "image/png" }],
 }
 
 /** What the site offers, the description of every page that names none of its own. */

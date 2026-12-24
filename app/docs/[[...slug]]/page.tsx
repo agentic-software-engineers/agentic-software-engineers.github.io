@@ -30,13 +30,13 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   // Show the not-found page for a path outside the docs
   if (!page) notFound()
 
-  const MDX = page.data.body
+  const { body: MDX, toc } = await page.data.load()
   // Offer the platform tabs on pages with content for one platform
   const platformed = /<Platform(Name)?\b/.test(await page.data.getText("raw"))
 
   return (
     <DocsPage
-      toc={page.data.toc}
+      toc={toc}
       full={page.data.full}
       // Show the project's repository above the page's contents wherever the contents column shows
       tableOfContent={{ header: <SiteSource className="mb-6 w-full" /> }}

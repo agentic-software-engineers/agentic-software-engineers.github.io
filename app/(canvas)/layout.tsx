@@ -1,5 +1,6 @@
 import { HomeLayout } from "fumadocs-ui/layouts/home"
 
+import { HomeHeader } from "@/components/site-header"
 import { HomeMenu } from "@/components/site-menu"
 import { baseOptions } from "@/app/layout.shared"
 import { source } from "@/lib/source"
@@ -11,7 +12,7 @@ import { source } from "@/lib/source"
 export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <HomeMenu tree={source.getPageTree()}>
-      <HomeLayout {...baseOptions()} className="[--fd-layout-width:1200px]">
+      <HomeLayout {...baseOptions()} slots={{ header: HomeHeader }} className="[--fd-layout-width:1200px]">
         <div data-canvas className="h-[calc(100dvh-var(--site-nav))]">
           {children}
         </div>

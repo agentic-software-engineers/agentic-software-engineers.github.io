@@ -87,7 +87,7 @@ async function sidebar(page: Page) {
   const mobile = await phone(page)
   const tree = page.locator(mobile ? "#nd-sidebar-mobile" : "#nd-sidebar")
   // A folder opens from its button, or from its link when it has a page of its own
-  const closed = tree.locator("[aria-expanded='false']:visible, [data-state='closed'] > a:visible")
+  const closed = tree.locator("[aria-expanded='false']:visible, [data-closed] > a:visible")
   // Open one folder at a time until every folder stands open
   for (;;) {
     // Phones hold the tree in the drawer behind the header's menu button, which closes again on every page change
@@ -105,7 +105,7 @@ async function sidebar(page: Page) {
     // A folder's own page loads first and marks its link as the current page, and on phones the drawer closes with it
     if (href) {
       await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
-      await expect(tree.locator(`[data-state] > a[href='${href}']`)).toHaveAttribute("aria-current", "page")
+      await expect(tree.locator(`:is([data-open], [data-closed]) > a[href='${href}']`)).toHaveAttribute("aria-current", "page")
       // Phones wait for the drawer to close
       if (mobile) await expect(tree).toHaveAttribute("data-state", "closed")
     }
@@ -199,6 +199,37 @@ test("every page previews itself", async ({ page }) => {
     if (head.title !== head.pageTitle) problems.push(`${path}: previews the title ${head.title}`)
     // The preview carries the page's description, which every page names
     if (!head.description || head.description !== head.pageDescription) problems.push(`${path}: previews the description ${head.description}`)
+  }
+
+  expect(problems).toEqual([])
+})
+
+// Every page's preview picture stands at an address named by its content, so a new picture reaches link previews at
+// a new address, and its type and size match the picture itself.
+test("every page previews a picture at an address its content names", async ({ page, request }) => {
+  const problems: string[] = []
+
+  // Visit each page, then load the picture its preview names
+  for (const path of pages) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    const image = await page.evaluate(() => {
+      const content = (selector: string) => document.head.querySelector(selector)?.getAttribute("content") ?? ""
+      return {
+        url: content("meta[property='og:image']"),
+        type: content("meta[property='og:image:type']"),
+        width: Number(content("meta[property='og:image:width']")),
+        height: Number(content("meta[property='og:image:height']")),
+      }
+    })
+    const response = await request.get(new URL(image.url, "http://site").pathname)
+    const png = await response.body()
+
+    // The picture's file name carries the hash of its content
+    if (!/\/og-image\.[\w-]{8,}\.png$/.test(image.url)) problems.push(`${path}: previews the picture at ${image.url}`)
+    // The picture loads with the type the preview names
+    if (!response.ok() || response.headers()["content-type"] !== image.type) problems.push(`${path}: ${image.url} answers ${response.status()} as ${response.headers()["content-type"]}, the preview names ${image.type}`)
+    // The size the preview names is the picture's own, read from its PNG header
+    if (png.readUInt32BE(16) !== image.width || png.readUInt32BE(20) !== image.height) problems.push(`${path}: the preview names ${image.width}×${image.height}`)
   }
 
   expect(problems).toEqual([])

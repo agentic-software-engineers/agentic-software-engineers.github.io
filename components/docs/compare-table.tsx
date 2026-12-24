@@ -42,7 +42,7 @@ export function CompareTable({ names, header, rows, legend }: {
     <div className="my-6">
       <div className="mb-3 flex justify-end">
         <Popover>
-          <PopoverTrigger className="flex items-center gap-2 rounded-lg border bg-fd-secondary/50 px-3 py-2 text-sm font-medium transition-colors hover:bg-fd-accent data-[state=open]:border-fd-primary max-md:w-full">
+          <PopoverTrigger className="flex items-center gap-2 rounded-lg border bg-fd-secondary/50 px-3 py-2 text-sm font-medium transition-colors hover:bg-fd-accent data-popup-open:border-fd-primary max-md:w-full">
             <Columns3 className="size-4 text-fd-muted-foreground" />
             Columns
             <span className="ms-auto ps-2 text-xs font-normal text-fd-muted-foreground">
@@ -50,7 +50,7 @@ export function CompareTable({ names, header, rows, legend }: {
             </span>
             <ChevronsUpDown className="size-4 text-fd-muted-foreground" />
           </PopoverTrigger>
-          <PopoverContent align="end" className="flex min-w-(--radix-popover-trigger-width) flex-col bg-fd-popover p-1">
+          <PopoverContent align="end" className="flex flex-col bg-fd-popover p-1">
             {names.map((name, i) => (
               // the last thing shown stays, so the table always compares something, and others join while fewer than the
               // most are shown
