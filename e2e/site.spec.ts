@@ -350,16 +350,25 @@ test("a link opens its page at the top", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
-// A post's citation is a link to its entry in the References list that closes the post.
-test("a citation links to its entry in the references at the post's end", async ({ page }) => {
+// A post's citation reads as plain text, and each reference at the post's end links its title and address to the source.
+test("a citation reads as text and each reference links its title and address to its source", async ({ page }) => {
+  const citation = page.locator("article [id^='citation--']").first()
+  const entries = page.locator("article > :last-child .csl-entry")
+
   await page.goto("/blog/our-future-arrived-early", { waitUntil: "networkidle" })
-  const citation = page.locator("article a[href^='#bib-']").first()
-  const href = (await citation.getAttribute("href"))!
 
-  await citation.click()
-
-  await expect(citation).toHaveText("1")
-  await expect(page).toHaveURL(new RegExp(`${href}$`))
+  await expect(citation).toHaveText("[1]")
+  await expect(citation.locator("a")).toHaveCount(0)
   await expect(page.locator("article > h2:nth-last-child(2) > a")).toHaveText("References")
-  await expect(page.locator(`article > :last-child ${href}`)).toBeInViewport()
+  await expect(entries).not.toHaveCount(0)
+  // Each entry links its title and its address, both to the source the address names
+  for (const entry of await entries.all()) {
+    const [title, address] = await entry.getByRole("link").all()
+    const href = (await address.getAttribute("href"))!
+    expect(new URL(href).protocol).toBe("https:")
+    await expect(address).toHaveText(href)
+    await expect(entry).toContainText(`[Online]. Available: ${href}`)
+    await expect(title).toHaveAttribute("href", href)
+    await expect(entry.locator(".csl-right-inline")).toContainText(`\u201c${await title.textContent()}`)
+  }
 })
