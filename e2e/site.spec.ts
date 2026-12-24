@@ -396,9 +396,16 @@ test("a citation reads as text and each reference links its title and address to
   for (const entry of await entries.all()) {
     const [title, address] = await entry.getByRole("link").all()
     const href = (await address.getAttribute("href"))!
+    const shown = (await address.textContent())!
     expect(new URL(href).protocol).toBe("https:")
-    await expect(address).toHaveText(href)
-    await expect(entry).toContainText(`[Online]. Available: ${href}`)
+    // A source with a DOI shows the DOI and links it at doi.org, and any other source shows the address it links
+    if (href.startsWith("https://doi.org/")) {
+      expect(href).toBe(`https://doi.org/${shown}`)
+      await expect(entry).toContainText(`doi: ${shown}`)
+    } else {
+      expect(shown).toBe(href)
+      await expect(entry).toContainText(`[Online]. Available: ${href}`)
+    }
     await expect(title).toHaveAttribute("href", href)
     await expect(entry.locator(".csl-right-inline")).toContainText(`\u201c${await title.textContent()}`)
   }

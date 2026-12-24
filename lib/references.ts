@@ -26,9 +26,9 @@ function sources(file: string) {
     const result = referenceSchema.safeParse(entry)
     // An entry without a source stops the build with its key
     if (!result.success) throw new Error(`${file}: ${entry.id} ${z.prettifyError(result.error)}`)
-    const { DOI, id, title, URL } = result.data
-    const href = DOI ? `https://doi.org/${DOI}` : URL!
-    byKey.set(id.toLowerCase(), { href, shown: DOI ?? href, title })
+    const { DOI: doi, id, title, URL: url } = result.data
+    const href = doi ? `https://doi.org/${doi}` : url!
+    byKey.set(id.toLowerCase(), { href, shown: doi ?? href, title })
   }
   return byKey
 }
