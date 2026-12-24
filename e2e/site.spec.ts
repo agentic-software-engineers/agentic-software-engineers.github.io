@@ -204,6 +204,37 @@ test("every page previews itself", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+// Every page's preview picture stands at an address named by its content, so a new picture reaches link previews at
+// a new address, and its type and size match the picture itself.
+test("every page previews a picture at an address its content names", async ({ page, request }) => {
+  const problems: string[] = []
+
+  // Visit each page, then load the picture its preview names
+  for (const path of pages) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    const image = await page.evaluate(() => {
+      const content = (selector: string) => document.head.querySelector(selector)?.getAttribute("content") ?? ""
+      return {
+        url: content("meta[property='og:image']"),
+        type: content("meta[property='og:image:type']"),
+        width: Number(content("meta[property='og:image:width']")),
+        height: Number(content("meta[property='og:image:height']")),
+      }
+    })
+    const response = await request.get(new URL(image.url, "http://site").pathname)
+    const png = await response.body()
+
+    // The picture's file name carries the hash of its content
+    if (!/\/og-image\.[\w-]{8,}\.png$/.test(image.url)) problems.push(`${path}: previews the picture at ${image.url}`)
+    // The picture loads with the type the preview names
+    if (!response.ok() || response.headers()["content-type"] !== image.type) problems.push(`${path}: ${image.url} answers ${response.status()} as ${response.headers()["content-type"]}, the preview names ${image.type}`)
+    // The size the preview names is the picture's own, read from its PNG header
+    if (png.readUInt32BE(16) !== image.width || png.readUInt32BE(20) !== image.height) problems.push(`${path}: the preview names ${image.width}×${image.height}`)
+  }
+
+  expect(problems).toEqual([])
+})
+
 /** The structured data a page should carry, by the schema.org types of its items: none on pages Google reads no type for. */
 function expectedTypes(path: string) {
   // The home page names the site and the community behind it, a post is a blog post and a docs page an article
