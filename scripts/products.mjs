@@ -5,8 +5,7 @@
  * copies its docs/content, then sets its description from GitHub.
  */
 import { execFileSync } from "node:child_process"
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { maps } from "../lib/maps.mjs"
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 
 const org = "agentic-software-engineers"
 const products = ["devcontainer-features", "o3s", "taperec"]
@@ -62,15 +61,7 @@ for (const repo of products) {
   // Show the repository description in the switcher and on the overview page
   const text = await description(repo)
   const meta = JSON.parse(readFileSync(`${target}/meta.json`, "utf8"))
-  const links = maps(repo).map(({ name, url }) => `[${name}](${url})`)
-  let pages = meta.pages
-  // End the pages of a product the site draws maps of on a Maps folder of links to them, after every page the product lists
-  if (links.length) {
-    mkdirSync(`${target}/maps`)
-    writeFileSync(`${target}/maps/meta.json`, JSON.stringify({ title: "Maps", pages: links }, null, 2))
-    pages = [...(meta.pages ?? ["..."]), "maps"]
-  }
-  writeFileSync(`${target}/meta.json`, JSON.stringify({ ...meta, description: text, pages }, null, 2))
+  writeFileSync(`${target}/meta.json`, JSON.stringify({ ...meta, description: text }, null, 2))
   const index = readFileSync(`${target}/index.mdx`, "utf8").replace(/^description:.*\n/m, "")
   writeFileSync(`${target}/index.mdx`, index.replace(/^---\n/, `---\ndescription: ${JSON.stringify(text)}\n`))
 }
