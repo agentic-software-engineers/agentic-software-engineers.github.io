@@ -87,7 +87,7 @@ async function sidebar(page: Page) {
   const mobile = await phone(page)
   const tree = page.locator(mobile ? "#nd-sidebar-mobile" : "#nd-sidebar")
   // A folder opens from its button, or from its link when it has a page of its own
-  const closed = tree.locator("[aria-expanded='false']:visible, [data-state='closed'] > a:visible")
+  const closed = tree.locator("[aria-expanded='false']:visible, [data-closed] > a:visible")
   // Open one folder at a time until every folder stands open
   for (;;) {
     // Phones hold the tree in the drawer behind the header's menu button, which closes again on every page change
@@ -105,7 +105,7 @@ async function sidebar(page: Page) {
     // A folder's own page loads first and marks its link as the current page, and on phones the drawer closes with it
     if (href) {
       await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
-      await expect(tree.locator(`[data-state] > a[href='${href}']`)).toHaveAttribute("aria-current", "page")
+      await expect(tree.locator(`:is([data-open], [data-closed]) > a[href='${href}']`)).toHaveAttribute("aria-current", "page")
       // Phones wait for the drawer to close
       if (mobile) await expect(tree).toHaveAttribute("data-state", "closed")
     }

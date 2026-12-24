@@ -13,7 +13,7 @@ import { site } from "@/lib/site"
  * the middle and the light, dark and system switch on the right, aligned with the content column. Its bar spans the
  * window. On phones the menu button at the right edge opens the same drawer on every page.
  */
-export function SiteHeader({ sidebar = false }: { sidebar?: boolean }) {
+function SiteHeader({ sidebar = false }: { sidebar?: boolean }) {
   // The docs sidebar carries the site's links below the large breakpoint, where Fumadocs shows them
   const linked = sidebar ? "max-lg:hidden" : "max-md:hidden"
   return (
@@ -41,4 +41,14 @@ export function SiteHeader({ sidebar = false }: { sidebar?: boolean }) {
       </nav>
     </header>
   )
+}
+
+/** The navbar as the header slot of the landing page's layout. */
+export function HomeHeader() {
+  return <SiteHeader />
+}
+
+/** The navbar as the header slot of the docs layout, whose sidebar carries the site's links below the large breakpoint. */
+export function DocsHeader() {
+  return <SiteHeader sidebar />
 }
