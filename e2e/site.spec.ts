@@ -87,7 +87,7 @@ async function sidebar(page: Page) {
   const mobile = await phone(page)
   const tree = page.locator(mobile ? "#nd-sidebar-mobile" : "#nd-sidebar")
   // A folder opens from its button, or from its link when it has a page of its own
-  const closed = tree.locator("[aria-expanded='false']:visible, [data-state='closed'] > a:visible")
+  const closed = tree.locator("[aria-expanded='false']:visible, [data-closed] > a:visible")
   // Open one folder at a time until every folder stands open
   for (;;) {
     // Phones hold the tree in the drawer behind the header's menu button, which closes again on every page change
@@ -105,7 +105,7 @@ async function sidebar(page: Page) {
     // A folder's own page loads first and marks its link as the current page, and on phones the drawer closes with it
     if (href) {
       await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
-      await expect(tree.locator(`[data-state] > a[href='${href}']`)).toHaveAttribute("aria-current", "page")
+      await expect(tree.locator(`:is([data-open], [data-closed]) > a[href='${href}']`)).toHaveAttribute("aria-current", "page")
       // Phones wait for the drawer to close
       if (mobile) await expect(tree).toHaveAttribute("data-state", "closed")
     }
@@ -204,6 +204,37 @@ test("every page previews itself", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+// Every page's preview picture stands at an address named by its content, so a new picture reaches link previews at
+// a new address, and its type and size match the picture itself.
+test("every page previews a picture at an address its content names", async ({ page, request }) => {
+  const problems: string[] = []
+
+  // Visit each page, then load the picture its preview names
+  for (const path of pages) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    const image = await page.evaluate(() => {
+      const content = (selector: string) => document.head.querySelector(selector)?.getAttribute("content") ?? ""
+      return {
+        url: content("meta[property='og:image']"),
+        type: content("meta[property='og:image:type']"),
+        width: Number(content("meta[property='og:image:width']")),
+        height: Number(content("meta[property='og:image:height']")),
+      }
+    })
+    const response = await request.get(new URL(image.url, "http://site").pathname)
+    const png = await response.body()
+
+    // The picture's file name carries the hash of its content
+    if (!/\/og-image\.[\w-]{8,}\.png$/.test(image.url)) problems.push(`${path}: previews the picture at ${image.url}`)
+    // The picture loads with the type the preview names
+    if (!response.ok() || response.headers()["content-type"] !== image.type) problems.push(`${path}: ${image.url} answers ${response.status()} as ${response.headers()["content-type"]}, the preview names ${image.type}`)
+    // The size the preview names is the picture's own, read from its PNG header
+    if (png.readUInt32BE(16) !== image.width || png.readUInt32BE(20) !== image.height) problems.push(`${path}: the preview names ${image.width}×${image.height}`)
+  }
+
+  expect(problems).toEqual([])
+})
+
 /** The structured data a page should carry, by the schema.org types of its items: none on pages Google reads no type for. */
 function expectedTypes(path: string) {
   // The home page names the site and the community behind it, a post is a blog post and a docs page an article
@@ -286,6 +317,88 @@ test("the docs tree leads to each page it lists", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+/* The C4 levels in reading order, each named in the title of every view at that level */
+const levels = ["Context", "Container", "Deployment"]
+
+/* The views of the o3s architecture the sitemap lists, each a page of its own */
+const views = pages.filter((path) => path.startsWith("/architecture/o3s/")).sort()
+
+/* The links of the docs tree that lead to the site's maps */
+const mapLinks = "a[href^='/screens/'], a[href^='/architecture/']"
+
+/* The rows of the o3s docs the reader follows in this order, around the pages o3s adds between them */
+const o3sOrder = ["Introduction", "Configuration", "Comparison", "CLI", "Architecture"]
+
+// The o3s docs read Introduction, Configuration, Comparison, CLI and Architecture in this order, the CLI folder closing
+// with the screen map and the Architecture folder, last, linking each view of the architecture in C4 order.
+test("the o3s docs end on the CLI and Architecture folders in order", async ({ page }) => {
+  const tree = await docsTree(page)
+
+  const rows = await tree.locator("a[href='/docs/o3s/configuration']").evaluate((configuration) =>
+    [...configuration.parentElement!.children].map((row) => ({
+      title: (row.querySelector("button") ?? row).textContent!.trim(),
+      links: [...row.querySelectorAll("a")].map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })),
+    })),
+  )
+  const cli = rows.find(({ title }) => title === "CLI")!
+  const architecture = rows.at(-1)!
+  const order = architecture.links.map(({ text }) => levels.findIndex((level) => text.includes(level)))
+
+  expect(rows.map(({ title }) => title).filter((title) => o3sOrder.includes(title))).toEqual(o3sOrder)
+  expect(cli.links.at(-1)).toEqual({ text: "Screens", href: "/screens/o3s" })
+  expect(architecture.title).toBe("Architecture")
+  expect(architecture.links.map(({ href }) => href).sort()).toEqual(views)
+  expect(order).not.toContain(-1)
+  expect(order).toEqual([...order].sort())
+})
+
+// Each map's link in the docs tree opens its page in the same tab, titled as the link names it.
+test("the docs tree opens each map in the same tab", async ({ page, context }) => {
+  const problems = watch(page)
+  const links = await (await docsTree(page)).locator(mapLinks).evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
+  expect(links.length).toBeGreaterThan(1)
+
+  // Follow each map's link from the docs tree, reached again for every map
+  for (const { text, href } of links) {
+    const link = (await docsTree(page)).locator(`a[href='${href}']`)
+    await expect(link).not.toHaveAttribute("target", /./)
+    await link.click()
+    await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
+    await expect(page.locator("[data-canvas]")).toBeVisible()
+    // A view of the architecture shows the title its link names
+    if (href.startsWith("/architecture/")) await expect(page.locator("[data-canvas] h1")).toHaveText(text)
+  }
+
+  expect(context.pages()).toHaveLength(1)
+  expect(problems).toEqual([])
+})
+
+/** The addresses the footer of the page shown leads to, before and after it. */
+const footer = (page: Page) => page.locator("main div.\\@container > a").evaluateAll((links) => links.map((link) => link.getAttribute("href")!))
+
+// The footer of every docs page leads only to other docs pages.
+test("the docs footer leads only to docs pages", async ({ page }) => {
+  const problems: string[] = []
+
+  // Read the footer of each docs page
+  for (const path of docs) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    problems.push(...(await footer(page)).filter((href) => !href.startsWith("/docs")).map((href) => `${path}: leads to ${href}`))
+  }
+
+  expect(problems).toEqual([])
+})
+
+// The footer of a project's last docs page leads back to the page before it.
+test("the last docs page of a project leads back to the page before it", async ({ page }) => {
+  const pages = await (await docsTree(page)).locator("a[href^='/docs/o3s/']").evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute("href")!))])
+  await page.goto(pages.at(-1)!)
+
+  const hrefs = await footer(page)
+
+  expect(hrefs).toEqual([pages.at(-2)])
+})
+
 /** Whether every node a canvas shows sits between its bar and its zoom group. */
 const clear = (page: Page) =>
   page.evaluate(() => {
@@ -350,16 +463,32 @@ test("a link opens its page at the top", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
-// A post's citation is a link to its entry in the References list that closes the post.
-test("a citation links to its entry in the references at the post's end", async ({ page }) => {
+// A post's citation reads as plain text, and each reference at the post's end links its title and address to the source.
+test("a citation reads as text and each reference links its title and address to its source", async ({ page }) => {
+  const citation = page.locator("article [id^='citation--']").first()
+  const entries = page.locator("article > :last-child .csl-entry")
+
   await page.goto("/blog/our-future-arrived-early", { waitUntil: "networkidle" })
-  const citation = page.locator("article a[href^='#bib-']").first()
-  const href = (await citation.getAttribute("href"))!
 
-  await citation.click()
-
-  await expect(citation).toHaveText("1")
-  await expect(page).toHaveURL(new RegExp(`${href}$`))
+  await expect(citation).toHaveText("[1]")
+  await expect(citation.locator("a")).toHaveCount(0)
   await expect(page.locator("article > h2:nth-last-child(2) > a")).toHaveText("References")
-  await expect(page.locator(`article > :last-child ${href}`)).toBeInViewport()
+  await expect(entries).not.toHaveCount(0)
+  // Each entry links its title and its address, both to the source the address names
+  for (const entry of await entries.all()) {
+    const [title, address] = await entry.getByRole("link").all()
+    const href = (await address.getAttribute("href"))!
+    const shown = (await address.textContent())!
+    expect(new URL(href).protocol).toBe("https:")
+    // A source with a DOI shows the DOI and links it at doi.org, and any other source shows the address it links
+    if (href.startsWith("https://doi.org/")) {
+      expect(href).toBe(`https://doi.org/${shown}`)
+      await expect(entry).toContainText(`doi: ${shown}`)
+    } else {
+      expect(shown).toBe(href)
+      await expect(entry).toContainText(`[Online]. Available: ${href}`)
+    }
+    await expect(title).toHaveAttribute("href", href)
+    await expect(entry.locator(".csl-right-inline")).toContainText(`\u201c${await title.textContent()}`)
+  }
 })

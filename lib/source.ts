@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { createElement } from "react"
 import rehypeCitation from "rehype-citation"
-import { findNeighbour, flattenTree, type Root } from "fumadocs-core/page-tree"
+import { flattenTree } from "fumadocs-core/page-tree"
 import { llms, loader } from "fumadocs-core/source"
 import { applyMdxPreset } from "fumadocs-mdx/config"
 import { defineCollections, defineDocs } from "fumadocs-mdx/macro"
@@ -10,6 +10,7 @@ import { z } from "zod"
 
 import { SimpleIcon } from "@/components/docs/simple-icon"
 import { blogPageSchema } from "@/lib/blog"
+import { rehypeReferenceLinks } from "@/lib/references"
 
 /** The site's address, for links that leave it, like the ones agents follow from llms.txt. */
 export const siteUrl = "https://agentic-software-engineers.com"
@@ -29,9 +30,6 @@ const docs = defineDocs({
   dir: "content/docs",
   docs: {
     schema: docsPageSchema,
-    postprocess: {
-      includeProcessedMarkdown: true,
-    },
   },
   meta: {
     schema: metaSchema,
@@ -64,13 +62,17 @@ export const source = loader({
 
 /**
  * The pages before and after a page, within its project: a project's docs read as one book of their own, and the
- * pages outside every project follow the whole tree.
+ * pages outside every project follow the whole tree. The book holds the docs pages alone, so the tree's links to pages
+ * elsewhere on the site stay in the sidebar.
  */
 export function neighbours(url: string) {
   const tree = source.getPageTree()
   const project = tree.children.find((node) => node.type === "folder" && flattenTree([node]).some((page) => page.url === url))
-  const scope: Root = project ? { name: project.name, children: [project] } : tree
-  return findNeighbour(scope, url, { separateRoot: false })
+  const pages = flattenTree(project ? [project] : tree.children).filter((node) => source.getNodePage(node))
+  const index = pages.findIndex((page) => page.url === url)
+  // A page the tree leaves out reads on its own, with no page before or after it
+  if (index === -1) return {}
+  return { previous: pages[index - 1], next: pages[index + 1] }
 }
 
 export const docsLlms = llms(source, {
@@ -82,17 +84,23 @@ ${await page.data.getText("processed")}`,
     /^\/.*\.(md|txt)$/.test(item.url) ? `${siteUrl}/llms.mdx${item.url}` : `${siteUrl}${item.url}`,
 })
 
+/** The blog's bibliography, which the citations and the links to each source both read. */
+const bibliography = { bibliography: "references.bib", path: "content/blog" }
+
 /**
  * The blog's posts, each a page under /blog. A post cites a source from the blog's bibliography as [@key], which shows
- * as a numbered link in IEEE style to its entry in the references, placed where the post writes [^ref]. The Fumadocs
- * preset keeps the plugins every page gets.
+ * as a plain number in IEEE style, and the references list the sources where the post writes [^ref], each linking its
+ * title and address to the source. The Fumadocs preset keeps the plugins every page gets.
  */
 const blog = defineCollections({
   type: "doc",
   dir: "content/blog",
   schema: blogPageSchema,
   mdxOptions: applyMdxPreset({
-    rehypePlugins: [[rehypeCitation, { bibliography: "references.bib", csl: "ieee.csl", linkCitations: true, path: "content/blog" }]],
+    rehypePlugins: [
+      [rehypeCitation, { ...bibliography, csl: "ieee.csl", linkCitations: false }],
+      [rehypeReferenceLinks, bibliography],
+    ],
   }),
 })
 

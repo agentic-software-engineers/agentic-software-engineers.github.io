@@ -36,7 +36,7 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
   // Answer an unknown post's address with the not-found page
   if (!page) notFound()
   const date = new Date(page.data.date)
-  const Body = page.data.body
+  const { body: Body } = await page.data.load()
   const data = await blogPosting(postInfo(page), { published: date, modified: postChange(page.path), authors: page.data.authors })
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-16">
