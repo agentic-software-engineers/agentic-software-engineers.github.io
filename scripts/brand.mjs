@@ -1,8 +1,8 @@
 /**
  * Brings the ASE brand into the site: takes artwork at the commit scripts/artwork.commit names, in the checkout in
- * .artwork (CI places one there). It copies each font its style/tokens.json names into app/fonts, with the faces and
- * the font variables the site's theme reads, the brand colours into app/brand, the ASE lockup in its light and dark
- * variants into public/brand, and each project's mark into public/brand/marks.
+ * .artwork (CI places one there). It copies each font its brand/style/tokens.json names into app/fonts, with the faces
+ * and the font variables the site's theme reads, the brand colours into app/brand, the ASE lockup in its light and dark
+ * variants into public/brand, and the mark of each project in projects/ into public/brand/marks.
  */
 import { execFileSync } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -33,7 +33,7 @@ if (head() !== commit) {
   git("checkout", "--quiet", "--detach", commit)
 }
 
-const { fonts } = JSON.parse(readFileSync(`${checkout}/style/tokens.json`, "utf8"))
+const { fonts } = JSON.parse(readFileSync(`${checkout}/brand/style/tokens.json`, "utf8"))
 rmSync(target, { recursive: true, force: true })
 mkdirSync(target, { recursive: true })
 
@@ -54,14 +54,14 @@ for (const [role, font] of Object.entries(fonts)) {
   variables.push(`  --font-ase-${role}: "${font.family}";`)
 }
 
-writeFileSync(`${target}/fonts.css`, `/* Written by scripts/brand.mjs from artwork's style/tokens.json */\n\n${faces.join("\n\n")}\n\n:root {\n${variables.join("\n")}\n}\n`)
+writeFileSync(`${target}/fonts.css`, `/* Written by scripts/brand.mjs from artwork's brand/style/tokens.json */\n\n${faces.join("\n\n")}\n\n:root {\n${variables.join("\n")}\n}\n`)
 console.log(`fonts: ${Object.values(fonts).map((font) => font.family).join(", ")} copied to ${target} from artwork ${commit.slice(0, 7)}`)
 
 // Bring the brand colours and the tide gradient as artwork defines them
 const colors = "app/brand"
 rmSync(colors, { recursive: true, force: true })
 mkdirSync(colors, { recursive: true })
-copyFileSync(`${checkout}/colors/tokens.css`, `${colors}/colors.css`)
+copyFileSync(`${checkout}/brand/colors/tokens.css`, `${colors}/colors.css`)
 console.log(`colors: tokens.css copied to ${colors}/colors.css from artwork ${commit.slice(0, 7)}`)
 
 // Bring the ASE lockup, the mark with its lettering, for the light and the dark theme
@@ -69,14 +69,14 @@ const lockup = "public/brand/lockup"
 rmSync(lockup, { recursive: true, force: true })
 mkdirSync(lockup, { recursive: true })
 // Copy the lockup of each theme
-for (const theme of ["dark", "light"]) copyFileSync(`${checkout}/ase/logo/lockup/${theme}.svg`, `${lockup}/${theme}.svg`)
+for (const theme of ["dark", "light"]) copyFileSync(`${checkout}/brand/ase/logo/lockup/${theme}.svg`, `${lockup}/${theme}.svg`)
 console.log(`lockup: dark and light copied to ${lockup} from artwork ${commit.slice(0, 7)}`)
 
 // Bring each project's mark, named after the project, for the docs sidebar
 const marks = "public/brand/marks"
 rmSync(marks, { recursive: true, force: true })
 mkdirSync(marks, { recursive: true })
-const projects = readdirSync(checkout).filter((name) => existsSync(`${checkout}/${name}/logo/mark/color.svg`))
+const projects = readdirSync(`${checkout}/projects`).filter((name) => existsSync(`${checkout}/projects/${name}/logo/mark/color.svg`))
 // Copy the mark of each project
-for (const project of projects) copyFileSync(`${checkout}/${project}/logo/mark/color.svg`, `${marks}/${project}.svg`)
+for (const project of projects) copyFileSync(`${checkout}/projects/${project}/logo/mark/color.svg`, `${marks}/${project}.svg`)
 console.log(`marks: ${projects.join(", ")} copied to ${marks} from artwork ${commit.slice(0, 7)}`)
