@@ -12,13 +12,15 @@ const write = (file, data) => writeFileSync(file, `${JSON.stringify(data, null, 
 for (const repo of readdirSync("content/docs", { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
   const target = `content/docs/${repo}`
   const folders = mapFolders(repo)
+  // Leave the docs of a product the site draws no maps of as the product wrote them
+  if (!folders.length) continue
   const own = Object.fromEntries(folders.map(({ folder }) => [folder, read(`${target}/${folder}/meta.json`)]))
-  const docs = withMaps(read(`${target}/meta.json`), folders, own)
+  const docs = withMaps(read(`${target}/meta.json`) ?? {}, folders, own)
   write(`${target}/meta.json`, docs.meta)
   // Write each folder's meta.json, in a folder of its own when the product brings none
   for (const [folder, meta] of Object.entries(docs.folders)) {
     mkdirSync(`${target}/${folder}`, { recursive: true })
     write(`${target}/${folder}/meta.json`, meta)
   }
-  console.log(`${repo}: ${folders.map(({ folder }) => folder).join(", ") || "no"} map folders`)
+  console.log(`${repo}: ${folders.map(({ folder }) => folder).join(", ")} map folders`)
 }
