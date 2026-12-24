@@ -87,7 +87,7 @@ async function sidebar(page: Page) {
   const mobile = await phone(page)
   const tree = page.locator(mobile ? "#nd-sidebar-mobile" : "#nd-sidebar")
   // A folder opens from its button, or from its link when it has a page of its own
-  const closed = tree.locator("[aria-expanded='false']:visible, [data-state='closed'] > a:visible")
+  const closed = tree.locator("[aria-expanded='false']:visible, [data-closed] > a:visible")
   // Open one folder at a time until every folder stands open
   for (;;) {
     // Phones hold the tree in the drawer behind the header's menu button, which closes again on every page change
@@ -105,7 +105,7 @@ async function sidebar(page: Page) {
     // A folder's own page loads first and marks its link as the current page, and on phones the drawer closes with it
     if (href) {
       await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
-      await expect(tree.locator(`[data-state] > a[href='${href}']`)).toHaveAttribute("aria-current", "page")
+      await expect(tree.locator(`:is([data-open], [data-closed]) > a[href='${href}']`)).toHaveAttribute("aria-current", "page")
       // Phones wait for the drawer to close
       if (mobile) await expect(tree).toHaveAttribute("data-state", "closed")
     }
@@ -199,6 +199,37 @@ test("every page previews itself", async ({ page }) => {
     if (head.title !== head.pageTitle) problems.push(`${path}: previews the title ${head.title}`)
     // The preview carries the page's description, which every page names
     if (!head.description || head.description !== head.pageDescription) problems.push(`${path}: previews the description ${head.description}`)
+  }
+
+  expect(problems).toEqual([])
+})
+
+// Every page's preview picture stands at an address named by its content, so a new picture reaches link previews at
+// a new address, and its type and size match the picture itself.
+test("every page previews a picture at an address its content names", async ({ page, request }) => {
+  const problems: string[] = []
+
+  // Visit each page, then load the picture its preview names
+  for (const path of pages) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    const image = await page.evaluate(() => {
+      const content = (selector: string) => document.head.querySelector(selector)?.getAttribute("content") ?? ""
+      return {
+        url: content("meta[property='og:image']"),
+        type: content("meta[property='og:image:type']"),
+        width: Number(content("meta[property='og:image:width']")),
+        height: Number(content("meta[property='og:image:height']")),
+      }
+    })
+    const response = await request.get(new URL(image.url, "http://site").pathname)
+    const png = await response.body()
+
+    // The picture's file name carries the hash of its content
+    if (!/\/og-image\.[\w-]{8,}\.png$/.test(image.url)) problems.push(`${path}: previews the picture at ${image.url}`)
+    // The picture loads with the type the preview names
+    if (!response.ok() || response.headers()["content-type"] !== image.type) problems.push(`${path}: ${image.url} answers ${response.status()} as ${response.headers()["content-type"]}, the preview names ${image.type}`)
+    // The size the preview names is the picture's own, read from its PNG header
+    if (png.readUInt32BE(16) !== image.width || png.readUInt32BE(20) !== image.height) problems.push(`${path}: the preview names ${image.width}×${image.height}`)
   }
 
   expect(problems).toEqual([])
@@ -432,16 +463,32 @@ test("a link opens its page at the top", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
-// A post's citation is a link to its entry in the References list that closes the post.
-test("a citation links to its entry in the references at the post's end", async ({ page }) => {
+// A post's citation reads as plain text, and each reference at the post's end links its title and address to the source.
+test("a citation reads as text and each reference links its title and address to its source", async ({ page }) => {
+  const citation = page.locator("article [id^='citation--']").first()
+  const entries = page.locator("article > :last-child .csl-entry")
+
   await page.goto("/blog/our-future-arrived-early", { waitUntil: "networkidle" })
-  const citation = page.locator("article a[href^='#bib-']").first()
-  const href = (await citation.getAttribute("href"))!
 
-  await citation.click()
-
-  await expect(citation).toHaveText("1")
-  await expect(page).toHaveURL(new RegExp(`${href}$`))
+  await expect(citation).toHaveText("[1]")
+  await expect(citation.locator("a")).toHaveCount(0)
   await expect(page.locator("article > h2:nth-last-child(2) > a")).toHaveText("References")
-  await expect(page.locator(`article > :last-child ${href}`)).toBeInViewport()
+  await expect(entries).not.toHaveCount(0)
+  // Each entry links its title and its address, both to the source the address names
+  for (const entry of await entries.all()) {
+    const [title, address] = await entry.getByRole("link").all()
+    const href = (await address.getAttribute("href"))!
+    const shown = (await address.textContent())!
+    expect(new URL(href).protocol).toBe("https:")
+    // A source with a DOI shows the DOI and links it at doi.org, and any other source shows the address it links
+    if (href.startsWith("https://doi.org/")) {
+      expect(href).toBe(`https://doi.org/${shown}`)
+      await expect(entry).toContainText(`doi: ${shown}`)
+    } else {
+      expect(shown).toBe(href)
+      await expect(entry).toContainText(`[Online]. Available: ${href}`)
+    }
+    await expect(title).toHaveAttribute("href", href)
+    await expect(entry.locator(".csl-right-inline")).toContainText(`\u201c${await title.textContent()}`)
+  }
 })

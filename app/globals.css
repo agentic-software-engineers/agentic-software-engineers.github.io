@@ -435,3 +435,7 @@ body:has(.ase-architecture) {
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
 }
+/* An entry's address breaks anywhere, so a long one wraps within a phone's width */
+.csl-right-inline {
+  overflow-wrap: anywhere;
+}
