@@ -54,14 +54,9 @@
       "groupName": "likec4"
     },
     {
-      "description": "Take @xyflow/react from likec4 alone, as @likec4/diagram pins the copy it renders the site's canvas controls with. A test then holds the likec4 pull request that brings a new major until the canvases move to it.",
+      "description": "Take @xyflow/react from likec4 alone, as @likec4/diagram pins the copy it renders the site's canvas controls with. The build's packages check then holds the likec4 pull request that brings a new major until the canvases move to it.",
       "matchPackageNames": ["@xyflow/react"],
       "enabled": false
-    },
-    {
-      "description": "Hold TypeScript below 7 while typescript-eslint reads types through TypeScript 6 and earlier, until https://github.com/typescript-eslint/typescript-eslint/issues/10940 brings TypeScript 7.",
-      "matchPackageNames": ["typescript"],
-      "allowedVersions": "<7"
     }
   ]
 }
