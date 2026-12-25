@@ -47,6 +47,16 @@
       "description": "Move the fumadocs packages in one pull request, as fumadocs-ui pins the fumadocs-core it was released with.",
       "matchPackageNames": ["fumadocs-core", "fumadocs-mdx", "fumadocs-ui"],
       "groupName": "fumadocs"
+    },
+    {
+      "description": "Move the likec4 packages in one pull request, as @likec4/diagram pins the @likec4/core it was released with.",
+      "matchPackageNames": ["@likec4/core", "@likec4/diagram", "likec4"],
+      "groupName": "likec4"
+    },
+    {
+      "description": "Take @xyflow/react from likec4 alone, as @likec4/diagram pins the copy it renders the site's canvas controls with. The build's packages check then holds the likec4 pull request that brings a new major until the canvases move to it.",
+      "matchPackageNames": ["@xyflow/react"],
+      "enabled": false
     }
   ]
 }
