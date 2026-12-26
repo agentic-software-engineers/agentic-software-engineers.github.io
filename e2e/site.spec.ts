@@ -176,7 +176,8 @@ test("every page loads from the site alone", async ({ page, baseURL }) => {
   expect([...problems]).toEqual([])
 })
 
-// Every page's link preview names the page's own address, title and description.
+// Every page's link preview names the page's own address, title and description, and names the site apart from the
+// title, which the page's title in the browser carries at its end.
 test("every page previews itself", async ({ page }) => {
   const problems: string[] = []
 
@@ -188,6 +189,7 @@ test("every page previews itself", async ({ page }) => {
       return {
         url: content("meta[property='og:url']"),
         title: content("meta[property='og:title']"),
+        siteName: content("meta[property='og:site_name']"),
         description: content("meta[property='og:description']"),
         pageTitle: document.title,
         pageDescription: content("meta[name='description']"),
@@ -195,8 +197,10 @@ test("every page previews itself", async ({ page }) => {
     })
     // The preview's address is the page's own
     if (new URL(head.url ?? "/", "http://site").pathname !== path) problems.push(`${path}: previews ${head.url}`)
-    // The preview's title is the page's title
-    if (head.title !== head.pageTitle) problems.push(`${path}: previews the title ${head.title}`)
+    // The home page's title is the site's name, and every other page's title is the preview's title and the site's name
+    const pageTitle = path === "/" ? head.title : `${head.title} | ${head.siteName}`
+    // The preview names the site apart, and its title is the page's own part of the page's title
+    if (!head.siteName || head.pageTitle !== pageTitle) problems.push(`${path}: previews the title ${head.title} of ${head.siteName}`)
     // The preview carries the page's description, which every page names
     if (!head.description || head.description !== head.pageDescription) problems.push(`${path}: previews the description ${head.description}`)
   }
