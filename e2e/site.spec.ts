@@ -328,6 +328,18 @@ test("every page links a 180 px apple-touch-icon", async ({ request }) => {
   expect(problems).toEqual([])
 })
 
+// The preview test page previews the large card and then a 600 px square, keeps the large card alone for X, and stays
+// out of the sitemap and search.
+test("the preview test page previews the large card, then the square card", async ({ request }) => {
+  const { tags, pictures } = await preview(request, "/preview-test")
+  const sizes = await Promise.all(pictures.map(async ({ url }) => pngSize(await (await request.get(new URL(url).pathname)).body())))
+
+  expect(sizes).toEqual([{ width: 1200, height: 630 }, { width: 600, height: 600 }])
+  expect(tags.get("twitter:image")).toBe(pictures[0].url)
+  expect(tags.get("robots")).toContain("noindex")
+  expect(pages).not.toContain("/preview-test")
+})
+
 /** The structured data a page should carry, by the schema.org types of its items: none on pages Google reads no type for. */
 function expectedTypes(path: string) {
   // The home page names the site and the community behind it, a post is a blog post and a docs page an article
