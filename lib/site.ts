@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
+import type { StaticImageData } from "next/image"
 
-import ogImage from "@/assets/og-image.png"
+import aseCard from "@/app/previews/ase.png"
 
 export const site = {
   name: "Agentic Software Engineers",
@@ -16,13 +17,20 @@ export const site = {
 }
 
 /**
- * The link preview every page shares: the site's name and its picture. The build names the picture's file by its
- * content, so a new picture reaches link previews at an address no crawler holds yet.
+ * A link preview picture from a card scripts/previews.mjs draws, with its size, its type and the words that stand for
+ * it. The build names the card's file by its content, so a new card reaches link previews at an address no crawler
+ * holds yet.
  */
+export function previewImage(card: StaticImageData, alt: string) {
+  return { url: card.src, width: card.width, height: card.height, type: "image/png", alt }
+}
+
+/** The link preview every page shares: the site's name, its language and the ASE card. */
 export const preview = {
   type: "website" as const,
   siteName: site.name,
-  images: [{ url: ogImage.src, width: ogImage.width, height: ogImage.height, type: "image/png" }],
+  locale: "en_US",
+  images: [previewImage(aseCard, `The ship mark of ${site.name}`)],
 }
 
 /** What the site offers, the description of every page that names none of its own. */
