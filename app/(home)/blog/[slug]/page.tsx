@@ -6,6 +6,7 @@ import { Avatars } from "@agentic-software-engineers/elements/components"
 
 import { getMDXComponents } from "@/components/docs/mdx"
 import { JsonLd } from "@/components/json-ld"
+import { authorNames } from "@/lib/authors"
 import { avatarLoader, avatarSizes } from "@/lib/avatars"
 import { day } from "@/lib/blog"
 import { postChange } from "@/lib/changes"
@@ -48,7 +49,7 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
         <time dateTime={date.toISOString()} className="text-xs text-fd-muted-foreground">{day.format(date)}</time>
         <h1 className="text-3xl font-semibold">{page.data.title}</h1>
         {page.data.description && <p className="text-lg text-fd-muted-foreground">{page.data.description}</p>}
-        <Avatars logins={page.data.authors} size={avatarSizes.post} loader={avatarLoader} />
+        <Avatars logins={page.data.authors} names={await authorNames(page.data.authors)} size={avatarSizes.post} loader={avatarLoader} />
       </header>
       <article className="prose mt-8">
         <Body components={getMDXComponents()} />

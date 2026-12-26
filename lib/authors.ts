@@ -23,3 +23,8 @@ export function displayName(login: string) {
 
 /** The address of a login's GitHub profile. */
 export const profileUrl = (login: string) => `https://github.com/${encodeURIComponent(login)}`
+
+/** The display name of each login, keyed by login, for the Avatars component's names. */
+export async function authorNames(logins: string[]) {
+  return Object.fromEntries(await Promise.all(logins.map(async (login) => [login, await displayName(login)] as const)))
+}
