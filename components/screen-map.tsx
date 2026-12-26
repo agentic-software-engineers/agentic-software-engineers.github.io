@@ -78,7 +78,7 @@ function CommandNode({ data }: NodeProps<Node<{ node: MapNode }>>) {
 function GroupNode({ data }: NodeProps<Node<{ group: MapGroup }>>) {
   return (
     <div className="size-full rounded-3xl border border-dashed border-fd-primary/40 bg-fd-primary/5">
-      <span className="absolute start-12 top-6 text-6xl font-semibold text-fd-primary capitalize">{data.group.id}</span>
+      <span className="absolute start-12 top-6 text-6xl font-semibold text-fd-primary capitalize">{data.group.group}</span>
     </div>
   )
 }
@@ -123,6 +123,9 @@ function clearance() {
   return narrow ? ({ ...bar, bottom: "60%" } as const) : ({ ...bar, right: "600px" } as const)
 }
 
+/* The canvas id of a group's area, one for its part placed by hand and one for its part laid out */
+const area = (g: MapGroup) => `group-${g.group}-${g.part.replace(" ", "-")}`
+
 /* Moves the camera to a chosen screen, or lays a group's area or the whole map along the top of the window */
 function Camera({ group, screen, groups }: { group: string | undefined; screen: string | undefined; groups: MapGroup[] }) {
   const flow = useReactFlow()
@@ -134,8 +137,9 @@ function Camera({ group, screen, groups }: { group: string | undefined; screen: 
     const timer = setTimeout(() => {
       // A chosen screen takes the view, clear of its panel
       if (screen) return flow.fitView({ nodes: [{ id: screen }], padding: clearance(), maxZoom: 1.2, duration: 400 })
-      const inGroup = group && groups.some((g) => g.id === group)
-      const box = flow.getNodesBounds(inGroup ? [`group-${group}`] : flow.getNodes())
+      const areas = groups.filter((g) => g.group === group).map(area)
+      const inGroup = areas.length > 0
+      const box = flow.getNodesBounds(inGroup ? areas : flow.getNodes())
       // Fit the width or the height, whichever is tighter, and start the view at the top so the rest follows below
       const room = { top: parseInt(bar.top), side: parseInt(bar.left), bottom: parseInt(bar.bottom) }
       const zoom = Math.min((width - 2 * room.side) / box.width, (height - room.top - room.bottom) / box.height, 1.2)
@@ -191,7 +195,7 @@ function ScreenCanvas({ map }: { map: ScreenMapData }) {
   const [selected, setSelected] = useState(() => new URLSearchParams(location.search).get("screen") ?? undefined)
   const screen = map.nodes.find((n) => n.id === selected && n.type === "screen")
   const nodes: Node[] = [
-    ...map.groups.map((g) => ({ id: `group-${g.id}`, type: "group", position: { x: g.x, y: g.y }, width: g.width, height: g.height, selectable: false, zIndex: -1, data: { group: g } })),
+    ...map.groups.map((g) => ({ id: area(g), type: "group", position: { x: g.x, y: g.y }, width: g.width, height: g.height, selectable: false, zIndex: -1, data: { group: g } })),
     ...map.nodes.map((node) => ({
       id: node.id,
       type: node.type,
