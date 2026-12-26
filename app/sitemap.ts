@@ -9,12 +9,13 @@ import { blogSource, siteUrl, source } from "@/lib/source"
 export const dynamic = "force-static"
 
 /* The app's own pages with a fixed address, read from its routes: route groups add nothing to the address,
-   and a route with a parameter belongs to the content source that fills it */
+   a route with a parameter belongs to the content source that fills it, and the preview test stays out of search */
 function routes() {
   return globSync("app/**/page.{md,mdx,ts,tsx}")
     .map((file) => dirname(file).split(sep).slice(1).filter((part) => !/^\(.*\)$/.test(part)))
     .filter((parts) => !parts.some((part) => part.startsWith("[")))
     .map((parts) => `/${parts.join("/")}`)
+    .filter((path) => path !== "/preview-test")
 }
 
 /**

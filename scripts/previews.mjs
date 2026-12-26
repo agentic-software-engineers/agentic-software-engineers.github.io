@@ -1,7 +1,8 @@
 /**
- * Draws the site's link preview cards from the brand tokens: each card is a 1200 by 630 PNG in app/previews with one
- * mark alone, centred inside the square that small previews crop to, on the dark theme's background from
- * app/globals.css, read through the brand colours. scripts/brand.mjs brings the marks and the colours.
+ * Draws the site's link preview cards from the brand tokens: each card is a PNG in app/previews with one mark alone,
+ * centred inside the square that small previews crop to, on the dark theme's background from app/globals.css, read
+ * through the brand colours. The large card is 1200 by 630, and the square card of 600 by 600 tries the mark alone
+ * as a second picture. scripts/brand.mjs brings the marks and the colours.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { ImageResponse } from "next/og.js"
@@ -9,7 +10,8 @@ import { createElement as h } from "react"
 import sharp from "sharp"
 
 const target = "app/previews"
-const size = { width: 1200, height: 630 }
+const large = { width: 1200, height: 630 }
+const square = { width: 600, height: 600 }
 // Every mark covers the area of a 400 px square, within a box of 480 by 460, so marks of any shape weigh the same
 const mark = { area: 400 * 400, width: 480, height: 460 }
 
@@ -42,8 +44,8 @@ function markSize(aspect) {
 
 const background = cssVariable(readFileSync("app/globals.css", "utf8").match(/\.dark\s*\{[^}]*\}/)[0], "background")
 
-/** The card of one mark: the mark alone in the middle of the card. */
-async function card(file) {
+/** The card of one mark at the given size: the mark alone in the middle of the card. */
+async function card(file, size) {
   const { svg, aspect } = await trimmed(file)
   const image = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
   const element = h("div", { style: { display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%", background } }, h("img", { src: image, ...markSize(aspect) }))
@@ -52,5 +54,6 @@ async function card(file) {
 
 rmSync(target, { recursive: true, force: true })
 mkdirSync(target, { recursive: true })
-writeFileSync(`${target}/ase.png`, await card("app/brand/mark.svg"))
-console.log(`previews: drew the ASE card to ${target}/ase.png`)
+writeFileSync(`${target}/ase.png`, await card("app/brand/mark.svg", large))
+writeFileSync(`${target}/ase-square.png`, await card("app/brand/mark.svg", square))
+console.log(`previews: drew the ASE cards to ${target}`)
