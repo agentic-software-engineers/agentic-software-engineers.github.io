@@ -99,7 +99,7 @@ function docs(repo: string) {
 export async function Projects() {
   const items = await Promise.all(projects.map(async (p) => ({ ...p, href: docs(p.repo), description: await description(p.repo) })))
   return (
-    <section id="projects" className="mx-auto w-full max-w-(--fd-layout-width) scroll-mt-(--site-nav) px-4 py-24">
+    <section id="projects" className="mx-auto w-full max-w-(--fd-layout-width) px-4 py-24">
       <h2 className="text-3xl font-semibold tracking-tight">Projects</h2>
       <div className="mt-12 grid gap-x-24 gap-y-14 lg:grid-cols-2">
         {items.map((project) => (

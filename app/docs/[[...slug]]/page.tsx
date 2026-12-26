@@ -12,9 +12,17 @@ import { createRelativeLink } from "fumadocs-ui/mdx"
 import { getMDXComponents } from "@/components/docs/mdx"
 import { OpenIn } from "@/components/docs/open-in"
 import { PlatformTabs } from "@/components/docs/platform"
+import { JsonLd } from "@/components/json-ld"
 import { SiteSource } from "@/components/site-source"
-import { pageMetadata } from "@/lib/site"
+import { docsChange } from "@/lib/changes"
+import { pageMetadata, type PageInfo } from "@/lib/site"
 import { markdownUrl, neighbours, siteUrl, source } from "@/lib/source"
+import { article } from "@/lib/structured-data"
+
+/** What a docs page says about itself, which its metadata and its structured data both read. */
+function docsInfo(page: NonNullable<ReturnType<typeof source.getPage>>): PageInfo {
+  return { title: page.data.title, description: page.data.description, path: page.url }
+}
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const params = await props.params
@@ -22,13 +30,13 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   // Show the not-found page for a path outside the docs
   if (!page) notFound()
 
-  const MDX = page.data.body
+  const { body: MDX, toc } = await page.data.load()
   // Offer the platform tabs on pages with content for one platform
   const platformed = /<Platform(Name)?\b/.test(await page.data.getText("raw"))
 
   return (
     <DocsPage
-      toc={page.data.toc}
+      toc={toc}
       full={page.data.full}
       // Show the project's repository above the page's contents wherever the contents column shows
       tableOfContent={{ header: <SiteSource className="mb-6 w-full" /> }}
@@ -37,6 +45,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     >
       {/* Below that width, the repository leads the page and scrolls away with it */}
       <SiteSource className="w-full xl:hidden" />
+      <JsonLd data={article(docsInfo(page), { modified: docsChange(page) })} />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       {/* the page actions, sharing the full width on phones, and the platform tabs below them */}
@@ -69,5 +78,6 @@ export async function generateMetadata(props: PageProps<"/docs/[[...slug]]">): P
   // Show the not-found page for a path outside the docs
   if (!page) notFound()
 
-  return pageMetadata({ title: `${page.data.title} · Docs`, description: page.data.description, path: page.url })
+  const info = docsInfo(page)
+  return pageMetadata({ ...info, title: `${info.title} · Docs` })
 }

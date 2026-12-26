@@ -2,171 +2,131 @@
  "nodes": {
   "main": {
    "x": 12,
-   "y": 1188
+   "y": 1796
   },
   "cage": {
    "x": 1539,
-   "y": 8694
+   "y": 13350
   },
   "cage/ide/done": {
    "x": 2374,
-   "y": 8687
+   "y": 13343
   },
   "cage/stop/done": {
-   "x": 2374,
-   "y": 9021
-  },
-  "cage/remove/apply": {
-   "x": 2374,
-   "y": 8747
+   "x": 3108,
+   "y": 13960
   },
   "cage/remove/done": {
    "x": 3108,
-   "y": 9049
+   "y": 13865
   },
   "feature": {
    "x": 1539,
-   "y": 6548
+   "y": 10196
   },
   "feature/Installed/<feature>": {
    "x": 2486,
-   "y": 5621
-  },
-  "feature/Discover/<feature>/apply": {
-   "x": 2486,
-   "y": 6088
-  },
-  "feature/Discover/none/apply": {
-   "x": 2486,
-   "y": 4978
+   "y": 8693
   },
   "feature/Stores/+add/store": {
    "x": 2486,
-   "y": 6732
+   "y": 10556
   },
   "feature/Stores/<store>": {
    "x": 2486,
-   "y": 6410
+   "y": 10058
   },
   "feature/Installed/<feature>/configure": {
    "x": 3326,
-   "y": 5674
-  },
-  "feature/Installed/<feature>/remove/apply": {
-   "x": 3326,
-   "y": 5285
+   "y": 8746
   },
   "feature/Discover/<feature>/done": {
    "x": 3326,
-   "y": 6179
+   "y": 9667
   },
   "feature/Discover/none/done": {
    "x": 3326,
-   "y": 4910
+   "y": 7646
   },
   "feature/Stores/+add/done": {
-   "x": 3326,
-   "y": 6799
-  },
-  "feature/Stores/<store>/remove/apply": {
-   "x": 3326,
-   "y": 6384
+   "x": 4148,
+   "y": 10600
   },
   "feature/Installed/<feature>/configure/Options/<flag>/option:<flag>": {
    "x": 4148,
-   "y": 5808
+   "y": 9088
   },
   "feature/Installed/<feature>/configure/Options/<choice>/option:<choice>": {
    "x": 4148,
-   "y": 5356
+   "y": 8220
   },
   "feature/Installed/<feature>/configure/Options/<text>/option:<text>": {
    "x": 4148,
-   "y": 5582
+   "y": 8654
   },
   "feature/Installed/<feature>/remove/done": {
    "x": 4148,
-   "y": 5254
+   "y": 8118
   },
   "feature/Stores/<store>/remove/done": {
    "x": 4148,
-   "y": 6467
+   "y": 10115
   },
   "firewall": {
    "x": 1539,
-   "y": 1218
-  },
-  "firewall/Allowed/+prune/apply": {
-   "x": 2424,
-   "y": 1512
+   "y": 1826
   },
   "firewall/Allowed/+add/hosts": {
    "x": 2424,
-   "y": 1911
+   "y": 2903
   },
   "firewall/Allowed/<host>": {
    "x": 2424,
-   "y": 601
+   "y": 777
   },
   "firewall/Allowed/+prune/done": {
    "x": 3258,
-   "y": 1771
+   "y": 2763
   },
   "firewall/Allowed/+add/ports": {
    "x": 3258,
-   "y": 1919
+   "y": 2911
   },
   "firewall/Allowed/<host>/ports/ports": {
    "x": 3258,
-   "y": 1123
+   "y": 1731
   },
   "firewall/Allowed/<host>/end/for": {
    "x": 3258,
-   "y": 581
+   "y": 757
   },
   "firewall/Allowed/<host>/secret/secret": {
    "x": 3258,
-   "y": 859
-  },
-  "firewall/Allowed/<host>/remove/apply": {
-   "x": 3258,
-   "y": 323
+   "y": 1243
   },
   "firewall/Allowed/+add/for": {
    "x": 4942,
-   "y": 1909
+   "y": 2901
   },
   "firewall/Allowed/+add/portsTyped": {
    "x": 4080,
-   "y": 1890
-  },
-  "firewall/Allowed/<host>/ports/apply": {
-   "x": 4942,
-   "y": 1129
+   "y": 2882
   },
   "firewall/Allowed/<host>/ports/portsTyped": {
    "x": 4080,
-   "y": 1094
-  },
-  "firewall/Allowed/<host>/end/apply": {
-   "x": 4942,
-   "y": 515
+   "y": 1702
   },
   "firewall/Allowed/<host>/end/forTyped": {
    "x": 4080,
-   "y": 563
-  },
-  "firewall/Allowed/<host>/secret/apply": {
-   "x": 6799,
-   "y": 775
+   "y": 739
   },
   "firewall/Allowed/<host>/secret/inject": {
-   "x": 5764,
-   "y": 896
+   "x": 6586,
+   "y": 1280
   },
   "firewall/Allowed/<host>/secret/secretName": {
    "x": 4080,
-   "y": 867
+   "y": 1251
   },
   "firewall/Allowed/<host>/remove/done": {
    "x": 4080,
@@ -174,717 +134,713 @@
   },
   "firewall/Allowed/+add/secret": {
    "x": 6799,
-   "y": 1914
+   "y": 2906
   },
   "firewall/Allowed/+add/forTyped": {
    "x": 5764,
-   "y": 1890
+   "y": 2882
   },
   "firewall/Allowed/<host>/ports/done": {
    "x": 5764,
-   "y": 1395
+   "y": 2211
   },
   "firewall/Allowed/<host>/end/done": {
    "x": 5764,
    "y": 168
   },
   "firewall/Allowed/<host>/secret/done": {
-   "x": 7593,
+   "x": 8415,
    "y": 124
   },
   "firewall/Allowed/<host>/secret/value:<secret>": {
    "x": 4942,
-   "y": 875
-  },
-  "firewall/Allowed/+add/apply": {
-   "x": 10209,
-   "y": 1771
+   "y": 1259
   },
   "firewall/Allowed/+add/inject": {
-   "x": 9185,
-   "y": 1951
+   "x": 10027,
+   "y": 2943
   },
   "firewall/Allowed/+add/secretName": {
    "x": 7593,
-   "y": 1922
+   "y": 2914
   },
   "firewall/Allowed/+add/done": {
-   "x": 10944,
-   "y": 1688
+   "x": 11786,
+   "y": 2680
   },
   "firewall/Allowed/+add/value:<secret>": {
    "x": 8445,
-   "y": 1930
+   "y": 2922
   },
   "project": {
    "x": 1539,
-   "y": 2888
+   "y": 4312
   },
   "project/Projects/+add/repos": {
    "x": 2444,
-   "y": 3045
+   "y": 4677
   },
   "project/Projects/+create/repos": {
    "x": 2444,
-   "y": 2743
+   "y": 4167
   },
   "project/Projects/<repo>": {
    "x": 2444,
-   "y": 2437
-  },
-  "project/Projects/+add/apply": {
-   "x": 3201,
-   "y": 2995
+   "y": 3653
   },
   "project/Projects/+create/done": {
-   "x": 3201,
-   "y": 2810
-  },
-  "project/Projects/<repo>/remove/typed": {
-   "x": 3201,
-   "y": 2453
+   "x": 3943,
+   "y": 4300
   },
   "project/Projects/+add/done": {
    "x": 3943,
-   "y": 2929
+   "y": 4561
   },
   "project/Projects/<repo>/remove/done": {
    "x": 3943,
-   "y": 2406
+   "y": 3622
   },
   "secret": {
    "x": 1539,
-   "y": 4284
+   "y": 6604
   },
   "secret/Secrets/+add/name": {
    "x": 2444,
-   "y": 4447
+   "y": 6943
   },
   "secret/Secrets/<secret>": {
    "x": 2444,
-   "y": 3550
+   "y": 5390
   },
   "secret/Secrets/<held-secret>": {
    "x": 2444,
-   "y": 3963
+   "y": 6043
   },
   "secret/Secrets/+add/value": {
    "x": 3273,
-   "y": 4463
+   "y": 6959
   },
   "secret/Secrets/<secret>/set/value": {
    "x": 3273,
-   "y": 3590
+   "y": 5430
   },
   "secret/Secrets/<held-secret>/replace/value": {
    "x": 3273,
-   "y": 3891
-  },
-  "secret/Secrets/<held-secret>/remove/apply": {
-   "x": 3273,
-   "y": 4085
+   "y": 5971
   },
   "secret/Secrets/+add/bind": {
    "x": 4013,
-   "y": 4455
+   "y": 6951
   },
   "secret/Secrets/<secret>/set/done": {
-   "x": 4013,
-   "y": 3519
-  },
-  "secret/Secrets/<held-secret>/replace/apply": {
-   "x": 4013,
-   "y": 3825
+   "x": 4857,
+   "y": 5430
   },
   "secret/Secrets/<held-secret>/remove/done": {
    "x": 4013,
-   "y": 4395
+   "y": 6891
   },
   "secret/Secrets/+add/host": {
    "x": 4857,
-   "y": 4352
+   "y": 6848
   },
   "secret/Secrets/+add/done": {
-   "x": 7450,
-   "y": 4411
+   "x": 8292,
+   "y": 6907
   },
   "secret/Secrets/<held-secret>/replace/done": {
    "x": 4857,
-   "y": 3794
+   "y": 5874
   },
   "secret/Secrets/+add/inject": {
-   "x": 5589,
-   "y": 4360
-  },
-  "secret/Secrets/+add/apply": {
-   "x": 6678,
-   "y": 4344
+   "x": 6431,
+   "y": 6856
   },
   "update": {
    "x": 1539,
-   "y": 8091
-  },
-  "update/Update/cli,stack,<feature>/apply": {
-   "x": 2526,
-   "y": 7537
-  },
-  "update/Update/stack,<feature>/apply": {
-   "x": 2526,
-   "y": 7263
-  },
-  "update/Update/cli,<feature>/apply": {
-   "x": 2526,
-   "y": 8161
-  },
-  "update/Update/cli,stack/apply": {
-   "x": 2526,
-   "y": 7827
-  },
-  "update/Update/none/done": {
-   "x": 2526,
-   "y": 8101
+   "y": 12587
   },
   "update/Update/stack,<feature>/done": {
    "x": 3251,
-   "y": 7195
+   "y": 11227
+  },
+  "firewall/Allowed/+add/carry": {
+   "x": 9185,
+   "y": 2943
+  },
+  "firewall/Allowed/<host>/secret/carry": {
+   "x": 5764,
+   "y": 1280
+  },
+  "secret/Secrets/+add/carry": {
+   "x": 5589,
+   "y": 6856
+  },
+  "cage/remove/review": {
+   "x": 2374,
+   "y": 13403
+  },
+  "feature/Discover/<feature>/review": {
+   "x": 2486,
+   "y": 9576
+  },
+  "feature/Discover/none/review": {
+   "x": 2486,
+   "y": 7714
+  },
+  "feature/Installed/<feature>/remove/review": {
+   "x": 3326,
+   "y": 8149
+  },
+  "feature/Stores/<store>/remove/review": {
+   "x": 3326,
+   "y": 10032
+  },
+  "firewall/Allowed/+add/review": {
+   "x": 11051,
+   "y": 2763
+  },
+  "firewall/Allowed/+prune/review": {
+   "x": 2424,
+   "y": 2328
+  },
+  "firewall/Allowed/<host>/end/review": {
+   "x": 4942,
+   "y": 515
+  },
+  "firewall/Allowed/<host>/ports/review": {
+   "x": 4942,
+   "y": 1737
+  },
+  "firewall/Allowed/<host>/remove/review": {
+   "x": 3258,
+   "y": 323
+  },
+  "firewall/Allowed/<host>/secret/review": {
+   "x": 7621,
+   "y": 1159
+  },
+  "project/Projects/+add/review": {
+   "x": 3201,
+   "y": 4627
+  },
+  "project/Projects/<repo>/remove/review": {
+   "x": 3201,
+   "y": 3669
+  },
+  "secret/Secrets/+add/review": {
+   "x": 7520,
+   "y": 6840
+  },
+  "secret/Secrets/<held-secret>/remove/review": {
+   "x": 3273,
+   "y": 6405
+  },
+  "secret/Secrets/<held-secret>/replace/review": {
+   "x": 4013,
+   "y": 5905
+  },
+  "update/Update/cli,<feature>/review": {
+   "x": 2526,
+   "y": 12657
+  },
+  "update/Update/cli,stack,<feature>/review": {
+   "x": 2526,
+   "y": 11729
+  },
+  "update/Update/cli,stack/review": {
+   "x": 2526,
+   "y": 12163
+  },
+  "update/Update/stack,<feature>/review": {
+   "x": 2526,
+   "y": 11295
+  },
+  "cage/stop/review": {
+   "x": 2374,
+   "y": 13837
+  },
+  "cage/autostart/review": {
+   "x": 1539,
+   "y": 13900
+  },
+  "feature/Installed/<feature>/configure/Options/<choice>/review": {
+   "x": 4950,
+   "y": 8220
+  },
+  "feature/Installed/<feature>/configure/Options/<text>/review": {
+   "x": 4950,
+   "y": 8654
+  },
+  "feature/Installed/<feature>/configure/Options/<flag>/review": {
+   "x": 4950,
+   "y": 9088
+  },
+  "feature/Stores/+add/review": {
+   "x": 3326,
+   "y": 10556
+  },
+  "project/Projects/+create/review": {
+   "x": 3201,
+   "y": 4167
+  },
+  "secret/Secrets/<secret>/set/review": {
+   "x": 4013,
+   "y": 5430
   }
  },
  "labels": {
   "cage->cage/ide/done": {
    "x": 2221,
-   "y": 8720
+   "y": 13376
   },
-  "cage->cage/stop/done": {
-   "x": 2262,
-   "y": 9044
-  },
-  "cage->cage/remove/apply": {
+  "cage->cage/remove/review": {
    "x": 2255,
-   "y": 8898
+   "y": 13554
   },
-  "cage/remove/apply->cage/remove/done": {
+  "cage/remove/review->cage/remove/done": {
    "x": 3036,
-   "y": 8861
+   "y": 13517
   },
   "feature->feature/Installed/<feature>": {
    "x": 2367,
-   "y": 5836
+   "y": 9020
   },
-  "feature->feature/Discover/<feature>/apply": {
+  "feature->feature/Discover/<feature>/review": {
    "x": 2341,
-   "y": 6239
+   "y": 9727
   },
-  "feature->feature/Discover/none/apply": {
+  "feature->feature/Discover/none/review": {
    "x": 2352,
-   "y": 5150
+   "y": 7886
   },
   "feature->feature/Stores/+add/store": {
    "x": 2341,
-   "y": 6822
+   "y": 10598
   },
   "feature->feature/Stores/<store>": {
    "x": 2375,
-   "y": 6520
+   "y": 10168
   },
-  "feature/Discover/<feature>/apply->feature/Discover/<feature>/done": {
+  "feature/Discover/<feature>/review->feature/Discover/<feature>/done": {
    "x": 3201,
-   "y": 6202
+   "y": 9690
   },
-  "feature/Discover/none/apply->feature/Discover/none/done": {
+  "feature/Discover/none/review->feature/Discover/none/done": {
    "x": 3201,
-   "y": 5108
+   "y": 7844
   },
   "feature/Installed/<feature>->feature/Installed/<feature>/configure": {
    "x": 3148,
-   "y": 5836
+   "y": 9020
   },
-  "feature/Installed/<feature>->feature/Installed/<feature>/remove/apply": {
+  "feature/Installed/<feature>->feature/Installed/<feature>/remove/review": {
    "x": 3189,
-   "y": 5436
+   "y": 8300
   },
   "feature/Installed/<feature>/configure->feature/Installed/<feature>/configure/Options/<flag>/option:<flag>": {
    "x": 4048,
-   "y": 5927
+   "y": 9127
   },
   "feature/Installed/<feature>/configure->feature/Installed/<feature>/configure/Options/<choice>/option:<choice>": {
    "x": 4040,
-   "y": 5475
+   "y": 8339
   },
   "feature/Installed/<feature>/configure->feature/Installed/<feature>/configure/Options/<text>/option:<text>": {
    "x": 4048,
-   "y": 5701
+   "y": 8773
   },
-  "feature/Installed/<feature>/remove/apply->feature/Installed/<feature>/remove/done": {
+  "feature/Installed/<feature>/remove/review->feature/Installed/<feature>/remove/done": {
    "x": 4051,
-   "y": 5399
+   "y": 8263
   },
-  "feature/Stores/+add/store->feature/Stores/+add/done": {
-   "x": 3193,
-   "y": 6822
-  },
-  "feature/Stores/<store>->feature/Stores/<store>/remove/apply": {
+  "feature/Stores/<store>->feature/Stores/<store>/remove/review": {
    "x": 3189,
-   "y": 6524
+   "y": 10172
   },
-  "feature/Stores/<store>/remove/apply->feature/Stores/<store>/remove/done": {
+  "feature/Stores/<store>/remove/review->feature/Stores/<store>/remove/done": {
    "x": 4051,
-   "y": 6490
+   "y": 10138
   },
-  "firewall->firewall/Allowed/+prune/apply": {
+  "firewall->firewall/Allowed/+prune/review": {
    "x": 2271,
-   "y": 1652
+   "y": 2468
   },
   "firewall->firewall/Allowed/+add/hosts": {
    "x": 2271,
-   "y": 2041
+   "y": 3193
   },
   "firewall->firewall/Allowed/<host>": {
    "x": 2312,
-   "y": 838
+   "y": 1094
   },
-  "firewall/Allowed/+add/apply->firewall/Allowed/+add/done": {
-   "x": 10871,
-   "y": 1885
+  "firewall/Allowed/+add/review->firewall/Allowed/+add/done": {
+   "x": 11713,
+   "y": 2877
   },
   "firewall/Allowed/+add/for->firewall/Allowed/+add/secret": {
    "x": 5944,
-   "y": 2116
+   "y": 3332
   },
   "firewall/Allowed/+add/for->firewall/Allowed/+add/forTyped": {
    "x": 5604,
-   "y": 1980
+   "y": 2972
   },
   "firewall/Allowed/+add/forTyped->firewall/Allowed/+add/secret": {
    "x": 6557,
-   "y": 1980
+   "y": 2972
   },
   "firewall/Allowed/+add/hosts->firewall/Allowed/+add/ports": {
    "x": 3137,
-   "y": 2041
+   "y": 3193
   },
-  "firewall/Allowed/+add/inject->firewall/Allowed/+add/apply": {
-   "x": 9847,
-   "y": 2073
+  "firewall/Allowed/+add/inject->firewall/Allowed/+add/review": {
+   "x": 10689,
+   "y": 3225
   },
   "firewall/Allowed/+add/ports->firewall/Allowed/+add/for": {
    "x": 4342,
-   "y": 2119
+   "y": 3319
   },
   "firewall/Allowed/+add/ports->firewall/Allowed/+add/portsTyped": {
    "x": 3939,
-   "y": 1980
+   "y": 2972
   },
   "firewall/Allowed/+add/portsTyped->firewall/Allowed/+add/for": {
    "x": 4802,
-   "y": 1980
+   "y": 2972
   },
-  "firewall/Allowed/+add/secret->firewall/Allowed/+add/apply": {
+  "firewall/Allowed/+add/secret->firewall/Allowed/+add/review": {
    "x": 8741,
-   "y": 1885
+   "y": 2877
   },
-  "firewall/Allowed/+add/secret->firewall/Allowed/+add/inject": {
+  "firewall/Allowed/+add/secret->firewall/Allowed/+add/carry": {
    "x": 8255,
-   "y": 2141
+   "y": 3357
   },
   "firewall/Allowed/+add/secret->firewall/Allowed/+add/secretName": {
    "x": 7461,
-   "y": 2044
+   "y": 3196
   },
   "firewall/Allowed/+add/secretName->firewall/Allowed/+add/value:<secret>": {
    "x": 8308,
-   "y": 2044
+   "y": 3196
   },
-  "firewall/Allowed/+add/value:<secret>->firewall/Allowed/+add/inject": {
+  "firewall/Allowed/+add/value:<secret>->firewall/Allowed/+add/carry": {
    "x": 9107,
-   "y": 2044
+   "y": 3196
   },
-  "firewall/Allowed/+prune/apply->firewall/Allowed/+prune/done": {
+  "firewall/Allowed/+prune/review->firewall/Allowed/+prune/done": {
    "x": 3141,
-   "y": 1618
+   "y": 2434
   },
   "firewall/Allowed/<host>->firewall/Allowed/<host>/ports/ports": {
    "x": 3107,
-   "y": 1213
+   "y": 1821
   },
   "firewall/Allowed/<host>->firewall/Allowed/<host>/end/for": {
    "x": 3096,
-   "y": 687
+   "y": 863
   },
   "firewall/Allowed/<host>->firewall/Allowed/<host>/secret/secret": {
    "x": 3103,
-   "y": 957
+   "y": 1341
   },
-  "firewall/Allowed/<host>->firewall/Allowed/<host>/remove/apply": {
+  "firewall/Allowed/<host>->firewall/Allowed/<host>/remove/review": {
    "x": 3129,
-   "y": 725
+   "y": 901
   },
-  "firewall/Allowed/<host>/end/apply->firewall/Allowed/<host>/end/done": {
+  "firewall/Allowed/<host>/end/review->firewall/Allowed/<host>/end/done": {
    "x": 5653,
-   "y": 653
+   "y": 829
   },
-  "firewall/Allowed/<host>/end/for->firewall/Allowed/<host>/end/apply": {
+  "firewall/Allowed/<host>/end/for->firewall/Allowed/<host>/end/review": {
    "x": 4260,
-   "y": 789
+   "y": 1173
   },
   "firewall/Allowed/<host>/end/for->firewall/Allowed/<host>/end/forTyped": {
    "x": 3920,
-   "y": 653
+   "y": 829
   },
-  "firewall/Allowed/<host>/end/forTyped->firewall/Allowed/<host>/end/apply": {
+  "firewall/Allowed/<host>/end/forTyped->firewall/Allowed/<host>/end/review": {
    "x": 4787,
-   "y": 653
+   "y": 829
   },
-  "firewall/Allowed/<host>/ports/apply->firewall/Allowed/<host>/ports/done": {
+  "firewall/Allowed/<host>/ports/review->firewall/Allowed/<host>/ports/done": {
    "x": 5653,
-   "y": 1235
+   "y": 1843
   },
-  "firewall/Allowed/<host>/ports/ports->firewall/Allowed/<host>/ports/apply": {
+  "firewall/Allowed/<host>/ports/ports->firewall/Allowed/<host>/ports/review": {
    "x": 4342,
-   "y": 1323
+   "y": 2139
   },
   "firewall/Allowed/<host>/ports/ports->firewall/Allowed/<host>/ports/portsTyped": {
    "x": 3939,
-   "y": 1184
+   "y": 1792
   },
-  "firewall/Allowed/<host>/ports/portsTyped->firewall/Allowed/<host>/ports/apply": {
+  "firewall/Allowed/<host>/ports/portsTyped->firewall/Allowed/<host>/ports/review": {
    "x": 4802,
-   "y": 1184
+   "y": 1792
   },
-  "firewall/Allowed/<host>/remove/apply->firewall/Allowed/<host>/remove/done": {
+  "firewall/Allowed/<host>/remove/review->firewall/Allowed/<host>/remove/done": {
    "x": 3969,
    "y": 429
   },
-  "firewall/Allowed/<host>/secret/apply->firewall/Allowed/<host>/secret/done": {
-   "x": 7491,
-   "y": 881
+  "firewall/Allowed/<host>/secret/review->firewall/Allowed/<host>/secret/done": {
+   "x": 8313,
+   "y": 1265
   },
-  "firewall/Allowed/<host>/secret/inject->firewall/Allowed/<host>/secret/apply": {
-   "x": 6426,
-   "y": 1018
+  "firewall/Allowed/<host>/secret/inject->firewall/Allowed/<host>/secret/review": {
+   "x": 7248,
+   "y": 1578
   },
-  "firewall/Allowed/<host>/secret/secret->firewall/Allowed/<host>/secret/apply": {
+  "firewall/Allowed/<host>/secret/secret->firewall/Allowed/<host>/secret/review": {
    "x": 5238,
-   "y": 830
+   "y": 1214
   },
-  "firewall/Allowed/<host>/secret/secret->firewall/Allowed/<host>/secret/inject": {
+  "firewall/Allowed/<host>/secret/secret->firewall/Allowed/<host>/secret/carry": {
    "x": 4742,
-   "y": 1086
+   "y": 1694
   },
   "firewall/Allowed/<host>/secret/secret->firewall/Allowed/<host>/secret/secretName": {
    "x": 3939,
-   "y": 957
+   "y": 1341
   },
   "firewall/Allowed/<host>/secret/secretName->firewall/Allowed/<host>/secret/value:<secret>": {
    "x": 4795,
-   "y": 957
+   "y": 1341
   },
-  "firewall/Allowed/<host>/secret/value:<secret>->firewall/Allowed/<host>/secret/inject": {
+  "firewall/Allowed/<host>/secret/value:<secret>->firewall/Allowed/<host>/secret/carry": {
    "x": 5645,
-   "y": 957
+   "y": 1341
   },
   "main->cage": {
    "x": 1261,
-   "y": 8866
+   "y": 13522
   },
   "main->feature": {
    "x": 1250,
-   "y": 6752
+   "y": 10576
   },
   "main->firewall": {
    "x": 1246,
-   "y": 1381
+   "y": 2197
   },
   "main->project": {
    "x": 1250,
-   "y": 3041
+   "y": 4673
   },
   "main->secret": {
    "x": 1254,
-   "y": 3587
+   "y": 5427
   },
   "main->update": {
    "x": 1254,
-   "y": 8211
+   "y": 12707
   },
   "project->project/Projects/+add/repos": {
    "x": 2272,
-   "y": 3135
+   "y": 4703
   },
   "project->project/Projects/+create/repos": {
    "x": 2261,
-   "y": 2833
+   "y": 4257
   },
   "project->project/Projects/<repo>": {
    "x": 2317,
-   "y": 2577
+   "y": 3793
   },
-  "project/Projects/+add/apply->project/Projects/+add/done": {
+  "project/Projects/+add/review->project/Projects/+add/done": {
    "x": 3866,
-   "y": 3101
+   "y": 4733
   },
-  "project/Projects/+add/repos->project/Projects/+add/apply": {
+  "project/Projects/+add/repos->project/Projects/+add/review": {
    "x": 3113,
-   "y": 3135
+   "y": 4767
   },
-  "project/Projects/+create/repos->project/Projects/+create/done": {
-   "x": 3113,
-   "y": 2833
-  },
-  "project/Projects/<repo>->project/Projects/<repo>/remove/typed": {
+  "project/Projects/<repo>->project/Projects/<repo>/remove/review": {
    "x": 3106,
-   "y": 2543
+   "y": 3759
   },
-  "project/Projects/<repo>/remove/typed->project/Projects/<repo>/remove/done": {
+  "project/Projects/<repo>/remove/review->project/Projects/<repo>/remove/done": {
    "x": 3863,
-   "y": 2543
+   "y": 3759
   },
   "secret->secret/Secrets/+add/name": {
    "x": 2291,
-   "y": 4537
+   "y": 7001
   },
   "secret->secret/Secrets/<secret>": {
    "x": 2325,
-   "y": 3701
+   "y": 5541
   },
   "secret->secret/Secrets/<held-secret>": {
    "x": 2306,
-   "y": 4157
+   "y": 6381
   },
-  "secret/Secrets/+add/apply->secret/Secrets/+add/done": {
-   "x": 7340,
-   "y": 4450
+  "secret/Secrets/+add/review->secret/Secrets/+add/done": {
+   "x": 8182,
+   "y": 6946
   },
   "secret/Secrets/+add/bind->secret/Secrets/+add/host": {
    "x": 4675,
-   "y": 4450
+   "y": 6946
   },
-  "secret/Secrets/+add/bind->secret/Secrets/+add/done": {
-   "x": 5874,
-   "y": 4611
-  },
-  "secret/Secrets/+add/host->secret/Secrets/+add/inject": {
+  "secret/Secrets/+add/host->secret/Secrets/+add/carry": {
    "x": 5519,
-   "y": 4450
+   "y": 6946
   },
-  "secret/Secrets/+add/inject->secret/Secrets/+add/apply": {
-   "x": 6251,
-   "y": 4450
+  "secret/Secrets/+add/inject->secret/Secrets/+add/review": {
+   "x": 7093,
+   "y": 6946
   },
   "secret/Secrets/+add/name->secret/Secrets/+add/value": {
    "x": 3147,
-   "y": 4537
+   "y": 7033
   },
   "secret/Secrets/+add/value->secret/Secrets/+add/bind": {
    "x": 3935,
-   "y": 4537
+   "y": 7033
   },
   "secret/Secrets/<held-secret>->secret/Secrets/<held-secret>/replace/value": {
    "x": 3106,
-   "y": 3965
+   "y": 6045
   },
-  "secret/Secrets/<held-secret>->secret/Secrets/<held-secret>/remove/apply": {
+  "secret/Secrets/<held-secret>->secret/Secrets/<held-secret>/remove/review": {
    "x": 3147,
-   "y": 4157
+   "y": 6435
   },
-  "secret/Secrets/<held-secret>/remove/apply->secret/Secrets/<held-secret>/remove/done": {
+  "secret/Secrets/<held-secret>/remove/review->secret/Secrets/<held-secret>/remove/done": {
    "x": 3943,
-   "y": 4191
+   "y": 6511
   },
-  "secret/Secrets/<held-secret>/replace/apply->secret/Secrets/<held-secret>/replace/done": {
+  "secret/Secrets/<held-secret>/replace/review->secret/Secrets/<held-secret>/replace/done": {
    "x": 4735,
-   "y": 3931
+   "y": 6011
   },
-  "secret/Secrets/<held-secret>/replace/value->secret/Secrets/<held-secret>/replace/apply": {
+  "secret/Secrets/<held-secret>/replace/value->secret/Secrets/<held-secret>/replace/review": {
    "x": 3935,
-   "y": 3965
+   "y": 6045
   },
   "secret/Secrets/<secret>->secret/Secrets/<secret>/set/value": {
    "x": 3128,
-   "y": 3664
+   "y": 5504
   },
-  "secret/Secrets/<secret>/set/value->secret/Secrets/<secret>/set/done": {
-   "x": 3935,
-   "y": 3664
-  },
-  "update->update/Update/cli,stack,<feature>/apply": {
+  "update->update/Update/cli,stack,<feature>/review": {
    "x": 2281,
-   "y": 7699
+   "y": 11891
   },
-  "update->update/Update/stack,<feature>/apply": {
+  "update->update/Update/stack,<feature>/review": {
    "x": 2300,
-   "y": 7414
+   "y": 11446
   },
-  "update->update/Update/cli,<feature>/apply": {
+  "update->update/Update/cli,<feature>/review": {
    "x": 2307,
-   "y": 8312
+   "y": 12808
   },
-  "update->update/Update/cli,stack/apply": {
+  "update->update/Update/cli,stack/review": {
    "x": 2315,
-   "y": 7978
+   "y": 12314
   },
-  "update->update/Update/none/done": {
-   "x": 2337,
-   "y": 8124
-  },
-  "update/Update/stack,<feature>/apply->update/Update/stack,<feature>/done": {
+  "update/Update/stack,<feature>/review->update/Update/stack,<feature>/done": {
    "x": 3188,
-   "y": 7377
+   "y": 11409
   },
   "cage->main": {
    "x": 1265,
-   "y": 8325
+   "y": 12821
   },
   "cage->cage": {
    "x": 1805,
-   "y": 8658
+   "y": 13314
   },
   "cage/ide/done->cage": {
    "x": 2259,
-   "y": 8679
+   "y": 13335
   },
   "cage/ide/done->main": {
    "x": 1265,
-   "y": 8287
-  },
-  "cage/remove/apply->cage": {
-   "x": 2270,
-   "y": 8794
+   "y": 12783
   },
   "cage/remove/done->cage": {
    "x": 2666,
-   "y": 8639
+   "y": 13295
   },
   "cage/remove/done->main": {
-   "x": 1265,
-   "y": 8904
-  },
-  "cage/stop/done->cage": {
-   "x": 2259,
-   "y": 9003
-  },
-  "cage/stop/done->main": {
-   "x": 1265,
-   "y": 8942
+   "x": 640,
+   "y": 13107
   },
   "feature->main": {
    "x": 1265,
-   "y": 3771
+   "y": 5851
   },
   "feature->feature": {
    "x": 1734,
-   "y": 6512
-  },
-  "feature/Discover/<feature>/apply->feature": {
-   "x": 2386,
-   "y": 6198
+   "y": 10160
   },
   "feature/Discover/<feature>/done->feature": {
    "x": 2778,
-   "y": 6043
+   "y": 9531
   },
   "feature/Discover/<feature>/done->main": {
    "x": 1265,
-   "y": 6790
-  },
-  "feature/Discover/none/apply->feature": {
-   "x": 2386,
-   "y": 5109
+   "y": 10614
   },
   "feature/Discover/none/done->feature": {
    "x": 2778,
-   "y": 4933
+   "y": 7669
   },
   "feature/Discover/none/done->main": {
    "x": 1265,
-   "y": 3663
+   "y": 5503
   },
   "feature/Installed/<feature>->feature": {
    "x": 2379,
-   "y": 5795
-  },
-  "feature/Installed/<feature>/configure/Options/<choice>/option:<choice>->feature/Installed/<feature>/configure": {
-   "x": 4044,
-   "y": 5434
-  },
-  "feature/Installed/<feature>/configure/Options/<flag>/option:<flag>->feature/Installed/<feature>/configure": {
-   "x": 4018,
-   "y": 5861
-  },
-  "feature/Installed/<feature>/configure/Options/<text>/option:<text>->feature/Installed/<feature>/configure": {
-   "x": 4044,
-   "y": 5660
-  },
-  "feature/Installed/<feature>/remove/apply->feature": {
-   "x": 2790,
-   "y": 5425
+   "y": 9075
   },
   "feature/Installed/<feature>/remove/done->feature": {
    "x": 3193,
-   "y": 5277
+   "y": 8141
   },
   "feature/Installed/<feature>/remove/done->main": {
    "x": 1265,
-   "y": 3701
-  },
-  "feature/Stores/+add/done->feature": {
-   "x": 2778,
-   "y": 6687
-  },
-  "feature/Stores/+add/done->main": {
-   "x": 1265,
-   "y": 6866
+   "y": 5541
   },
   "feature/Stores/<store>->feature": {
    "x": 2379,
-   "y": 6561
-  },
-  "feature/Stores/<store>/remove/apply->feature": {
-   "x": 2790,
-   "y": 6365
+   "y": 10209
   },
   "feature/Stores/<store>/remove/done->feature": {
    "x": 3193,
-   "y": 5973
+   "y": 9253
   },
   "feature/Stores/<store>/remove/done->main": {
    "x": 1265,
-   "y": 6828
+   "y": 10652
   },
   "firewall->main": {
    "x": 1265,
-   "y": 1343
-  },
-  "firewall/Allowed/+add/apply->firewall": {
-   "x": 6068,
-   "y": 1830
+   "y": 2159
   },
   "firewall/Allowed/+add/done->firewall": {
    "x": 6569,
-   "y": 1763
+   "y": 2755
   },
   "firewall/Allowed/+add/done->main": {
    "x": 1265,
-   "y": 1495
-  },
-  "firewall/Allowed/+prune/apply->firewall": {
-   "x": 2320,
-   "y": 1554
+   "y": 2311
   },
   "firewall/Allowed/+prune/done->firewall": {
    "x": 2716,
-   "y": 1467
+   "y": 2283
   },
   "firewall/Allowed/+prune/done->main": {
    "x": 1265,
-   "y": 1457
+   "y": 2273
   },
   "firewall/Allowed/<host>->firewall": {
    "x": 2312,
-   "y": 675
-  },
-  "firewall/Allowed/<host>/end/apply->firewall": {
-   "x": 3562,
-   "y": 163
+   "y": 851
   },
   "firewall/Allowed/<host>/end/done->firewall": {
    "x": 3961,
@@ -892,23 +848,15 @@
   },
   "firewall/Allowed/<host>/end/done->main": {
    "x": 1265,
-   "y": 1197
-  },
-  "firewall/Allowed/<host>/ports/apply->firewall": {
-   "x": 3562,
-   "y": 1456
+   "y": 1805
   },
   "firewall/Allowed/<host>/ports/done->firewall": {
    "x": 3961,
-   "y": 1418
+   "y": 2234
   },
   "firewall/Allowed/<host>/ports/done->main": {
    "x": 1265,
-   "y": 1419
-  },
-  "firewall/Allowed/<host>/remove/apply->firewall": {
-   "x": 2727,
-   "y": 277
+   "y": 2235
   },
   "firewall/Allowed/<host>/remove/done->firewall": {
    "x": 3133,
@@ -916,11 +864,7 @@
   },
   "firewall/Allowed/<host>/remove/done->main": {
    "x": 1265,
-   "y": 1235
-  },
-  "firewall/Allowed/<host>/secret/apply->firewall": {
-   "x": 4384,
-   "y": 1380
+   "y": 1843
   },
   "firewall/Allowed/<host>/secret/done->firewall": {
    "x": 4798,
@@ -928,792 +872,852 @@
   },
   "firewall/Allowed/<host>/secret/done->main": {
    "x": 1265,
-   "y": 1305
+   "y": 2121
   },
   "project->main": {
    "x": 1265,
-   "y": 3003
-  },
-  "project/Projects/+add/apply->project": {
-   "x": 2747,
-   "y": 3000
+   "y": 4635
   },
   "project/Projects/+add/done->project": {
    "x": 3109,
-   "y": 2962
+   "y": 4594
   },
   "project/Projects/+add/done->main": {
    "x": 1265,
-   "y": 1571
-  },
-  "project/Projects/+create/done->project": {
-   "x": 2736,
-   "y": 2698
-  },
-  "project/Projects/+create/done->main": {
-   "x": 1265,
-   "y": 3079
+   "y": 2387
   },
   "project/Projects/<repo>->project": {
    "x": 2317,
-   "y": 2536
+   "y": 3752
   },
   "project/Projects/<repo>/remove/done->project": {
    "x": 3109,
-   "y": 2429
+   "y": 3645
   },
   "project/Projects/<repo>/remove/done->main": {
    "x": 1265,
-   "y": 1533
+   "y": 2349
   },
   "secret->main": {
    "x": 1265,
-   "y": 3549
+   "y": 5389
   },
   "secret/Secrets/+add/done->secret": {
    "x": 4727,
-   "y": 4336
+   "y": 6832
   },
   "secret/Secrets/+add/done->main": {
    "x": 1265,
-   "y": 3511
+   "y": 5351
   },
   "secret/Secrets/<held-secret>->secret": {
    "x": 2332,
-   "y": 4116
-  },
-  "secret/Secrets/<held-secret>/remove/apply->secret": {
-   "x": 2747,
-   "y": 4380
+   "y": 6436
   },
   "secret/Secrets/<held-secret>/remove/done->secret": {
    "x": 3151,
-   "y": 4418
+   "y": 6914
   },
   "secret/Secrets/<held-secret>/remove/done->main": {
    "x": 1265,
-   "y": 3625
-  },
-  "secret/Secrets/<held-secret>/replace/apply->secret": {
-   "x": 3162,
-   "y": 3883
+   "y": 5465
   },
   "secret/Secrets/<held-secret>/replace/done->secret": {
    "x": 3565,
-   "y": 3787
+   "y": 5867
   },
   "secret/Secrets/<held-secret>/replace/done->main": {
    "x": 1265,
-   "y": 3155
+   "y": 4787
   },
   "secret/Secrets/<secret>->secret": {
    "x": 2332,
-   "y": 3660
-  },
-  "secret/Secrets/<secret>/set/done->secret": {
-   "x": 3151,
-   "y": 3542
-  },
-  "secret/Secrets/<secret>/set/done->main": {
-   "x": 1265,
-   "y": 3117
+   "y": 5500
   },
   "update->main": {
    "x": 1265,
-   "y": 8173
+   "y": 12669
   },
-  "update/Update/cli,<feature>/apply->update": {
+  "update/Update/cli,<feature>/review->update": {
    "x": 2349,
-   "y": 8262
+   "y": 12758
   },
-  "update/Update/cli,stack,<feature>/apply->update": {
+  "update/Update/cli,stack,<feature>/review->update": {
    "x": 2349,
-   "y": 7658
+   "y": 11850
   },
-  "update/Update/cli,stack/apply->update": {
+  "update/Update/cli,stack/review->update": {
    "x": 2349,
-   "y": 7937
-  },
-  "update/Update/none/done->update": {
-   "x": 2360,
-   "y": 8083
-  },
-  "update/Update/none/done->main": {
-   "x": 1265,
-   "y": 8249
-  },
-  "update/Update/stack,<feature>/apply->update": {
-   "x": 2371,
-   "y": 7373
+   "y": 12273
   },
   "update/Update/stack,<feature>/done->update": {
    "x": 2818,
-   "y": 7218
+   "y": 11250
   },
   "update/Update/stack,<feature>/done->main": {
    "x": 1265,
-   "y": 6904
+   "y": 10728
+  },
+  "firewall/Allowed/+add/carry->firewall/Allowed/+add/inject": {
+   "x": 9847,
+   "y": 3196
+  },
+  "firewall/Allowed/+add/carry->firewall/Allowed/+add/review": {
+   "x": 9947,
+   "y": 2905
+  },
+  "firewall/Allowed/<host>/secret/carry->firewall/Allowed/<host>/secret/inject": {
+   "x": 6426,
+   "y": 1341
+  },
+  "firewall/Allowed/<host>/secret/carry->firewall/Allowed/<host>/secret/review": {
+   "x": 6516,
+   "y": 1243
+  },
+  "secret/Secrets/+add/carry->secret/Secrets/+add/inject": {
+   "x": 6251,
+   "y": 6946
+  },
+  "secret/Secrets/+add/carry->secret/Secrets/+add/review": {
+   "x": 6351,
+   "y": 7303
+  },
+  "update->update": {
+   "x": 1805,
+   "y": 12551
+  },
+  "cage->cage/stop/review": {
+   "x": 2184,
+   "y": 13851
+  },
+  "cage->cage/autostart/review": {
+   "x": 1624,
+   "y": 13767
+  },
+  "cage/stop/review->cage/stop/done": {
+   "x": 3032,
+   "y": 13971
+  },
+  "feature/Installed/<feature>/configure/Options/<choice>/option:<choice>->feature/Installed/<feature>/configure/Options/<choice>/review": {
+   "x": 4806,
+   "y": 8339
+  },
+  "feature/Installed/<feature>/configure/Options/<flag>/option:<flag>->feature/Installed/<feature>/configure/Options/<flag>/review": {
+   "x": 4806,
+   "y": 9419
+  },
+  "feature/Installed/<feature>/configure/Options/<text>/option:<text>->feature/Installed/<feature>/configure/Options/<text>/review": {
+   "x": 4806,
+   "y": 8995
+  },
+  "feature/Stores/+add/review->feature/Stores/+add/done": {
+   "x": 3984,
+   "y": 10611
+  },
+  "feature/Stores/+add/store->feature/Stores/+add/review": {
+   "x": 3144,
+   "y": 10739
+  },
+  "project/Projects/+create/repos->project/Projects/+create/review": {
+   "x": 3102,
+   "y": 4179
+  },
+  "project/Projects/+create/review->project/Projects/+create/done": {
+   "x": 3859,
+   "y": 4315
+  },
+  "secret/Secrets/+add/bind->secret/Secrets/+add/review": {
+   "x": 4671,
+   "y": 7315
+  },
+  "secret/Secrets/<secret>/set/review->secret/Secrets/<secret>/set/done": {
+   "x": 4671,
+   "y": 5451
+  },
+  "secret/Secrets/<secret>/set/value->secret/Secrets/<secret>/set/review": {
+   "x": 3931,
+   "y": 5699
+  },
+  "cage/autostart/review->cage": {
+   "x": 1568,
+   "y": 13903
+  },
+  "cage/stop/done->cage": {
+   "x": 2184,
+   "y": 13315
+  },
+  "cage/stop/done->main": {
+   "x": 656,
+   "y": 13099
+  },
+  "feature/Installed/<feature>/configure/Options/<choice>/review->feature/Installed/<feature>/configure": {
+   "x": 4024,
+   "y": 8195
+  },
+  "feature/Installed/<feature>/configure/Options/<flag>/review->feature/Installed/<feature>/configure": {
+   "x": 3976,
+   "y": 9531
+  },
+  "feature/Installed/<feature>/configure/Options/<text>/review->feature/Installed/<feature>/configure": {
+   "x": 3968,
+   "y": 9539
+  },
+  "feature/Stores/+add/done->feature": {
+   "x": 2197,
+   "y": 10523
+  },
+  "feature/Stores/+add/done->main": {
+   "x": 648,
+   "y": 11003
+  },
+  "project/Projects/+create/done->project": {
+   "x": 2184,
+   "y": 4139
+  },
+  "project/Projects/+create/done->main": {
+   "x": 1032,
+   "y": 4115
+  },
+  "secret/Secrets/<secret>/set/done->secret": {
+   "x": 2184,
+   "y": 5363
+  },
+  "secret/Secrets/<secret>/set/done->main": {
+   "x": 1016,
+   "y": 5123
   }
  },
  "routes": {
   "cage->cage/ide/done": [
    {
     "x": 2181,
-    "y": 8789
+    "y": 13445
    },
    {
     "x": 2211,
-    "y": 8789
+    "y": 13445
    },
    {
     "x": 2211,
-    "y": 8717
+    "y": 13373
    },
    {
     "x": 2374,
-    "y": 8717
+    "y": 13373
    }
   ],
-  "cage->cage/stop/done": [
+  "cage->cage/remove/review": [
    {
     "x": 2181,
-    "y": 8916
-   },
-   {
-    "x": 2191,
-    "y": 8916
-   },
-   {
-    "x": 2191,
-    "y": 9041
-   },
-   {
-    "x": 2374,
-    "y": 9041
-   }
-  ],
-  "cage->cage/remove/apply": [
-   {
-    "x": 2181,
-    "y": 8853
+    "y": 13509
    },
    {
     "x": 2211,
-    "y": 8853
+    "y": 13509
    },
    {
     "x": 2211,
-    "y": 8895
+    "y": 13551
    },
    {
     "x": 2374,
-    "y": 8895
+    "y": 13551
    }
   ],
-  "cage/remove/apply->cage/remove/done": [
+  "cage/remove/review->cage/remove/done": [
    {
     "x": 3016,
-    "y": 8858
+    "y": 13514
    },
    {
     "x": 3088,
-    "y": 8858
+    "y": 13514
    },
    {
     "x": 3088,
-    "y": 9069
+    "y": 13885
    },
    {
     "x": 3108,
-    "y": 9069
+    "y": 13885
    }
   ],
   "feature->feature/Installed/<feature>": [
    {
     "x": 2181,
-    "y": 6685
+    "y": 10509
    },
    {
     "x": 2251,
-    "y": 6685
+    "y": 10509
    },
    {
     "x": 2251,
-    "y": 5833
+    "y": 9017
    },
    {
     "x": 2486,
-    "y": 5833
+    "y": 9017
    }
   ],
-  "feature->feature/Discover/<feature>/apply": [
+  "feature->feature/Discover/<feature>/review": [
    {
     "x": 2181,
-    "y": 6744
+    "y": 10568
    },
    {
     "x": 2291,
-    "y": 6744
+    "y": 10568
    },
    {
     "x": 2291,
-    "y": 6236
+    "y": 9724
    },
    {
     "x": 2486,
-    "y": 6236
+    "y": 9724
    }
   ],
-  "feature->feature/Discover/none/apply": [
+  "feature->feature/Discover/none/review": [
    {
     "x": 2181,
-    "y": 6625
+    "y": 10449
    },
    {
     "x": 2211,
-    "y": 6625
+    "y": 10449
    },
    {
     "x": 2211,
-    "y": 5147
+    "y": 7883
    },
    {
     "x": 2486,
-    "y": 5147
+    "y": 7883
    }
   ],
   "feature->feature/Stores/+add/store": [
    {
     "x": 2181,
-    "y": 6819
+    "y": 10595
    },
    {
     "x": 2486,
-    "y": 6819
+    "y": 10595
    }
   ],
   "feature->feature/Stores/<store>": [
    {
     "x": 2181,
-    "y": 6774
+    "y": 10598
    },
    {
     "x": 2311,
-    "y": 6774
+    "y": 10598
    },
    {
     "x": 2311,
-    "y": 6547
+    "y": 10195
    },
    {
     "x": 2476,
-    "y": 6547
+    "y": 10195
    },
    {
     "x": 2476,
-    "y": 6484
+    "y": 10132
    },
    {
     "x": 2486,
-    "y": 6484
+    "y": 10132
    }
   ],
-  "feature/Discover/<feature>/apply->feature/Discover/<feature>/done": [
+  "feature/Discover/<feature>/review->feature/Discover/<feature>/done": [
    {
     "x": 3128,
-    "y": 6199
+    "y": 9687
    },
    {
     "x": 3326,
-    "y": 6199
+    "y": 9687
    }
   ],
-  "feature/Discover/none/apply->feature/Discover/none/done": [
+  "feature/Discover/none/review->feature/Discover/none/done": [
    {
     "x": 3128,
-    "y": 5105
+    "y": 7841
    },
    {
     "x": 3306,
-    "y": 5105
+    "y": 7841
    },
    {
     "x": 3306,
-    "y": 4940
+    "y": 7676
    },
    {
     "x": 3326,
-    "y": 4940
+    "y": 7676
    }
   ],
   "feature/Installed/<feature>->feature/Installed/<feature>/configure": [
    {
     "x": 3128,
-    "y": 5833
+    "y": 9017
    },
    {
     "x": 3326,
-    "y": 5833
+    "y": 9017
    }
   ],
-  "feature/Installed/<feature>->feature/Installed/<feature>/remove/apply": [
+  "feature/Installed/<feature>->feature/Installed/<feature>/remove/review": [
    {
     "x": 3128,
-    "y": 5711
+    "y": 8783
    },
    {
     "x": 3138,
-    "y": 5711
+    "y": 8783
    },
    {
     "x": 3138,
-    "y": 5433
+    "y": 8297
    },
    {
     "x": 3326,
-    "y": 5433
+    "y": 8297
    }
   ],
   "feature/Installed/<feature>/configure->feature/Installed/<feature>/configure/Options/<flag>/option:<flag>": [
    {
     "x": 3968,
-    "y": 5924
+    "y": 9124
    },
    {
     "x": 4148,
-    "y": 5924
+    "y": 9124
    }
   ],
   "feature/Installed/<feature>/configure->feature/Installed/<feature>/configure/Options/<choice>/option:<choice>": [
    {
     "x": 3968,
-    "y": 5747
+    "y": 8819
    },
    {
     "x": 3988,
-    "y": 5747
+    "y": 8819
    },
    {
     "x": 3988,
-    "y": 5472
+    "y": 8336
    },
    {
     "x": 4148,
-    "y": 5472
+    "y": 8336
    }
   ],
   "feature/Installed/<feature>/configure->feature/Installed/<feature>/configure/Options/<text>/option:<text>": [
    {
     "x": 3968,
-    "y": 5851
+    "y": 9131
    },
    {
     "x": 4008,
-    "y": 5851
+    "y": 9131
    },
    {
     "x": 4008,
-    "y": 5698
+    "y": 8770
    },
    {
     "x": 4148,
-    "y": 5698
+    "y": 8770
    }
   ],
-  "feature/Installed/<feature>/remove/apply->feature/Installed/<feature>/remove/done": [
+  "feature/Installed/<feature>/remove/review->feature/Installed/<feature>/remove/done": [
    {
     "x": 3968,
-    "y": 5396
+    "y": 8260
    },
    {
     "x": 4138,
-    "y": 5396
+    "y": 8260
    },
    {
     "x": 4138,
-    "y": 5284
+    "y": 8148
    },
    {
     "x": 4148,
-    "y": 5284
+    "y": 8148
    }
   ],
-  "feature/Stores/+add/store->feature/Stores/+add/done": [
+  "feature/Stores/<store>->feature/Stores/<store>/remove/review": [
    {
     "x": 3128,
-    "y": 6819
+    "y": 10169
    },
    {
     "x": 3326,
-    "y": 6819
+    "y": 10169
    }
   ],
-  "feature/Stores/<store>->feature/Stores/<store>/remove/apply": [
-   {
-    "x": 3128,
-    "y": 6521
-   },
-   {
-    "x": 3326,
-    "y": 6521
-   }
-  ],
-  "feature/Stores/<store>/remove/apply->feature/Stores/<store>/remove/done": [
+  "feature/Stores/<store>/remove/review->feature/Stores/<store>/remove/done": [
    {
     "x": 3968,
-    "y": 6487
+    "y": 10135
    },
    {
     "x": 4148,
-    "y": 6487
+    "y": 10135
    }
   ],
-  "firewall->firewall/Allowed/+prune/apply": [
+  "firewall->firewall/Allowed/+prune/review": [
    {
     "x": 2181,
-    "y": 1457
+    "y": 2177
    },
    {
     "x": 2221,
-    "y": 1457
+    "y": 2177
    },
    {
     "x": 2221,
-    "y": 1649
+    "y": 2465
    },
    {
     "x": 2424,
-    "y": 1649
+    "y": 2465
    }
   ],
   "firewall->firewall/Allowed/+add/hosts": [
    {
     "x": 2181,
-    "y": 1504
+    "y": 2224
    },
    {
     "x": 2191,
-    "y": 1504
+    "y": 2224
    },
    {
     "x": 2191,
-    "y": 2038
+    "y": 3190
    },
    {
     "x": 2424,
-    "y": 2038
+    "y": 3190
    }
   ],
   "firewall->firewall/Allowed/<host>": [
    {
     "x": 2181,
-    "y": 1361
+    "y": 2177
    },
    {
     "x": 2251,
-    "y": 1361
+    "y": 2177
    },
    {
     "x": 2251,
-    "y": 835
+    "y": 1091
    },
    {
     "x": 2424,
-    "y": 835
+    "y": 1091
    }
   ],
-  "firewall/Allowed/+add/apply->firewall/Allowed/+add/done": [
+  "firewall/Allowed/+add/review->firewall/Allowed/+add/done": [
    {
-    "x": 10851,
-    "y": 1882
+    "x": 11693,
+    "y": 2874
    },
    {
-    "x": 10924,
-    "y": 1882
+    "x": 11766,
+    "y": 2874
    },
    {
-    "x": 10924,
-    "y": 1768
+    "x": 11766,
+    "y": 2760
    },
    {
-    "x": 10944,
-    "y": 1768
+    "x": 11786,
+    "y": 2760
    }
   ],
   "firewall/Allowed/+add/for->firewall/Allowed/+add/secret": [
    {
     "x": 5584,
-    "y": 2078
+    "y": 3230
    },
    {
     "x": 5594,
-    "y": 2078
+    "y": 3230
    },
    {
     "x": 5594,
-    "y": 2143
+    "y": 3359
    },
    {
     "x": 6779,
-    "y": 2143
+    "y": 3359
    },
    {
     "x": 6779,
-    "y": 2073
+    "y": 3225
    },
    {
     "x": 6799,
-    "y": 2073
+    "y": 3225
    }
   ],
   "firewall/Allowed/+add/for->firewall/Allowed/+add/forTyped": [
    {
     "x": 5584,
-    "y": 1977
+    "y": 2969
    },
    {
     "x": 5764,
-    "y": 1977
+    "y": 2969
    }
   ],
   "firewall/Allowed/+add/forTyped->firewall/Allowed/+add/secret": [
    {
     "x": 6406,
-    "y": 1977
+    "y": 2969
    },
    {
     "x": 6799,
-    "y": 1977
+    "y": 2969
    }
   ],
   "firewall/Allowed/+add/hosts->firewall/Allowed/+add/ports": [
    {
     "x": 3066,
-    "y": 2038
+    "y": 3190
    },
    {
     "x": 3258,
-    "y": 2038
+    "y": 3190
    }
   ],
-  "firewall/Allowed/+add/inject->firewall/Allowed/+add/apply": [
+  "firewall/Allowed/+add/inject->firewall/Allowed/+add/review": [
    {
-    "x": 9827,
-    "y": 2070
+    "x": 10669,
+    "y": 3222
    },
    {
-    "x": 10199,
-    "y": 2070
+    "x": 11041,
+    "y": 3222
    },
    {
-    "x": 10199,
-    "y": 1938
+    "x": 11041,
+    "y": 2930
    },
    {
-    "x": 10209,
-    "y": 1938
+    "x": 11051,
+    "y": 2930
    }
   ],
   "firewall/Allowed/+add/ports->firewall/Allowed/+add/for": [
    {
     "x": 3900,
-    "y": 2067
+    "y": 3219
    },
    {
     "x": 3910,
-    "y": 2067
+    "y": 3219
    },
    {
     "x": 3910,
-    "y": 2116
+    "y": 3316
    },
    {
     "x": 4922,
-    "y": 2116
+    "y": 3316
    },
    {
     "x": 4922,
-    "y": 2078
+    "y": 3230
    },
    {
     "x": 4942,
-    "y": 2078
+    "y": 3230
    }
   ],
   "firewall/Allowed/+add/ports->firewall/Allowed/+add/portsTyped": [
    {
     "x": 3900,
-    "y": 1977
+    "y": 2969
    },
    {
     "x": 4080,
-    "y": 1977
+    "y": 2969
    }
   ],
   "firewall/Allowed/+add/portsTyped->firewall/Allowed/+add/for": [
    {
     "x": 4722,
-    "y": 1977
+    "y": 2969
    },
    {
     "x": 4942,
-    "y": 1977
+    "y": 2969
    }
   ],
-  "firewall/Allowed/+add/secret->firewall/Allowed/+add/apply": [
+  "firewall/Allowed/+add/secret->firewall/Allowed/+add/review": [
    {
     "x": 7441,
-    "y": 1962
+    "y": 2954
    },
    {
     "x": 7451,
-    "y": 1962
+    "y": 2954
    },
    {
     "x": 7451,
-    "y": 1882
+    "y": 2874
    },
    {
-    "x": 10209,
-    "y": 1882
+    "x": 11051,
+    "y": 2874
    }
   ],
-  "firewall/Allowed/+add/secret->firewall/Allowed/+add/inject": [
+  "firewall/Allowed/+add/secret->firewall/Allowed/+add/carry": [
    {
     "x": 7441,
-    "y": 2089
+    "y": 3241
    },
    {
     "x": 7451,
-    "y": 2089
+    "y": 3241
    },
    {
     "x": 7451,
-    "y": 2138
+    "y": 3354
    },
    {
     "x": 9175,
-    "y": 2138
+    "y": 3354
    },
    {
     "x": 9175,
-    "y": 2099
+    "y": 3299
    },
    {
     "x": 9185,
-    "y": 2099
+    "y": 3299
    }
   ],
   "firewall/Allowed/+add/secret->firewall/Allowed/+add/secretName": [
    {
     "x": 7441,
-    "y": 2041
+    "y": 3193
    },
    {
     "x": 7593,
-    "y": 2041
+    "y": 3193
    }
   ],
   "firewall/Allowed/+add/secretName->firewall/Allowed/+add/value:<secret>": [
    {
     "x": 8235,
-    "y": 2041
+    "y": 3193
    },
    {
     "x": 8445,
-    "y": 2041
+    "y": 3193
    }
   ],
-  "firewall/Allowed/+add/value:<secret>->firewall/Allowed/+add/inject": [
+  "firewall/Allowed/+add/value:<secret>->firewall/Allowed/+add/carry": [
    {
     "x": 9087,
-    "y": 2041
+    "y": 3193
    },
    {
     "x": 9185,
-    "y": 2041
+    "y": 3193
    }
   ],
-  "firewall/Allowed/+prune/apply->firewall/Allowed/+prune/done": [
+  "firewall/Allowed/+prune/review->firewall/Allowed/+prune/done": [
    {
     "x": 3066,
-    "y": 1615
+    "y": 2431
    },
    {
     "x": 3238,
-    "y": 1615
+    "y": 2431
    },
    {
     "x": 3238,
-    "y": 1791
+    "y": 2783
    },
    {
     "x": 3258,
-    "y": 1791
+    "y": 2783
    }
   ],
   "firewall/Allowed/<host>->firewall/Allowed/<host>/ports/ports": [
    {
     "x": 3066,
-    "y": 875
+    "y": 1131
    },
    {
     "x": 3076,
-    "y": 875
+    "y": 1131
    },
    {
     "x": 3076,
-    "y": 1210
+    "y": 1818
    },
    {
     "x": 3258,
-    "y": 1210
+    "y": 1818
    }
   ],
   "firewall/Allowed/<host>->firewall/Allowed/<host>/end/for": [
    {
     "x": 3066,
-    "y": 662
+    "y": 838
    },
    {
     "x": 3076,
-    "y": 662
+    "y": 838
    },
    {
     "x": 3076,
-    "y": 684
+    "y": 860
    },
    {
     "x": 3258,
-    "y": 684
+    "y": 860
    }
   ],
   "firewall/Allowed/<host>->firewall/Allowed/<host>/secret/secret": [
    {
     "x": 3066,
-    "y": 814
+    "y": 1070
    },
    {
     "x": 3086,
-    "y": 814
+    "y": 1070
    },
    {
     "x": 3086,
-    "y": 954
+    "y": 1338
    },
    {
     "x": 3258,
-    "y": 954
+    "y": 1338
    }
   ],
-  "firewall/Allowed/<host>->firewall/Allowed/<host>/remove/apply": [
+  "firewall/Allowed/<host>->firewall/Allowed/<host>/remove/review": [
    {
     "x": 3066,
-    "y": 722
+    "y": 898
    },
    {
     "x": 3238,
-    "y": 722
+    "y": 898
    },
    {
     "x": 3238,
@@ -1724,14 +1728,14 @@
     "y": 460
    }
   ],
-  "firewall/Allowed/<host>/end/apply->firewall/Allowed/<host>/end/done": [
+  "firewall/Allowed/<host>/end/review->firewall/Allowed/<host>/end/done": [
    {
     "x": 5584,
-    "y": 650
+    "y": 826
    },
    {
     "x": 5754,
-    "y": 650
+    "y": 826
    },
    {
     "x": 5754,
@@ -1742,117 +1746,117 @@
     "y": 213
    }
   ],
-  "firewall/Allowed/<host>/end/for->firewall/Allowed/<host>/end/apply": [
+  "firewall/Allowed/<host>/end/for->firewall/Allowed/<host>/end/review": [
    {
     "x": 3900,
-    "y": 718
+    "y": 894
    },
    {
     "x": 3910,
-    "y": 718
+    "y": 894
    },
    {
     "x": 3910,
-    "y": 816
+    "y": 1200
    },
    {
     "x": 4922,
-    "y": 816
+    "y": 1200
    },
    {
     "x": 4922,
-    "y": 701
+    "y": 877
    },
    {
     "x": 4942,
-    "y": 701
+    "y": 877
    }
   ],
   "firewall/Allowed/<host>/end/for->firewall/Allowed/<host>/end/forTyped": [
    {
     "x": 3900,
-    "y": 650
+    "y": 826
    },
    {
     "x": 4080,
-    "y": 650
+    "y": 826
    }
   ],
-  "firewall/Allowed/<host>/end/forTyped->firewall/Allowed/<host>/end/apply": [
+  "firewall/Allowed/<host>/end/forTyped->firewall/Allowed/<host>/end/review": [
    {
     "x": 4722,
-    "y": 650
+    "y": 826
    },
    {
     "x": 4942,
-    "y": 650
+    "y": 826
    }
   ],
-  "firewall/Allowed/<host>/ports/apply->firewall/Allowed/<host>/ports/done": [
+  "firewall/Allowed/<host>/ports/review->firewall/Allowed/<host>/ports/done": [
    {
     "x": 5584,
-    "y": 1232
+    "y": 1840
    },
    {
     "x": 5754,
-    "y": 1232
+    "y": 1840
    },
    {
     "x": 5754,
-    "y": 1405
+    "y": 2221
    },
    {
     "x": 5764,
-    "y": 1405
+    "y": 2221
    }
   ],
-  "firewall/Allowed/<host>/ports/ports->firewall/Allowed/<host>/ports/apply": [
+  "firewall/Allowed/<host>/ports/ports->firewall/Allowed/<host>/ports/review": [
    {
     "x": 3900,
-    "y": 1239
+    "y": 1847
    },
    {
     "x": 3910,
-    "y": 1239
+    "y": 1847
    },
    {
     "x": 3910,
-    "y": 1320
+    "y": 2136
    },
    {
     "x": 4922,
-    "y": 1320
+    "y": 2136
    },
    {
     "x": 4922,
-    "y": 1232
+    "y": 1840
    },
    {
     "x": 4942,
-    "y": 1232
+    "y": 1840
    }
   ],
   "firewall/Allowed/<host>/ports/ports->firewall/Allowed/<host>/ports/portsTyped": [
    {
     "x": 3900,
-    "y": 1181
+    "y": 1789
    },
    {
     "x": 4080,
-    "y": 1181
+    "y": 1789
    }
   ],
-  "firewall/Allowed/<host>/ports/portsTyped->firewall/Allowed/<host>/ports/apply": [
+  "firewall/Allowed/<host>/ports/portsTyped->firewall/Allowed/<host>/ports/review": [
    {
     "x": 4722,
-    "y": 1181
+    "y": 1789
    },
    {
     "x": 4942,
-    "y": 1181
+    "y": 1789
    }
   ],
-  "firewall/Allowed/<host>/remove/apply->firewall/Allowed/<host>/remove/done": [
+  "firewall/Allowed/<host>/remove/review->firewall/Allowed/<host>/remove/done": [
    {
     "x": 3900,
     "y": 426
@@ -1870,1682 +1874,1244 @@
     "y": 246
    }
   ],
-  "firewall/Allowed/<host>/secret/apply->firewall/Allowed/<host>/secret/done": [
+  "firewall/Allowed/<host>/secret/review->firewall/Allowed/<host>/secret/done": [
    {
-    "x": 7441,
-    "y": 878
+    "x": 8263,
+    "y": 1262
    },
    {
-    "x": 7583,
-    "y": 878
+    "x": 8405,
+    "y": 1262
    },
    {
-    "x": 7583,
+    "x": 8405,
     "y": 199
    },
    {
-    "x": 7593,
+    "x": 8415,
     "y": 199
    }
   ],
-  "firewall/Allowed/<host>/secret/inject->firewall/Allowed/<host>/secret/apply": [
+  "firewall/Allowed/<host>/secret/inject->firewall/Allowed/<host>/secret/review": [
    {
-    "x": 6406,
-    "y": 1015
+    "x": 7228,
+    "y": 1575
    },
    {
-    "x": 6779,
-    "y": 1015
+    "x": 7601,
+    "y": 1575
    },
    {
-    "x": 6779,
-    "y": 878
+    "x": 7601,
+    "y": 1262
    },
    {
-    "x": 6799,
-    "y": 878
+    "x": 7621,
+    "y": 1262
    }
   ],
-  "firewall/Allowed/<host>/secret/secret->firewall/Allowed/<host>/secret/apply": [
+  "firewall/Allowed/<host>/secret/secret->firewall/Allowed/<host>/secret/review": [
    {
     "x": 3900,
-    "y": 906
+    "y": 1290
    },
    {
     "x": 3910,
-    "y": 906
+    "y": 1290
    },
    {
     "x": 3910,
-    "y": 827
+    "y": 1211
    },
    {
-    "x": 6799,
-    "y": 827
+    "x": 7621,
+    "y": 1211
    }
   ],
-  "firewall/Allowed/<host>/secret/secret->firewall/Allowed/<host>/secret/inject": [
+  "firewall/Allowed/<host>/secret/secret->firewall/Allowed/<host>/secret/carry": [
    {
     "x": 3900,
-    "y": 1033
+    "y": 1593
    },
    {
     "x": 3910,
-    "y": 1033
+    "y": 1593
    },
    {
     "x": 3910,
-    "y": 1083
+    "y": 1691
    },
    {
     "x": 5754,
-    "y": 1083
+    "y": 1691
    },
    {
     "x": 5754,
-    "y": 1044
+    "y": 1604
    },
    {
     "x": 5764,
-    "y": 1044
+    "y": 1604
    }
   ],
   "firewall/Allowed/<host>/secret/secret->firewall/Allowed/<host>/secret/secretName": [
    {
     "x": 3900,
-    "y": 954
+    "y": 1338
    },
    {
     "x": 4080,
-    "y": 954
+    "y": 1338
    }
   ],
   "firewall/Allowed/<host>/secret/secretName->firewall/Allowed/<host>/secret/value:<secret>": [
    {
     "x": 4722,
-    "y": 954
+    "y": 1338
    },
    {
     "x": 4942,
-    "y": 954
+    "y": 1338
    }
   ],
-  "firewall/Allowed/<host>/secret/value:<secret>->firewall/Allowed/<host>/secret/inject": [
+  "firewall/Allowed/<host>/secret/value:<secret>->firewall/Allowed/<host>/secret/carry": [
    {
     "x": 5584,
-    "y": 954
+    "y": 1338
    },
    {
     "x": 5764,
-    "y": 954
+    "y": 1338
    }
   ],
   "main->cage": [
    {
     "x": 654,
-    "y": 1423
+    "y": 2191
    },
    {
     "x": 718,
-    "y": 1423
+    "y": 2191
    },
    {
     "x": 718,
-    "y": 8863
+    "y": 13519
    },
    {
     "x": 1539,
-    "y": 8863
+    "y": 13519
    }
   ],
   "main->feature": [
    {
     "x": 654,
-    "y": 1362
+    "y": 2178
    },
    {
     "x": 878,
-    "y": 1362
+    "y": 2178
    },
    {
     "x": 878,
-    "y": 6749
+    "y": 10573
    },
    {
     "x": 1539,
-    "y": 6749
+    "y": 10573
    }
   ],
   "main->firewall": [
    {
     "x": 654,
-    "y": 1219
+    "y": 1827
    },
    {
     "x": 1166,
-    "y": 1219
+    "y": 1827
    },
    {
     "x": 1166,
-    "y": 1378
+    "y": 2194
    },
    {
     "x": 1438,
-    "y": 1378
+    "y": 2194
    },
    {
     "x": 1438,
-    "y": 1430
+    "y": 2150
    },
    {
     "x": 1539,
-    "y": 1430
+    "y": 2150
    }
   ],
   "main->project": [
    {
     "x": 654,
-    "y": 1262
+    "y": 1870
    },
    {
     "x": 1054,
-    "y": 1262
+    "y": 1870
    },
    {
     "x": 1054,
-    "y": 3038
+    "y": 4670
    },
    {
     "x": 1406,
-    "y": 3038
+    "y": 4670
    },
    {
     "x": 1406,
-    "y": 3079
+    "y": 4711
    },
    {
     "x": 1539,
-    "y": 3079
+    "y": 4711
    }
   ],
   "main->secret": [
    {
     "x": 654,
-    "y": 1331
+    "y": 2147
    },
    {
     "x": 958,
-    "y": 1331
+    "y": 2147
    },
    {
     "x": 958,
-    "y": 3584
+    "y": 5424
    },
    {
     "x": 1422,
-    "y": 3584
+    "y": 5424
    },
    {
     "x": 1422,
-    "y": 4474
+    "y": 6970
    },
    {
     "x": 1539,
-    "y": 4474
+    "y": 6970
    }
   ],
   "main->update": [
    {
     "x": 654,
-    "y": 1399
+    "y": 2167
    },
    {
     "x": 782,
-    "y": 1399
+    "y": 2167
    },
    {
     "x": 782,
-    "y": 8208
+    "y": 12704
    },
    {
     "x": 1406,
-    "y": 8208
+    "y": 12704
    },
    {
     "x": 1406,
-    "y": 8250
+    "y": 12746
    },
    {
     "x": 1539,
-    "y": 8250
+    "y": 12746
    }
   ],
   "project->project/Projects/+add/repos": [
    {
     "x": 2181,
-    "y": 3132
+    "y": 4700
    },
    {
     "x": 2444,
-    "y": 3132
+    "y": 4700
    }
   ],
   "project->project/Projects/+create/repos": [
    {
     "x": 2181,
-    "y": 3052
+    "y": 4684
    },
    {
     "x": 2231,
-    "y": 3052
+    "y": 4684
    },
    {
     "x": 2231,
-    "y": 2830
+    "y": 4254
    },
    {
     "x": 2444,
-    "y": 2830
+    "y": 4254
    }
   ],
   "project->project/Projects/<repo>": [
    {
     "x": 2181,
-    "y": 3000
+    "y": 4632
    },
    {
     "x": 2211,
-    "y": 3000
+    "y": 4632
    },
    {
     "x": 2211,
-    "y": 2574
+    "y": 3790
    },
    {
     "x": 2444,
-    "y": 2574
+    "y": 3790
    }
   ],
-  "project/Projects/+add/apply->project/Projects/+add/done": [
+  "project/Projects/+add/review->project/Projects/+add/done": [
    {
     "x": 3843,
-    "y": 3098
+    "y": 4730
    },
    {
     "x": 3923,
-    "y": 3098
+    "y": 4730
    },
    {
     "x": 3923,
-    "y": 2974
+    "y": 4606
    },
    {
     "x": 3943,
-    "y": 2974
+    "y": 4606
    }
   ],
-  "project/Projects/+add/repos->project/Projects/+add/apply": [
+  "project/Projects/+add/repos->project/Projects/+add/review": [
    {
     "x": 3086,
-    "y": 3132
+    "y": 4764
    },
    {
     "x": 3201,
-    "y": 3132
+    "y": 4764
    }
   ],
-  "project/Projects/+create/repos->project/Projects/+create/done": [
+  "project/Projects/<repo>->project/Projects/<repo>/remove/review": [
    {
     "x": 3086,
-    "y": 2830
+    "y": 3756
    },
    {
     "x": 3201,
-    "y": 2830
+    "y": 3756
    }
   ],
-  "project/Projects/<repo>->project/Projects/<repo>/remove/typed": [
-   {
-    "x": 3086,
-    "y": 2540
-   },
-   {
-    "x": 3201,
-    "y": 2540
-   }
-  ],
-  "project/Projects/<repo>/remove/typed->project/Projects/<repo>/remove/done": [
+  "project/Projects/<repo>/remove/review->project/Projects/<repo>/remove/done": [
    {
     "x": 3843,
-    "y": 2540
+    "y": 3756
    },
    {
     "x": 3933,
-    "y": 2540
+    "y": 3756
    },
    {
     "x": 3933,
-    "y": 2436
+    "y": 3652
    },
    {
     "x": 3943,
-    "y": 2436
+    "y": 3652
    }
   ],
   "secret->secret/Secrets/+add/name": [
    {
     "x": 2181,
-    "y": 4534
+    "y": 6998
    },
    {
     "x": 2444,
-    "y": 4534
+    "y": 6998
    }
   ],
   "secret->secret/Secrets/<secret>": [
    {
     "x": 2181,
-    "y": 4375
+    "y": 6871
    },
    {
     "x": 2211,
-    "y": 4375
+    "y": 6871
    },
    {
     "x": 2211,
-    "y": 3698
+    "y": 5538
    },
    {
     "x": 2444,
-    "y": 3698
+    "y": 5538
    }
   ],
   "secret->secret/Secrets/<held-secret>": [
    {
     "x": 2181,
-    "y": 4454
+    "y": 6950
    },
    {
     "x": 2251,
-    "y": 4454
+    "y": 6950
    },
    {
     "x": 2251,
-    "y": 4154
+    "y": 6378
    },
    {
     "x": 2444,
-    "y": 4154
+    "y": 6378
    }
   ],
-  "secret/Secrets/+add/apply->secret/Secrets/+add/done": [
+  "secret/Secrets/+add/review->secret/Secrets/+add/done": [
    {
-    "x": 7320,
-    "y": 4447
+    "x": 8162,
+    "y": 6943
    },
    {
-    "x": 7450,
-    "y": 4447
+    "x": 8292,
+    "y": 6943
    }
   ],
   "secret/Secrets/+add/bind->secret/Secrets/+add/host": [
    {
     "x": 4655,
-    "y": 4508
+    "y": 7004
    },
    {
     "x": 4665,
-    "y": 4508
+    "y": 7004
    },
    {
     "x": 4665,
-    "y": 4447
+    "y": 6943
    },
    {
     "x": 4857,
-    "y": 4447
+    "y": 6943
    }
   ],
-  "secret/Secrets/+add/bind->secret/Secrets/+add/done": [
-   {
-    "x": 4655,
-    "y": 4608
-   },
-   {
-    "x": 7430,
-    "y": 4608
-   },
-   {
-    "x": 7430,
-    "y": 4459
-   },
-   {
-    "x": 7450,
-    "y": 4459
-   }
-  ],
-  "secret/Secrets/+add/host->secret/Secrets/+add/inject": [
+  "secret/Secrets/+add/host->secret/Secrets/+add/carry": [
    {
     "x": 5499,
-    "y": 4447
+    "y": 6943
    },
    {
     "x": 5589,
-    "y": 4447
+    "y": 6943
    }
   ],
-  "secret/Secrets/+add/inject->secret/Secrets/+add/apply": [
+  "secret/Secrets/+add/inject->secret/Secrets/+add/review": [
    {
-    "x": 6231,
-    "y": 4447
+    "x": 7073,
+    "y": 6943
    },
    {
-    "x": 6678,
-    "y": 4447
+    "x": 7520,
+    "y": 6943
    }
   ],
   "secret/Secrets/+add/name->secret/Secrets/+add/value": [
    {
     "x": 3086,
-    "y": 4534
+    "y": 7030
    },
    {
     "x": 3273,
-    "y": 4534
+    "y": 7030
    }
   ],
   "secret/Secrets/+add/value->secret/Secrets/+add/bind": [
    {
     "x": 3915,
-    "y": 4534
+    "y": 7030
    },
    {
     "x": 4013,
-    "y": 4534
+    "y": 7030
    }
   ],
   "secret/Secrets/<held-secret>->secret/Secrets/<held-secret>/replace/value": [
    {
     "x": 3086,
-    "y": 4074
+    "y": 6394
    },
    {
     "x": 3096,
-    "y": 4074
+    "y": 6394
    },
    {
     "x": 3096,
-    "y": 3962
+    "y": 6042
    },
    {
     "x": 3273,
-    "y": 3962
+    "y": 6042
    }
   ],
-  "secret/Secrets/<held-secret>->secret/Secrets/<held-secret>/remove/apply": [
+  "secret/Secrets/<held-secret>->secret/Secrets/<held-secret>/remove/review": [
    {
     "x": 3086,
-    "y": 4154
+    "y": 6432
    },
    {
     "x": 3273,
-    "y": 4154
+    "y": 6432
    }
   ],
-  "secret/Secrets/<held-secret>/remove/apply->secret/Secrets/<held-secret>/remove/done": [
+  "secret/Secrets/<held-secret>/remove/review->secret/Secrets/<held-secret>/remove/done": [
    {
     "x": 3915,
-    "y": 4188
+    "y": 6508
    },
    {
     "x": 4003,
-    "y": 4188
+    "y": 6508
    },
    {
     "x": 4003,
-    "y": 4405
+    "y": 6901
    },
    {
     "x": 4013,
-    "y": 4405
+    "y": 6901
    }
   ],
-  "secret/Secrets/<held-secret>/replace/apply->secret/Secrets/<held-secret>/replace/done": [
+  "secret/Secrets/<held-secret>/replace/review->secret/Secrets/<held-secret>/replace/done": [
    {
     "x": 4655,
-    "y": 3928
+    "y": 6008
    },
    {
     "x": 4847,
-    "y": 3928
+    "y": 6008
    },
    {
     "x": 4847,
-    "y": 3824
+    "y": 5904
    },
    {
     "x": 4857,
-    "y": 3824
+    "y": 5904
    }
   ],
-  "secret/Secrets/<held-secret>/replace/value->secret/Secrets/<held-secret>/replace/apply": [
+  "secret/Secrets/<held-secret>/replace/value->secret/Secrets/<held-secret>/replace/review": [
    {
     "x": 3915,
-    "y": 3962
+    "y": 6042
    },
    {
     "x": 4013,
-    "y": 3962
+    "y": 6042
    }
   ],
   "secret/Secrets/<secret>->secret/Secrets/<secret>/set/value": [
    {
     "x": 3086,
-    "y": 3661
+    "y": 5501
    },
    {
     "x": 3273,
-    "y": 3661
+    "y": 5501
    }
   ],
-  "secret/Secrets/<secret>/set/value->secret/Secrets/<secret>/set/done": [
-   {
-    "x": 3915,
-    "y": 3661
-   },
-   {
-    "x": 4003,
-    "y": 3661
-   },
-   {
-    "x": 4003,
-    "y": 3549
-   },
-   {
-    "x": 4013,
-    "y": 3549
-   }
-  ],
-  "update->update/Update/cli,stack,<feature>/apply": [
+  "update->update/Update/cli,stack,<feature>/review": [
    {
     "x": 2181,
-    "y": 8190
+    "y": 12686
    },
    {
     "x": 2231,
-    "y": 8190
+    "y": 12686
    },
    {
     "x": 2231,
-    "y": 7696
+    "y": 11888
    },
    {
     "x": 2526,
-    "y": 7696
+    "y": 11888
    }
   ],
-  "update->update/Update/stack,<feature>/apply": [
+  "update->update/Update/stack,<feature>/review": [
    {
     "x": 2181,
-    "y": 8150
+    "y": 12646
    },
    {
     "x": 2211,
-    "y": 8150
+    "y": 12646
    },
    {
     "x": 2211,
-    "y": 7411
+    "y": 11443
    },
    {
     "x": 2526,
-    "y": 7411
+    "y": 11443
    }
   ],
-  "update->update/Update/cli,<feature>/apply": [
+  "update->update/Update/cli,<feature>/review": [
    {
     "x": 2181,
-    "y": 8309
+    "y": 12805
    },
    {
     "x": 2526,
-    "y": 8309
+    "y": 12805
    }
   ],
-  "update->update/Update/cli,stack/apply": [
+  "update->update/Update/cli,stack/review": [
    {
     "x": 2181,
-    "y": 8230
+    "y": 12726
    },
    {
     "x": 2251,
-    "y": 8230
+    "y": 12726
    },
    {
     "x": 2251,
-    "y": 7975
+    "y": 12311
    },
    {
     "x": 2526,
-    "y": 7975
+    "y": 12311
    }
   ],
-  "update->update/Update/none/done": [
-   {
-    "x": 2181,
-    "y": 8269
-   },
-   {
-    "x": 2271,
-    "y": 8269
-   },
-   {
-    "x": 2271,
-    "y": 8121
-   },
-   {
-    "x": 2526,
-    "y": 8121
-   }
-  ],
-  "update/Update/stack,<feature>/apply->update/Update/stack,<feature>/done": [
+  "update/Update/stack,<feature>/review->update/Update/stack,<feature>/done": [
    {
     "x": 3168,
-    "y": 7374
+    "y": 11406
    },
    {
     "x": 3241,
-    "y": 7374
+    "y": 11406
    },
    {
     "x": 3241,
-    "y": 7225
+    "y": 11257
    },
    {
     "x": 3251,
-    "y": 7225
+    "y": 11257
    }
   ],
   "cage->main": [
    {
     "x": 1539,
-    "y": 8779
+    "y": 13435
    },
    {
     "x": 1358,
-    "y": 8779
+    "y": 13435
    },
    {
     "x": 1358,
-    "y": 8322
+    "y": 12818
    },
    {
     "x": 734,
-    "y": 8322
+    "y": 12818
    },
    {
     "x": 734,
-    "y": 1417
+    "y": 2185
    },
    {
     "x": 654,
-    "y": 1417
+    "y": 2185
    }
   ],
   "cage->cage": [
    {
     "x": 1967,
-    "y": 8694
+    "y": 13350
    },
    {
     "x": 1967,
-    "y": 8684
+    "y": 13340
    },
    {
     "x": 1753,
-    "y": 8684
+    "y": 13340
    },
    {
     "x": 1753,
-    "y": 8694
+    "y": 13350
    }
   ],
   "cage/ide/done->cage": [
    {
     "x": 2374,
-    "y": 8707
+    "y": 13363
    },
    {
     "x": 2364,
-    "y": 8707
+    "y": 13363
    },
    {
     "x": 2364,
-    "y": 8706
+    "y": 13362
    },
    {
     "x": 2201,
-    "y": 8706
+    "y": 13362
    },
    {
     "x": 2201,
-    "y": 8758
+    "y": 13414
    },
    {
     "x": 2181,
-    "y": 8758
+    "y": 13414
    }
   ],
   "cage/ide/done->main": [
    {
     "x": 2374,
-    "y": 8697
+    "y": 13353
    },
    {
     "x": 2364,
-    "y": 8697
+    "y": 13353
    },
    {
     "x": 2364,
-    "y": 8647
+    "y": 13303
    },
    {
     "x": 1374,
-    "y": 8647
+    "y": 13303
    },
    {
     "x": 1374,
-    "y": 8284
+    "y": 12780
    },
    {
     "x": 750,
-    "y": 8284
+    "y": 12780
    },
    {
     "x": 750,
-    "y": 1411
+    "y": 2179
    },
    {
     "x": 654,
-    "y": 1411
-   }
-  ],
-  "cage/remove/apply->cage": [
-   {
-    "x": 2374,
-    "y": 8821
-   },
-   {
-    "x": 2181,
-    "y": 8821
+    "y": 2179
    }
   ],
   "cage/remove/done->cage": [
    {
     "x": 3108,
-    "y": 9059
+    "y": 13875
    },
    {
     "x": 3098,
-    "y": 9059
+    "y": 13875
    },
    {
     "x": 3098,
-    "y": 8666
+    "y": 13322
    },
    {
     "x": 2191,
-    "y": 8666
+    "y": 13322
    },
    {
     "x": 2191,
-    "y": 8726
+    "y": 13382
    },
    {
     "x": 2181,
-    "y": 8726
+    "y": 13382
    }
   ],
   "cage/remove/done->main": [
    {
-    "x": 3108,
-    "y": 9079
+    "x": 3120,
+    "y": 13865
    },
    {
-    "x": 1374,
-    "y": 9079
+    "x": 3120,
+    "y": 13104
    },
    {
-    "x": 1374,
-    "y": 8901
+    "x": 624,
+    "y": 13104
    },
    {
-    "x": 702,
-    "y": 8901
-   },
-   {
-    "x": 702,
-    "y": 1430
-   },
-   {
-    "x": 654,
-    "y": 1430
-   }
-  ],
-  "cage/stop/done->cage": [
-   {
-    "x": 2374,
-    "y": 9031
-   },
-   {
-    "x": 2364,
-    "y": 9031
-   },
-   {
-    "x": 2364,
-    "y": 9030
-   },
-   {
-    "x": 2201,
-    "y": 9030
-   },
-   {
-    "x": 2201,
-    "y": 8885
-   },
-   {
-    "x": 2181,
-    "y": 8885
-   }
-  ],
-  "cage/stop/done->main": [
-   {
-    "x": 2374,
-    "y": 9051
-   },
-   {
-    "x": 2364,
-    "y": 9051
-   },
-   {
-    "x": 2364,
-    "y": 9090
-   },
-   {
-    "x": 1358,
-    "y": 9090
-   },
-   {
-    "x": 1358,
-    "y": 8939
-   },
-   {
-    "x": 686,
-    "y": 8939
-   },
-   {
-    "x": 686,
-    "y": 1436
-   },
-   {
-    "x": 654,
-    "y": 1436
+    "x": 624,
+    "y": 2210
    }
   ],
   "feature->main": [
    {
     "x": 1539,
-    "y": 6665
+    "y": 10489
    },
    {
     "x": 1358,
-    "y": 6665
+    "y": 10489
    },
    {
     "x": 1358,
-    "y": 3768
+    "y": 5848
    },
    {
     "x": 894,
-    "y": 3768
+    "y": 5848
    },
    {
     "x": 894,
-    "y": 1356
+    "y": 2172
    },
    {
     "x": 654,
-    "y": 1356
+    "y": 2172
    }
   ],
   "feature->feature": [
    {
     "x": 1967,
-    "y": 6548
+    "y": 10196
    },
    {
     "x": 1967,
-    "y": 6538
+    "y": 10186
    },
    {
     "x": 1753,
-    "y": 6538
+    "y": 10186
    },
    {
     "x": 1753,
-    "y": 6548
-   }
-  ],
-  "feature/Discover/<feature>/apply->feature": [
-   {
-    "x": 2486,
-    "y": 6162
-   },
-   {
-    "x": 2476,
-    "y": 6162
-   },
-   {
-    "x": 2476,
-    "y": 6225
-   },
-   {
-    "x": 2281,
-    "y": 6225
-   },
-   {
-    "x": 2281,
-    "y": 6729
-   },
-   {
-    "x": 2181,
-    "y": 6729
+    "y": 10196
    }
   ],
   "feature/Discover/<feature>/done->feature": [
    {
     "x": 3326,
-    "y": 6189
+    "y": 9677
    },
    {
     "x": 3306,
-    "y": 6189
+    "y": 9677
    },
    {
     "x": 3306,
-    "y": 6040
+    "y": 9528
    },
    {
     "x": 2271,
-    "y": 6040
+    "y": 9528
    },
    {
     "x": 2271,
-    "y": 6715
+    "y": 10539
    },
    {
     "x": 2181,
-    "y": 6715
+    "y": 10539
    }
   ],
   "feature/Discover/<feature>/done->main": [
    {
     "x": 3326,
-    "y": 6209
+    "y": 9697
    },
    {
     "x": 3306,
-    "y": 6209
+    "y": 9697
    },
    {
     "x": 3306,
-    "y": 6948
+    "y": 10980
    },
    {
     "x": 1406,
-    "y": 6948
+    "y": 10980
    },
    {
     "x": 1406,
-    "y": 6787
+    "y": 10611
    },
    {
     "x": 862,
-    "y": 6787
+    "y": 10611
    },
    {
     "x": 862,
-    "y": 1368
+    "y": 2184
    },
    {
     "x": 654,
-    "y": 1368
-   }
-  ],
-  "feature/Discover/none/apply->feature": [
-   {
-    "x": 2486,
-    "y": 5063
-   },
-   {
-    "x": 2476,
-    "y": 5063
-   },
-   {
-    "x": 2476,
-    "y": 5136
-   },
-   {
-    "x": 2201,
-    "y": 5136
-   },
-   {
-    "x": 2201,
-    "y": 6578
-   },
-   {
-    "x": 2181,
-    "y": 6578
+    "y": 2184
    }
   ],
   "feature/Discover/none/done->feature": [
    {
     "x": 3326,
-    "y": 4930
+    "y": 7666
    },
    {
     "x": 2191,
-    "y": 4930
+    "y": 7666
    },
    {
     "x": 2191,
-    "y": 6563
+    "y": 10211
    },
    {
     "x": 2181,
-    "y": 6563
+    "y": 10211
    }
   ],
   "feature/Discover/none/done->main": [
    {
     "x": 3326,
-    "y": 4920
+    "y": 7656
    },
    {
     "x": 3306,
-    "y": 4920
+    "y": 7656
    },
    {
     "x": 3306,
-    "y": 4888
+    "y": 7624
    },
    {
     "x": 1390,
-    "y": 4888
+    "y": 7624
    },
    {
     "x": 1390,
-    "y": 3660
+    "y": 5500
    },
    {
     "x": 926,
-    "y": 3660
+    "y": 5500
    },
    {
     "x": 926,
-    "y": 1343
+    "y": 2159
    },
    {
     "x": 654,
-    "y": 1343
+    "y": 2159
    }
   ],
   "feature/Installed/<feature>->feature": [
    {
     "x": 2486,
-    "y": 5711
+    "y": 8783
    },
    {
     "x": 2476,
-    "y": 5711
+    "y": 8783
    },
    {
     "x": 2476,
-    "y": 5822
+    "y": 9102
    },
    {
     "x": 2241,
-    "y": 5822
+    "y": 9102
    },
    {
     "x": 2241,
-    "y": 6670
+    "y": 10494
    },
    {
     "x": 2181,
-    "y": 6670
-   }
-  ],
-  "feature/Installed/<feature>/configure/Options/<choice>/option:<choice>->feature/Installed/<feature>/configure": [
-   {
-    "x": 4148,
-    "y": 5414
-   },
-   {
-    "x": 4138,
-    "y": 5414
-   },
-   {
-    "x": 4138,
-    "y": 5461
-   },
-   {
-    "x": 3978,
-    "y": 5461
-   },
-   {
-    "x": 3978,
-    "y": 5710
-   },
-   {
-    "x": 3968,
-    "y": 5710
-   }
-  ],
-  "feature/Installed/<feature>/configure/Options/<flag>/option:<flag>->feature/Installed/<feature>/configure": [
-   {
-    "x": 4148,
-    "y": 5866
-   },
-   {
-    "x": 4138,
-    "y": 5866
-   },
-   {
-    "x": 4138,
-    "y": 5888
-   },
-   {
-    "x": 3968,
-    "y": 5888
-   }
-  ],
-  "feature/Installed/<feature>/configure/Options/<text>/option:<text>->feature/Installed/<feature>/configure": [
-   {
-    "x": 4148,
-    "y": 5640
-   },
-   {
-    "x": 4138,
-    "y": 5640
-   },
-   {
-    "x": 4138,
-    "y": 5687
-   },
-   {
-    "x": 3998,
-    "y": 5687
-   },
-   {
-    "x": 3998,
-    "y": 5815
-   },
-   {
-    "x": 3968,
-    "y": 5815
-   }
-  ],
-  "feature/Installed/<feature>/remove/apply->feature": [
-   {
-    "x": 3326,
-    "y": 5359
-   },
-   {
-    "x": 3306,
-    "y": 5359
-   },
-   {
-    "x": 3306,
-    "y": 5422
-   },
-   {
-    "x": 2231,
-    "y": 5422
-   },
-   {
-    "x": 2231,
-    "y": 6655
-   },
-   {
-    "x": 2181,
-    "y": 6655
+    "y": 10494
    }
   ],
   "feature/Installed/<feature>/remove/done->feature": [
    {
     "x": 4148,
-    "y": 5274
+    "y": 8138
    },
    {
     "x": 2221,
-    "y": 5274
+    "y": 8138
    },
    {
     "x": 2221,
-    "y": 6640
+    "y": 10464
    },
    {
     "x": 2181,
-    "y": 6640
+    "y": 10464
    }
   ],
   "feature/Installed/<feature>/remove/done->main": [
    {
     "x": 4148,
-    "y": 5264
+    "y": 8128
    },
    {
     "x": 4138,
-    "y": 5264
+    "y": 8128
    },
    {
     "x": 4138,
-    "y": 4899
+    "y": 7635
    },
    {
     "x": 1374,
-    "y": 4899
+    "y": 7635
    },
    {
     "x": 1374,
-    "y": 3698
+    "y": 5538
    },
    {
     "x": 910,
-    "y": 3698
+    "y": 5538
    },
    {
     "x": 910,
-    "y": 1349
+    "y": 2165
    },
    {
     "x": 654,
-    "y": 1349
-   }
-  ],
-  "feature/Stores/+add/done->feature": [
-   {
-    "x": 3326,
-    "y": 6809
-   },
-   {
-    "x": 3316,
-    "y": 6809
-   },
-   {
-    "x": 3316,
-    "y": 6684
-   },
-   {
-    "x": 2331,
-    "y": 6684
-   },
-   {
-    "x": 2331,
-    "y": 6804
-   },
-   {
-    "x": 2181,
-    "y": 6804
-   }
-  ],
-  "feature/Stores/+add/done->main": [
-   {
-    "x": 3326,
-    "y": 6829
-   },
-   {
-    "x": 3316,
-    "y": 6829
-   },
-   {
-    "x": 3316,
-    "y": 6970
-   },
-   {
-    "x": 1374,
-    "y": 6970
-   },
-   {
-    "x": 1374,
-    "y": 6863
-   },
-   {
-    "x": 830,
-    "y": 6863
-   },
-   {
-    "x": 830,
-    "y": 1380
-   },
-   {
-    "x": 654,
-    "y": 1380
+    "y": 2165
    }
   ],
   "feature/Stores/<store>->feature": [
    {
     "x": 2486,
-    "y": 6558
+    "y": 10206
    },
    {
     "x": 2321,
-    "y": 6558
+    "y": 10206
    },
    {
     "x": 2321,
-    "y": 6789
+    "y": 10565
    },
    {
     "x": 2181,
-    "y": 6789
-   }
-  ],
-  "feature/Stores/<store>/remove/apply->feature": [
-   {
-    "x": 3326,
-    "y": 6452
-   },
-   {
-    "x": 3316,
-    "y": 6452
-   },
-   {
-    "x": 3316,
-    "y": 6362
-   },
-   {
-    "x": 2301,
-    "y": 6362
-   },
-   {
-    "x": 2301,
-    "y": 6759
-   },
-   {
-    "x": 2181,
-    "y": 6759
+    "y": 10565
    }
   ],
   "feature/Stores/<store>/remove/done->feature": [
    {
     "x": 4148,
-    "y": 6477
+    "y": 10125
    },
    {
     "x": 4138,
-    "y": 6477
+    "y": 10125
    },
    {
     "x": 4138,
-    "y": 5970
+    "y": 9250
    },
    {
     "x": 2261,
-    "y": 5970
+    "y": 9250
    },
    {
     "x": 2261,
-    "y": 6700
+    "y": 10524
    },
    {
     "x": 2181,
-    "y": 6700
+    "y": 10524
    }
   ],
   "feature/Stores/<store>/remove/done->main": [
    {
     "x": 4148,
-    "y": 6497
+    "y": 10145
    },
    {
     "x": 4138,
-    "y": 6497
+    "y": 10145
    },
    {
     "x": 4138,
-    "y": 6959
+    "y": 10991
    },
    {
     "x": 1390,
-    "y": 6959
+    "y": 10991
    },
    {
     "x": 1390,
-    "y": 6825
+    "y": 10649
    },
    {
     "x": 846,
-    "y": 6825
+    "y": 10649
    },
    {
     "x": 846,
-    "y": 1374
+    "y": 2190
    },
    {
     "x": 654,
-    "y": 1374
+    "y": 2190
    }
   ],
   "firewall->main": [
    {
     "x": 1539,
-    "y": 1340
+    "y": 2156
    },
    {
     "x": 1182,
-    "y": 1340
+    "y": 2156
    },
    {
     "x": 1182,
-    "y": 1213
+    "y": 1821
    },
    {
     "x": 654,
-    "y": 1213
-   }
-  ],
-  "firewall/Allowed/+add/apply->firewall": [
-   {
-    "x": 10209,
-    "y": 1827
-   },
-   {
-    "x": 2201,
-    "y": 1827
-   },
-   {
-    "x": 2201,
-    "y": 1488
-   },
-   {
-    "x": 2181,
-    "y": 1488
+    "y": 1821
    }
   ],
   "firewall/Allowed/+add/done->firewall": [
    {
-    "x": 10944,
-    "y": 1760
+    "x": 11786,
+    "y": 2752
    },
    {
     "x": 2211,
-    "y": 1760
+    "y": 2752
    },
    {
     "x": 2211,
-    "y": 1472
+    "y": 2192
    },
    {
     "x": 2181,
-    "y": 1472
+    "y": 2192
    }
   ],
   "firewall/Allowed/+add/done->main": [
    {
-    "x": 10944,
-    "y": 1808
+    "x": 11786,
+    "y": 2800
    },
    {
-    "x": 10934,
-    "y": 1808
+    "x": 11776,
+    "y": 2800
    },
    {
-    "x": 10934,
-    "y": 2199
-   },
-   {
-    "x": 1390,
-    "y": 2199
+    "x": 11776,
+    "y": 3415
    },
    {
     "x": 1390,
-    "y": 1492
+    "y": 3415
+   },
+   {
+    "x": 1390,
+    "y": 2308
    },
    {
     "x": 1118,
-    "y": 1492
+    "y": 2308
    },
    {
     "x": 1118,
-    "y": 1237
+    "y": 1845
    },
    {
     "x": 654,
-    "y": 1237
-   }
-  ],
-  "firewall/Allowed/+prune/apply->firewall": [
-   {
-    "x": 2424,
-    "y": 1581
-   },
-   {
-    "x": 2231,
-    "y": 1581
-   },
-   {
-    "x": 2231,
-    "y": 1441
-   },
-   {
-    "x": 2181,
-    "y": 1441
+    "y": 1845
    }
   ],
   "firewall/Allowed/+prune/done->firewall": [
    {
     "x": 3258,
-    "y": 1781
+    "y": 2773
    },
    {
     "x": 3248,
-    "y": 1781
+    "y": 2773
    },
    {
     "x": 3248,
-    "y": 1464
+    "y": 2280
    },
    {
     "x": 2241,
-    "y": 1464
+    "y": 2280
    },
    {
     "x": 2241,
-    "y": 1425
+    "y": 2145
    },
    {
     "x": 2181,
-    "y": 1425
+    "y": 2145
    }
   ],
   "firewall/Allowed/+prune/done->main": [
    {
     "x": 3258,
-    "y": 1801
+    "y": 2793
    },
    {
     "x": 3238,
-    "y": 1801
+    "y": 2793
    },
    {
     "x": 3238,
-    "y": 2168
+    "y": 3384
    },
    {
     "x": 1406,
-    "y": 2168
+    "y": 3384
    },
    {
     "x": 1406,
-    "y": 1454
+    "y": 2270
    },
    {
     "x": 1134,
-    "y": 1454
+    "y": 2270
    },
    {
     "x": 1134,
-    "y": 1231
+    "y": 1839
    },
    {
     "x": 654,
-    "y": 1231
+    "y": 1839
    }
   ],
   "firewall/Allowed/<host>->firewall": [
    {
     "x": 2424,
-    "y": 702
+    "y": 878
    },
    {
     "x": 2241,
-    "y": 702
+    "y": 878
    },
    {
     "x": 2241,
-    "y": 1345
+    "y": 2161
    },
    {
     "x": 2181,
-    "y": 1345
-   }
-  ],
-  "firewall/Allowed/<host>/end/apply->firewall": [
-   {
-    "x": 4942,
-    "y": 598
-   },
-   {
-    "x": 4922,
-    "y": 598
-   },
-   {
-    "x": 4922,
-    "y": 160
-   },
-   {
-    "x": 2191,
-    "y": 160
-   },
-   {
-    "x": 2191,
-    "y": 1234
-   },
-   {
-    "x": 2181,
-    "y": 1234
+    "y": 2161
    }
   ],
   "firewall/Allowed/<host>/end/done->firewall": [
@@ -3559,11 +3125,11 @@
    },
    {
     "x": 2201,
-    "y": 1250
+    "y": 1858
    },
    {
     "x": 2181,
-    "y": 1250
+    "y": 1858
    }
   ],
   "firewall/Allowed/<host>/end/done->main": [
@@ -3585,115 +3151,63 @@
    },
    {
     "x": 1358,
-    "y": 1194
+    "y": 1802
    },
    {
     "x": 654,
-    "y": 1194
-   }
-  ],
-  "firewall/Allowed/<host>/ports/apply->firewall": [
-   {
-    "x": 4942,
-    "y": 1316
-   },
-   {
-    "x": 4932,
-    "y": 1316
-   },
-   {
-    "x": 4932,
-    "y": 1453
-   },
-   {
-    "x": 2251,
-    "y": 1453
-   },
-   {
-    "x": 2251,
-    "y": 1409
-   },
-   {
-    "x": 2181,
-    "y": 1409
+    "y": 1802
    }
   ],
   "firewall/Allowed/<host>/ports/done->firewall": [
    {
     "x": 5764,
-    "y": 1415
+    "y": 2231
    },
    {
     "x": 2261,
-    "y": 1415
+    "y": 2231
    },
    {
     "x": 2261,
-    "y": 1393
+    "y": 2209
    },
    {
     "x": 2181,
-    "y": 1393
+    "y": 2209
    }
   ],
   "firewall/Allowed/<host>/ports/done->main": [
    {
     "x": 5764,
-    "y": 1425
+    "y": 2241
    },
    {
     "x": 5754,
-    "y": 1425
+    "y": 2241
    },
    {
     "x": 5754,
-    "y": 2157
+    "y": 3373
    },
    {
     "x": 1422,
-    "y": 2157
+    "y": 3373
    },
    {
     "x": 1422,
-    "y": 1416
+    "y": 2232
    },
    {
     "x": 1150,
-    "y": 1416
+    "y": 2232
    },
    {
     "x": 1150,
-    "y": 1225
+    "y": 1833
    },
    {
     "x": 654,
-    "y": 1225
-   }
-  ],
-  "firewall/Allowed/<host>/remove/apply->firewall": [
-   {
-    "x": 3258,
-    "y": 392
-   },
-   {
-    "x": 3238,
-    "y": 392
-   },
-   {
-    "x": 3238,
-    "y": 274
-   },
-   {
-    "x": 2221,
-    "y": 274
-   },
-   {
-    "x": 2221,
-    "y": 1314
-   },
-   {
-    "x": 2181,
-    "y": 1314
+    "y": 1833
    }
   ],
   "firewall/Allowed/<host>/remove/done->firewall": [
@@ -3707,11 +3221,11 @@
    },
    {
     "x": 2211,
-    "y": 1266
+    "y": 1874
    },
    {
     "x": 2181,
-    "y": 1266
+    "y": 1874
    }
   ],
   "firewall/Allowed/<host>/remove/done->main": [
@@ -3733,50 +3247,32 @@
    },
    {
     "x": 1374,
-    "y": 1232
+    "y": 1840
    },
    {
     "x": 1214,
-    "y": 1232
+    "y": 1840
    },
    {
     "x": 1214,
-    "y": 1200
+    "y": 1808
    },
    {
     "x": 654,
-    "y": 1200
-   }
-  ],
-  "firewall/Allowed/<host>/secret/apply->firewall": [
-   {
-    "x": 6799,
-    "y": 930
-   },
-   {
-    "x": 6789,
-    "y": 930
-   },
-   {
-    "x": 6789,
-    "y": 1377
-   },
-   {
-    "x": 2181,
-    "y": 1377
+    "y": 1808
    }
   ],
   "firewall/Allowed/<host>/secret/done->firewall": [
    {
-    "x": 7593,
+    "x": 8415,
     "y": 174
    },
    {
-    "x": 7573,
+    "x": 8395,
     "y": 174
    },
    {
-    "x": 7573,
+    "x": 8395,
     "y": 312
    },
    {
@@ -3785,16 +3281,16 @@
    },
    {
     "x": 2231,
-    "y": 1330
+    "y": 2146
    },
    {
     "x": 2181,
-    "y": 1330
+    "y": 2146
    }
   ],
   "firewall/Allowed/<host>/secret/done->main": [
    {
-    "x": 7593,
+    "x": 8415,
     "y": 149
    },
    {
@@ -3803,817 +3299,1017 @@
    },
    {
     "x": 1390,
-    "y": 1302
+    "y": 2118
    },
    {
     "x": 1198,
-    "y": 1302
+    "y": 2118
    },
    {
     "x": 1198,
-    "y": 1206
+    "y": 1814
    },
    {
     "x": 654,
-    "y": 1206
+    "y": 1814
    }
   ],
   "project->main": [
    {
     "x": 1539,
-    "y": 3000
+    "y": 4632
    },
    {
     "x": 1070,
-    "y": 3000
+    "y": 4632
    },
    {
     "x": 1070,
-    "y": 1256
+    "y": 1864
    },
    {
     "x": 654,
-    "y": 1256
-   }
-  ],
-  "project/Projects/+add/apply->project": [
-   {
-    "x": 3201,
-    "y": 3063
-   },
-   {
-    "x": 3191,
-    "y": 3063
-   },
-   {
-    "x": 3191,
-    "y": 2997
-   },
-   {
-    "x": 2251,
-    "y": 2997
-   },
-   {
-    "x": 2251,
-    "y": 3105
-   },
-   {
-    "x": 2181,
-    "y": 3105
+    "y": 1864
    }
   ],
   "project/Projects/+add/done->project": [
    {
     "x": 3943,
-    "y": 2959
+    "y": 4591
    },
    {
     "x": 2241,
-    "y": 2959
+    "y": 4591
    },
    {
     "x": 2241,
-    "y": 3079
+    "y": 4711
    },
    {
     "x": 2181,
-    "y": 3079
+    "y": 4711
    }
   ],
   "project/Projects/+add/done->main": [
    {
     "x": 3943,
-    "y": 2944
+    "y": 4576
    },
    {
     "x": 3923,
-    "y": 2944
+    "y": 4576
    },
    {
     "x": 3923,
-    "y": 2415
+    "y": 3631
    },
    {
     "x": 1358,
-    "y": 2415
+    "y": 3631
    },
    {
     "x": 1358,
-    "y": 1568
+    "y": 2384
    },
    {
     "x": 1086,
-    "y": 1568
+    "y": 2384
    },
    {
     "x": 1086,
-    "y": 1250
+    "y": 1858
    },
    {
     "x": 654,
-    "y": 1250
-   }
-  ],
-  "project/Projects/+create/done->project": [
-   {
-    "x": 3201,
-    "y": 2820
-   },
-   {
-    "x": 3181,
-    "y": 2820
-   },
-   {
-    "x": 3181,
-    "y": 2695
-   },
-   {
-    "x": 2221,
-    "y": 2695
-   },
-   {
-    "x": 2221,
-    "y": 3026
-   },
-   {
-    "x": 2181,
-    "y": 3026
-   }
-  ],
-  "project/Projects/+create/done->main": [
-   {
-    "x": 3201,
-    "y": 2840
-   },
-   {
-    "x": 3181,
-    "y": 2840
-   },
-   {
-    "x": 3181,
-    "y": 3261
-   },
-   {
-    "x": 1390,
-    "y": 3261
-   },
-   {
-    "x": 1390,
-    "y": 3076
-   },
-   {
-    "x": 1038,
-    "y": 3076
-   },
-   {
-    "x": 1038,
-    "y": 1300
-   },
-   {
-    "x": 654,
-    "y": 1300
+    "y": 1858
    }
   ],
   "project/Projects/<repo>->project": [
    {
     "x": 2444,
-    "y": 2505
+    "y": 3721
    },
    {
     "x": 2434,
-    "y": 2505
+    "y": 3721
    },
    {
     "x": 2434,
-    "y": 2563
+    "y": 3779
    },
    {
     "x": 2201,
-    "y": 2563
+    "y": 3779
    },
    {
     "x": 2201,
-    "y": 2973
+    "y": 4605
    },
    {
     "x": 2181,
-    "y": 2973
+    "y": 4605
    }
   ],
   "project/Projects/<repo>/remove/done->project": [
    {
     "x": 3943,
-    "y": 2426
+    "y": 3642
    },
    {
     "x": 2191,
-    "y": 2426
+    "y": 3642
    },
    {
     "x": 2191,
-    "y": 2915
+    "y": 4339
    },
    {
     "x": 2181,
-    "y": 2915
+    "y": 4339
    }
   ],
   "project/Projects/<repo>/remove/done->main": [
    {
     "x": 3943,
-    "y": 2416
+    "y": 3632
    },
    {
     "x": 3933,
-    "y": 2416
+    "y": 3632
    },
    {
     "x": 3933,
-    "y": 2404
+    "y": 3620
    },
    {
     "x": 1374,
-    "y": 2404
+    "y": 3620
    },
    {
     "x": 1374,
-    "y": 1530
+    "y": 2346
    },
    {
     "x": 1102,
-    "y": 1530
+    "y": 2346
    },
    {
     "x": 1102,
-    "y": 1243
+    "y": 1851
    },
    {
     "x": 654,
-    "y": 1243
+    "y": 1851
    }
   ],
   "secret->main": [
    {
     "x": 1539,
-    "y": 4395
+    "y": 6891
    },
    {
     "x": 1438,
-    "y": 4395
+    "y": 6891
    },
    {
     "x": 1438,
-    "y": 3546
+    "y": 5386
    },
    {
     "x": 974,
-    "y": 3546
+    "y": 5386
    },
    {
     "x": 974,
-    "y": 1325
+    "y": 2141
    },
    {
     "x": 654,
-    "y": 1325
+    "y": 2141
    }
   ],
   "secret/Secrets/+add/done->secret": [
    {
-    "x": 7450,
-    "y": 4435
+    "x": 8292,
+    "y": 6931
    },
    {
-    "x": 7430,
-    "y": 4435
+    "x": 8272,
+    "y": 6931
    },
    {
-    "x": 7430,
-    "y": 4333
-   },
-   {
-    "x": 2261,
-    "y": 4333
+    "x": 8272,
+    "y": 6829
    },
    {
     "x": 2261,
-    "y": 4474
+    "y": 6829
+   },
+   {
+    "x": 2261,
+    "y": 6970
    },
    {
     "x": 2181,
-    "y": 4474
+    "y": 6970
    }
   ],
   "secret/Secrets/+add/done->main": [
    {
-    "x": 7450,
-    "y": 4423
+    "x": 8292,
+    "y": 6919
    },
    {
-    "x": 7440,
-    "y": 4423
+    "x": 8282,
+    "y": 6919
    },
    {
-    "x": 7440,
-    "y": 3508
-   },
-   {
-    "x": 990,
-    "y": 3508
+    "x": 8282,
+    "y": 5348
    },
    {
     "x": 990,
-    "y": 1319
+    "y": 5348
+   },
+   {
+    "x": 990,
+    "y": 2135
    },
    {
     "x": 654,
-    "y": 1319
+    "y": 2135
    }
   ],
   "secret/Secrets/<held-secret>->secret": [
    {
     "x": 2444,
-    "y": 4074
+    "y": 6394
    },
    {
     "x": 2434,
-    "y": 4074
+    "y": 6394
    },
    {
     "x": 2434,
-    "y": 4143
+    "y": 6463
    },
    {
     "x": 2241,
-    "y": 4143
+    "y": 6463
    },
    {
     "x": 2241,
-    "y": 4435
+    "y": 6931
    },
    {
     "x": 2181,
-    "y": 4435
-   }
-  ],
-  "secret/Secrets/<held-secret>/remove/apply->secret": [
-   {
-    "x": 3273,
-    "y": 4222
-   },
-   {
-    "x": 3263,
-    "y": 4222
-   },
-   {
-    "x": 3263,
-    "y": 4377
-   },
-   {
-    "x": 2271,
-    "y": 4377
-   },
-   {
-    "x": 2271,
-    "y": 4494
-   },
-   {
-    "x": 2181,
-    "y": 4494
+    "y": 6931
    }
   ],
   "secret/Secrets/<held-secret>/remove/done->secret": [
    {
     "x": 4013,
-    "y": 4415
+    "y": 6911
    },
    {
     "x": 2281,
-    "y": 4415
+    "y": 6911
    },
    {
     "x": 2281,
-    "y": 4514
+    "y": 7010
    },
    {
     "x": 2181,
-    "y": 4514
+    "y": 7010
    }
   ],
   "secret/Secrets/<held-secret>/remove/done->main": [
    {
     "x": 4013,
-    "y": 4425
+    "y": 6921
    },
    {
     "x": 4003,
-    "y": 4425
+    "y": 6921
    },
    {
     "x": 4003,
-    "y": 4663
+    "y": 7399
    },
    {
     "x": 1406,
-    "y": 4663
+    "y": 7399
    },
    {
     "x": 1406,
-    "y": 3622
+    "y": 5462
    },
    {
     "x": 942,
-    "y": 3622
+    "y": 5462
    },
    {
     "x": 942,
-    "y": 1337
+    "y": 2153
    },
    {
     "x": 654,
-    "y": 1337
-   }
-  ],
-  "secret/Secrets/<held-secret>/replace/apply->secret": [
-   {
-    "x": 4013,
-    "y": 3893
-   },
-   {
-    "x": 4003,
-    "y": 3893
-   },
-   {
-    "x": 4003,
-    "y": 3880
-   },
-   {
-    "x": 2231,
-    "y": 3880
-   },
-   {
-    "x": 2231,
-    "y": 4415
-   },
-   {
-    "x": 2181,
-    "y": 4415
+    "y": 2153
    }
   ],
   "secret/Secrets/<held-secret>/replace/done->secret": [
    {
     "x": 4857,
-    "y": 3814
+    "y": 5894
    },
    {
     "x": 2221,
-    "y": 3814
+    "y": 5894
    },
    {
     "x": 2221,
-    "y": 4395
+    "y": 6891
    },
    {
     "x": 2181,
-    "y": 4395
+    "y": 6891
    }
   ],
   "secret/Secrets/<held-secret>/replace/done->main": [
    {
     "x": 4857,
-    "y": 3804
+    "y": 5884
    },
    {
     "x": 4847,
-    "y": 3804
+    "y": 5884
    },
    {
     "x": 4847,
-    "y": 3497
+    "y": 5337
    },
    {
     "x": 1358,
-    "y": 3497
+    "y": 5337
    },
    {
     "x": 1358,
-    "y": 3152
+    "y": 4784
    },
    {
     "x": 1006,
-    "y": 3152
+    "y": 4784
    },
    {
     "x": 1006,
-    "y": 1312
+    "y": 2128
    },
    {
     "x": 654,
-    "y": 1312
+    "y": 2128
    }
   ],
   "secret/Secrets/<secret>->secret": [
    {
     "x": 2444,
-    "y": 3624
+    "y": 5464
    },
    {
     "x": 2434,
-    "y": 3624
+    "y": 5464
    },
    {
     "x": 2434,
-    "y": 3687
+    "y": 5527
    },
    {
     "x": 2201,
-    "y": 3687
+    "y": 5527
    },
    {
     "x": 2201,
-    "y": 4355
+    "y": 6851
    },
    {
     "x": 2181,
-    "y": 4355
-   }
-  ],
-  "secret/Secrets/<secret>/set/done->secret": [
-   {
-    "x": 4013,
-    "y": 3539
-   },
-   {
-    "x": 2191,
-    "y": 3539
-   },
-   {
-    "x": 2191,
-    "y": 4335
-   },
-   {
-    "x": 2181,
-    "y": 4335
-   }
-  ],
-  "secret/Secrets/<secret>/set/done->main": [
-   {
-    "x": 4013,
-    "y": 3529
-   },
-   {
-    "x": 4003,
-    "y": 3529
-   },
-   {
-    "x": 4003,
-    "y": 3486
-   },
-   {
-    "x": 1374,
-    "y": 3486
-   },
-   {
-    "x": 1374,
-    "y": 3114
-   },
-   {
-    "x": 1022,
-    "y": 3114
-   },
-   {
-    "x": 1022,
-    "y": 1306
-   },
-   {
-    "x": 654,
-    "y": 1306
+    "y": 6851
    }
   ],
   "update->main": [
    {
     "x": 1539,
-    "y": 8170
+    "y": 12666
    },
    {
     "x": 798,
-    "y": 8170
+    "y": 12666
    },
    {
     "x": 798,
-    "y": 1393
+    "y": 2209
    },
    {
     "x": 654,
-    "y": 1393
+    "y": 2209
    }
   ],
-  "update/Update/cli,<feature>/apply->update": [
+  "update/Update/cli,<feature>/review->update": [
    {
     "x": 2526,
-    "y": 8235
+    "y": 12731
    },
    {
     "x": 2516,
-    "y": 8235
+    "y": 12731
    },
    {
     "x": 2516,
-    "y": 8289
+    "y": 12785
    },
    {
     "x": 2181,
-    "y": 8289
+    "y": 12785
    }
   ],
-  "update/Update/cli,stack,<feature>/apply->update": [
+  "update/Update/cli,stack,<feature>/review->update": [
    {
     "x": 2526,
-    "y": 7616
+    "y": 11808
    },
    {
     "x": 2506,
-    "y": 7616
+    "y": 11808
    },
    {
     "x": 2506,
-    "y": 7685
+    "y": 11877
    },
    {
     "x": 2221,
-    "y": 7685
+    "y": 11877
    },
    {
     "x": 2221,
-    "y": 8170
+    "y": 12666
    },
    {
     "x": 2181,
-    "y": 8170
+    "y": 12666
    }
   ],
-  "update/Update/cli,stack/apply->update": [
+  "update/Update/cli,stack/review->update": [
    {
     "x": 2526,
-    "y": 7901
+    "y": 12237
    },
    {
     "x": 2506,
-    "y": 7901
+    "y": 12237
    },
    {
     "x": 2506,
-    "y": 7964
+    "y": 12300
    },
    {
     "x": 2241,
-    "y": 7964
+    "y": 12300
    },
    {
     "x": 2241,
-    "y": 8210
+    "y": 12706
    },
    {
     "x": 2181,
-    "y": 8210
-   }
-  ],
-  "update/Update/none/done->update": [
-   {
-    "x": 2526,
-    "y": 8111
-   },
-   {
-    "x": 2506,
-    "y": 8111
-   },
-   {
-    "x": 2506,
-    "y": 8110
-   },
-   {
-    "x": 2261,
-    "y": 8110
-   },
-   {
-    "x": 2261,
-    "y": 8250
-   },
-   {
-    "x": 2181,
-    "y": 8250
-   }
-  ],
-  "update/Update/none/done->main": [
-   {
-    "x": 2526,
-    "y": 8131
-   },
-   {
-    "x": 2506,
-    "y": 8131
-   },
-   {
-    "x": 2506,
-    "y": 8379
-   },
-   {
-    "x": 1390,
-    "y": 8379
-   },
-   {
-    "x": 1390,
-    "y": 8246
-   },
-   {
-    "x": 766,
-    "y": 8246
-   },
-   {
-    "x": 766,
-    "y": 1405
-   },
-   {
-    "x": 654,
-    "y": 1405
-   }
-  ],
-  "update/Update/stack,<feature>/apply->update": [
-   {
-    "x": 2526,
-    "y": 7337
-   },
-   {
-    "x": 2506,
-    "y": 7337
-   },
-   {
-    "x": 2506,
-    "y": 7400
-   },
-   {
-    "x": 2201,
-    "y": 7400
-   },
-   {
-    "x": 2201,
-    "y": 8131
-   },
-   {
-    "x": 2181,
-    "y": 8131
+    "y": 12706
    }
   ],
   "update/Update/stack,<feature>/done->update": [
    {
     "x": 3251,
-    "y": 7215
+    "y": 11247
    },
    {
     "x": 2191,
-    "y": 7215
+    "y": 11247
    },
    {
     "x": 2191,
-    "y": 8111
+    "y": 12607
    },
    {
     "x": 2181,
-    "y": 8111
+    "y": 12607
    }
   ],
   "update/Update/stack,<feature>/done->main": [
    {
     "x": 3251,
-    "y": 7205
+    "y": 11237
    },
    {
     "x": 3241,
-    "y": 7205
+    "y": 11237
    },
    {
     "x": 3241,
-    "y": 7204
+    "y": 11236
    },
    {
     "x": 1358,
-    "y": 7204
+    "y": 11236
    },
    {
     "x": 1358,
-    "y": 6901
+    "y": 10725
    },
    {
     "x": 814,
-    "y": 6901
+    "y": 10725
    },
    {
     "x": 814,
-    "y": 1386
+    "y": 2202
    },
    {
     "x": 654,
-    "y": 1386
+    "y": 2202
+   }
+  ],
+  "firewall/Allowed/+add/carry->firewall/Allowed/+add/inject": [
+   {
+    "x": 9827,
+    "y": 3193
+   },
+   {
+    "x": 10027,
+    "y": 3193
+   }
+  ],
+  "firewall/Allowed/+add/carry->firewall/Allowed/+add/review": [
+   {
+    "x": 9827,
+    "y": 2960
+   },
+   {
+    "x": 9927,
+    "y": 2960
+   },
+   {
+    "x": 9927,
+    "y": 2902
+   },
+   {
+    "x": 11051,
+    "y": 2902
+   }
+  ],
+  "firewall/Allowed/<host>/secret/carry->firewall/Allowed/<host>/secret/inject": [
+   {
+    "x": 6406,
+    "y": 1338
+   },
+   {
+    "x": 6586,
+    "y": 1338
+   }
+  ],
+  "firewall/Allowed/<host>/secret/carry->firewall/Allowed/<host>/secret/review": [
+   {
+    "x": 6406,
+    "y": 1300
+   },
+   {
+    "x": 6496,
+    "y": 1300
+   },
+   {
+    "x": 6496,
+    "y": 1240
+   },
+   {
+    "x": 7621,
+    "y": 1240
+   }
+  ],
+  "secret/Secrets/+add/carry->secret/Secrets/+add/inject": [
+   {
+    "x": 6231,
+    "y": 6943
+   },
+   {
+    "x": 6431,
+    "y": 6943
+   }
+  ],
+  "secret/Secrets/+add/carry->secret/Secrets/+add/review": [
+   {
+    "x": 6231,
+    "y": 7230
+   },
+   {
+    "x": 6331,
+    "y": 7230
+   },
+   {
+    "x": 6331,
+    "y": 7300
+   },
+   {
+    "x": 7470,
+    "y": 7300
+   },
+   {
+    "x": 7470,
+    "y": 7230
+   },
+   {
+    "x": 7520,
+    "y": 7230
+   }
+  ],
+  "update->update": [
+   {
+    "x": 1967,
+    "y": 12587
+   },
+   {
+    "x": 1967,
+    "y": 12577
+   },
+   {
+    "x": 1753,
+    "y": 12577
+   },
+   {
+    "x": 1753,
+    "y": 12587
+   }
+  ],
+  "cage->cage/stop/review": [
+   {
+    "x": 2168,
+    "y": 13764
+   },
+   {
+    "x": 2168,
+    "y": 13848
+   },
+   {
+    "x": 2374,
+    "y": 13848
+   }
+  ],
+  "cage->cage/autostart/review": [
+   {
+    "x": 1616,
+    "y": 13764
+   },
+   {
+    "x": 1616,
+    "y": 13900
+   }
+  ],
+  "cage/stop/review->cage/stop/done": [
+   {
+    "x": 3016,
+    "y": 13968
+   },
+   {
+    "x": 3108,
+    "y": 13968
+   }
+  ],
+  "feature/Installed/<feature>/configure/Options/<choice>/option:<choice>->feature/Installed/<feature>/configure/Options/<choice>/review": [
+   {
+    "x": 4790,
+    "y": 8336
+   },
+   {
+    "x": 4950,
+    "y": 8336
+   }
+  ],
+  "feature/Installed/<feature>/configure/Options/<flag>/option:<flag>->feature/Installed/<feature>/configure/Options/<flag>/review": [
+   {
+    "x": 4790,
+    "y": 9416
+   },
+   {
+    "x": 4950,
+    "y": 9416
+   }
+  ],
+  "feature/Installed/<feature>/configure/Options/<text>/option:<text>->feature/Installed/<feature>/configure/Options/<text>/review": [
+   {
+    "x": 4790,
+    "y": 8992
+   },
+   {
+    "x": 4950,
+    "y": 8992
+   }
+  ],
+  "feature/Stores/+add/review->feature/Stores/+add/done": [
+   {
+    "x": 3968,
+    "y": 10608
+   },
+   {
+    "x": 4148,
+    "y": 10608
+   }
+  ],
+  "feature/Stores/+add/store->feature/Stores/+add/review": [
+   {
+    "x": 3128,
+    "y": 10736
+   },
+   {
+    "x": 3326,
+    "y": 10736
+   }
+  ],
+  "project/Projects/+create/repos->project/Projects/+create/review": [
+   {
+    "x": 3086,
+    "y": 4176
+   },
+   {
+    "x": 3201,
+    "y": 4176
+   }
+  ],
+  "project/Projects/+create/review->project/Projects/+create/done": [
+   {
+    "x": 3843,
+    "y": 4312
+   },
+   {
+    "x": 3943,
+    "y": 4312
+   }
+  ],
+  "secret/Secrets/+add/bind->secret/Secrets/+add/review": [
+   {
+    "x": 4655,
+    "y": 7312
+   },
+   {
+    "x": 7528,
+    "y": 7312
+   },
+   {
+    "x": 7528,
+    "y": 7254
+   }
+  ],
+  "secret/Secrets/<secret>/set/review->secret/Secrets/<secret>/set/done": [
+   {
+    "x": 4655,
+    "y": 5448
+   },
+   {
+    "x": 4857,
+    "y": 5448
+   }
+  ],
+  "secret/Secrets/<secret>/set/value->secret/Secrets/<secret>/set/review": [
+   {
+    "x": 3915,
+    "y": 5696
+   },
+   {
+    "x": 4013,
+    "y": 5696
+   }
+  ],
+  "cage/autostart/review->cage": [
+   {
+    "x": 1560,
+    "y": 13900
+   },
+   {
+    "x": 1560,
+    "y": 13764
+   }
+  ],
+  "cage/stop/done->cage": [
+   {
+    "x": 3108,
+    "y": 13968
+   },
+   {
+    "x": 3080,
+    "y": 13968
+   },
+   {
+    "x": 3080,
+    "y": 13312
+   },
+   {
+    "x": 2168,
+    "y": 13312
+   },
+   {
+    "x": 2168,
+    "y": 13350
+   }
+  ],
+  "cage/stop/done->main": [
+   {
+    "x": 3108,
+    "y": 13968
+   },
+   {
+    "x": 3072,
+    "y": 13968
+   },
+   {
+    "x": 3072,
+    "y": 13096
+   },
+   {
+    "x": 640,
+    "y": 13096
+   },
+   {
+    "x": 640,
+    "y": 2210
+   }
+  ],
+  "feature/Installed/<feature>/configure/Options/<choice>/review->feature/Installed/<feature>/configure": [
+   {
+    "x": 4960,
+    "y": 8220
+   },
+   {
+    "x": 4960,
+    "y": 8192
+   },
+   {
+    "x": 4008,
+    "y": 8192
+   },
+   {
+    "x": 4008,
+    "y": 8760
+   },
+   {
+    "x": 3968,
+    "y": 8760
+   }
+  ],
+  "feature/Installed/<feature>/configure/Options/<flag>/review->feature/Installed/<feature>/configure": [
+   {
+    "x": 4960,
+    "y": 9502
+   },
+   {
+    "x": 4960,
+    "y": 9528
+   },
+   {
+    "x": 3960,
+    "y": 9528
+   },
+   {
+    "x": 3960,
+    "y": 9160
+   }
+  ],
+  "feature/Installed/<feature>/configure/Options/<text>/review->feature/Installed/<feature>/configure": [
+   {
+    "x": 4950,
+    "y": 9056
+   },
+   {
+    "x": 4816,
+    "y": 9056
+   },
+   {
+    "x": 4816,
+    "y": 9536
+   },
+   {
+    "x": 3952,
+    "y": 9536
+   },
+   {
+    "x": 3952,
+    "y": 9160
+   }
+  ],
+  "feature/Stores/+add/done->feature": [
+   {
+    "x": 4160,
+    "y": 10600
+   },
+   {
+    "x": 4160,
+    "y": 10520
+   },
+   {
+    "x": 2181,
+    "y": 10520
+   }
+  ],
+  "feature/Stores/+add/done->main": [
+   {
+    "x": 4160,
+    "y": 10640
+   },
+   {
+    "x": 4160,
+    "y": 11000
+   },
+   {
+    "x": 632,
+    "y": 11000
+   },
+   {
+    "x": 632,
+    "y": 2210
+   }
+  ],
+  "project/Projects/+create/done->project": [
+   {
+    "x": 3952,
+    "y": 4300
+   },
+   {
+    "x": 3952,
+    "y": 4136
+   },
+   {
+    "x": 2168,
+    "y": 4136
+   },
+   {
+    "x": 2168,
+    "y": 4312
+   }
+  ],
+  "project/Projects/+create/done->main": [
+   {
+    "x": 3960,
+    "y": 4300
+   },
+   {
+    "x": 3960,
+    "y": 4112
+   },
+   {
+    "x": 1016,
+    "y": 4112
+   },
+   {
+    "x": 1016,
+    "y": 2120
+   },
+   {
+    "x": 654,
+    "y": 2120
+   }
+  ],
+  "secret/Secrets/<secret>/set/done->secret": [
+   {
+    "x": 4872,
+    "y": 5430
+   },
+   {
+    "x": 4872,
+    "y": 5360
+   },
+   {
+    "x": 2168,
+    "y": 5360
+   },
+   {
+    "x": 2168,
+    "y": 6604
+   }
+  ],
+  "secret/Secrets/<secret>/set/done->main": [
+   {
+    "x": 4880,
+    "y": 5430
+   },
+   {
+    "x": 4880,
+    "y": 5120
+   },
+   {
+    "x": 1000,
+    "y": 5120
+   },
+   {
+    "x": 1000,
+    "y": 2112
+   },
+   {
+    "x": 654,
+    "y": 2112
    }
   ]
  }

@@ -22,8 +22,9 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    // Let the provider set the theme class on this element
-    <html lang="en" className="font-sans antialiased" suppressHydrationWarning>
+    // Let the provider set the theme class on this element, and let Next.js open each new page at its top at once, while
+    // links within a page keep scrolling smoothly
+    <html lang="en" className="font-sans antialiased" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="flex min-h-svh flex-col">
         <Provider>
           <ReposProvider repos={await productRepos()}>{children}</ReposProvider>

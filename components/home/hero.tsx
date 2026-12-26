@@ -1,6 +1,8 @@
 import Image from "next/image"
 import type { CSSProperties } from "react"
 
+import { site } from "@/lib/site"
+
 const YEARS = [
   ["2023", "Do you know ChatGPT?"],
   ["2024", "What is vibe coding?"],
@@ -27,6 +29,8 @@ const roll = {
 export function Hero() {
   return (
     <section aria-label="The years of agentic coding" className="relative grid h-[calc(100svh-var(--site-nav))] place-items-center overflow-hidden">
+      {/* The page's heading names the site, which the lockup the film ends on shows to the eye */}
+      <h1 className="sr-only">{site.name}</h1>
       <ul className="sr-only">
         {YEARS.map(([year, question]) => (
           <li key={year}>

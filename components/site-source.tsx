@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname } from "fumadocs-core/framework"
-import { GitFork, Star, Tag } from "lucide-react"
+import { GitFork, Star } from "lucide-react"
 import { createContext, use } from "react"
 
 import type { Repo } from "@/lib/repos"
@@ -19,7 +19,7 @@ export function ReposProvider({ repos, children }: { repos: Record<string, Repo>
 const short = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n))
 
 /**
- * Where the site's code lives: the GitHub mark and the repository's name, with its latest release, stars and forks
+ * Where the site's code lives: the GitHub mark and the repository's name, with its stars and forks
  * below on a product's docs, and the organisation's name everywhere else.
  */
 export function SiteSource({ className }: { className?: string }) {
@@ -28,7 +28,6 @@ export function SiteSource({ className }: { className?: string }) {
   const start = Object.keys(repos).find((url) => pathname === url || pathname.startsWith(`${url}/`))
   const repo = start ? repos[start] : undefined
   const facts = repo && [
-    ...(repo.version ? [{ icon: Tag, text: repo.version, label: "Latest release" }] : []),
     { icon: Star, text: short(repo.stars), label: "Stars" },
     { icon: GitFork, text: short(repo.forks), label: "Forks" },
   ]

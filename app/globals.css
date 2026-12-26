@@ -173,6 +173,11 @@
   html {
     @apply scroll-smooth;
   }
+  /* Under the home layout the sticky navbar covers the window's top strip, so a link to a section and Next.js's scroll
+     to the top of a new page both leave that strip free */
+  html:has(#nd-home-layout) {
+    scroll-padding-top: var(--site-nav);
+  }
 }
 
 /* The hero plays once and rests. Every rule below states the resting picture, and each animation holds its first frame
@@ -414,4 +419,23 @@ body:has(.ase-architecture) {
 .ase-architecture {
   --colors-diagram-background: var(--ase-canvas-ground);
   --colors-diagram-background-pattern: var(--ase-canvas-dot);
+}
+
+/* A post's references hang their numbers in a column of their own, and each entry's text runs beside its number. */
+.csl-bib-body {
+  display: grid;
+  gap: --spacing(2);
+  @apply text-sm;
+}
+.csl-entry {
+  display: grid;
+  grid-template-columns: 2.5em 1fr;
+}
+.csl-left-margin {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+/* An entry's address breaks anywhere, so a long one wraps within a phone's width */
+.csl-right-inline {
+  overflow-wrap: anywhere;
 }

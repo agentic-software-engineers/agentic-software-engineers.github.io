@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>agentic-software-engineers/.github//renovate/default#v0.1.2"
+    "github>agentic-software-engineers/.github//renovate/default#v0.1.14"
   ],
   "customManagers": [
     {
@@ -11,6 +11,16 @@
       "matchStrings": ["^(?<currentDigest>[0-9a-f]{40})\\s*$"],
       "depNameTemplate": "artwork",
       "packageNameTemplate": "https://github.com/agentic-software-engineers/artwork",
+      "currentValueTemplate": "main",
+      "datasourceTemplate": "git-refs"
+    },
+    {
+      "description": "o3s, pinned to the commit whose screens the committed screen map places, so each bump brings its layout along.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/o3s\\.commit$/"],
+      "matchStrings": ["^(?<currentDigest>[0-9a-f]{40})\\s*$"],
+      "depNameTemplate": "o3s",
+      "packageNameTemplate": "https://github.com/agentic-software-engineers/o3s",
       "currentValueTemplate": "main",
       "datasourceTemplate": "git-refs"
     }
@@ -23,9 +33,30 @@
       "automerge": false
     },
     {
+      "description": "Bring each new o3s commit in its own pull request, which also places any screen it changes on the screen map.",
+      "matchDepNames": ["o3s"],
+      "groupName": "o3s",
+      "automerge": false
+    },
+    {
       "description": "Move Playwright and the image whose browsers it drives in one pull request, as each version needs its own browsers.",
       "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
       "groupName": "playwright"
+    },
+    {
+      "description": "Move the fumadocs packages in one pull request, as fumadocs-ui pins the fumadocs-core it was released with.",
+      "matchPackageNames": ["fumadocs-core", "fumadocs-mdx", "fumadocs-ui"],
+      "groupName": "fumadocs"
+    },
+    {
+      "description": "Move the likec4 packages in one pull request, as @likec4/diagram pins the @likec4/core it was released with.",
+      "matchPackageNames": ["@likec4/core", "@likec4/diagram", "likec4"],
+      "groupName": "likec4"
+    },
+    {
+      "description": "Take @xyflow/react from likec4 alone, as @likec4/diagram pins the copy it renders the site's canvas controls with. The build's packages check then holds the likec4 pull request that brings a new major until the canvases move to it.",
+      "matchPackageNames": ["@xyflow/react"],
+      "enabled": false
     }
   ]
 }
