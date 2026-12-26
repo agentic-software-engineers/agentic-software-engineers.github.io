@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs"
 
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test"
 
+import { headLimit, missingTags, pictureLimit, pngSize, readPreview } from "../lib/previews.mjs"
+
 /* Every page the sitemap lists, by its path, with the day it names as the page's last change */
 const sitemap = [...readFileSync("out/sitemap.xml", "utf8").matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(
   ([, url, lastmod]) => ({ path: new URL(url).pathname, lastmod }),
@@ -211,46 +213,9 @@ test("every page previews itself", async ({ page }) => {
 /* The site's production origin, where the sitemap places every page */
 const production = new URL(readFileSync("out/sitemap.xml", "utf8").match(/<loc>([^<]+)<\/loc>/)![1]).origin
 
-/* The tags every link preview reads, and the ones each of its pictures carries */
-const previewTags = ["og:description", "og:image", "og:locale", "og:site_name", "og:title", "og:type", "og:url", "twitter:card"]
-const pictureTags = ["alt", "height", "type", "width"]
-
-/* The largest page head and preview picture a messenger still reads, in bytes */
-const headLimit = 300 * 1024
-const pictureLimit = 300 * 1024
-
-/** The text of an attribute as the HTML writes it, with its character references read back. */
-const decode = (text: string) =>
-  text.replace(/&(amp|quot|lt|gt|#x27|#39);/g, (_, name: string) => ({ amp: "&", quot: '"', lt: "<", gt: ">", "#x27": "'", "#39": "'" })[name]!)
-
-/**
- * The link preview a page serves in the head of its HTML, as a crawler reads it with no script run: its tags by name,
- * its title, its pictures in order, each with the properties that follow it, its links by relation, and the head's length
- * in bytes.
- */
+/** The link preview a page serves in the head of its HTML, as a crawler reads it with no script run. */
 async function preview(request: APIRequestContext, path: string) {
-  const html = (await (await request.get(path)).body()).toString("utf8")
-  const head = html.slice(0, html.indexOf("</head>"))
-  const tags = new Map<string, string>()
-  const pictures: Record<string, string>[] = []
-  // Read each meta tag in order, a picture's properties belonging to the picture before them
-  for (const [, key, value] of head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)) {
-    // Start a picture at its address and add each property to the latest one
-    if (key === "og:image") pictures.push({ url: decode(value) })
-    else if (key.startsWith("og:image:")) pictures.at(-1)![key.slice("og:image:".length)] = decode(value)
-    tags.set(key, tags.get(key) ?? decode(value))
-  }
-  const links = new Map([...head.matchAll(/<link rel="([^"]+)" href="([^"]+)"([^>]*)>/g)].map(([, rel, href, rest]) => [rel, { href: decode(href), rest }]))
-  const title = decode(head.match(/<title>([^<]*)<\/title>/)?.[1] ?? "")
-  return { tags, title, pictures, links, size: Buffer.byteLength(head) }
-}
-
-/** A PNG's width and height as its header names them, or nothing for a file that is no PNG. */
-function pngSize(file: Buffer) {
-  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-  // A PNG opens with its signature, followed by the header that names its size
-  if (file.length < 24 || !file.subarray(0, 8).equals(signature)) return undefined
-  return { width: file.readUInt32BE(16), height: file.readUInt32BE(20) }
+  return readPreview((await (await request.get(path)).body()).toString("utf8"))
 }
 
 /** Each page's title and description as the head it serves names them, by the page's path. */
@@ -308,9 +273,9 @@ test("every page serves a complete link preview in its HTML head", async ({ requ
 
   // Read the head each page serves
   for (const path of pages) {
-    const { tags, pictures, size } = await preview(request, path)
-    problems.push(...previewTags.filter((tag) => !tags.get(tag)).map((tag) => `${path}: serves no ${tag}`))
-    problems.push(...pictures.flatMap((picture) => pictureTags.filter((tag) => !picture[tag]).map((tag) => `${path}: ${picture.url} has no og:image:${tag}`)))
+    const found = await preview(request, path)
+    const { tags, size } = found
+    problems.push(...missingTags(found).map((tag) => `${path}: serves no ${tag}`))
     // The preview shows its picture as a large card
     if (tags.get("twitter:card") !== "summary_large_image") problems.push(`${path}: twitter:card ${tags.get("twitter:card")}`)
     // The whole head stands within the bytes messengers read
