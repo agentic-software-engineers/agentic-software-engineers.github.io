@@ -61,6 +61,15 @@ export const source = loader({
 })
 
 /**
+ * The project a docs page belongs to, named by the folder scripts/products.mjs copies the project's docs into, which
+ * is the project's repository. The pages in the docs' own folder belong to the docs as a whole.
+ */
+export function project(page: { path: string }) {
+  const [folder, ...rest] = page.path.split("/")
+  return rest.length ? folder : undefined
+}
+
+/**
  * The pages before and after a page, within its project: a project's docs read as one book of their own, and the
  * pages outside every project follow the whole tree. The book holds the docs pages alone, so the tree's links to pages
  * elsewhere on the site stay in the sidebar.

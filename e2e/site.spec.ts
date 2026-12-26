@@ -204,6 +204,50 @@ test("every page previews itself", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+/** Each page's title and description as its head names them, by the page's path. */
+async function heads(page: Page) {
+  const found = new Map<string, { title: string; description: string | null }>()
+  // Visit each page and read its head
+  for (const path of pages) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    found.set(path, await page.evaluate(() => ({
+      title: document.title,
+      description: document.head.querySelector("meta[name='description']")?.getAttribute("content") ?? null,
+    })))
+  }
+  return found
+}
+
+/** The paths of the pages that share a value, each group named by the value they share. */
+function shared(values: Map<string, string | null>) {
+  const paths = Map.groupBy(values.keys(), (path) => values.get(path))
+  return [...paths].filter(([, group]) => group.length > 1).map(([value, group]) => `${value}: ${group.join(", ")}`)
+}
+
+// Every page carries a title of its own, which ends with the site's name, the title of the home page.
+test("every page names itself and the site in a title of its own", async ({ page }) => {
+  const found = await heads(page)
+  const site = found.get("/")?.title
+  const titles = new Map([...found].map(([path, { title }]) => [path, title]))
+
+  const unnamed = [...titles].filter(([path, title]) => path !== "/" && !title.endsWith(` | ${site}`)).map(([path, title]) => `${path}: ${title}`)
+
+  expect(site).toBeTruthy()
+  expect(shared(titles)).toEqual([])
+  expect(unnamed).toEqual([])
+})
+
+// Every page carries a description of its own.
+test("every page describes itself in a description of its own", async ({ page }) => {
+  const found = await heads(page)
+
+  const descriptions = new Map([...found].map(([path, { description }]) => [path, description]))
+  const missing = [...descriptions].filter(([, description]) => !description).map(([path]) => path)
+
+  expect(missing).toEqual([])
+  expect(shared(descriptions)).toEqual([])
+})
+
 // Every page's preview picture stands at an address named by its content, so a new picture reaches link previews at
 // a new address, and its type and size match the picture itself.
 test("every page previews a picture at an address its content names", async ({ page, request }) => {

@@ -5,10 +5,10 @@ import { Avatars } from "@agentic-software-engineers/elements/components"
 import { authorNames } from "@/lib/authors"
 import { avatarLoader, avatarSizes } from "@/lib/avatars"
 import { day, getPosts } from "@/lib/blog"
-import { pageMetadata, site } from "@/lib/site"
+import { pageMetadata } from "@/lib/site"
 import { blogSource } from "@/lib/source"
 
-export const metadata: Metadata = pageMetadata({ title: `Blog | ${site.name}`, description: "Posts from the community.", path: "/blog" })
+export const metadata: Metadata = pageMetadata({ title: "Blog", description: "Posts from the community.", path: "/blog" })
 
 /** The blog: every post newest first, each with its day and the people who wrote it. */
 export default async function BlogPage() {

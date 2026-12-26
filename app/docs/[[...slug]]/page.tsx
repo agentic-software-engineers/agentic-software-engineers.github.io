@@ -16,7 +16,7 @@ import { JsonLd } from "@/components/json-ld"
 import { SiteSource } from "@/components/site-source"
 import { docsChange } from "@/lib/changes"
 import { pageMetadata, type PageInfo } from "@/lib/site"
-import { markdownUrl, neighbours, siteUrl, source } from "@/lib/source"
+import { markdownUrl, neighbours, project, siteUrl, source } from "@/lib/source"
 import { article } from "@/lib/structured-data"
 
 /** What a docs page says about itself, which its metadata and its structured data both read. */
@@ -79,5 +79,8 @@ export async function generateMetadata(props: PageProps<"/docs/[[...slug]]">): P
   if (!page) notFound()
 
   const info = docsInfo(page)
-  return pageMetadata({ ...info, title: `${info.title} · Docs` })
+  const name = project(page)
+  // Name the page's project in front of the docs, and the docs alone for a page outside every project
+  const docs = name ? `${name} Docs` : "Docs"
+  return pageMetadata({ ...info, title: `${info.title} · ${docs}` })
 }
