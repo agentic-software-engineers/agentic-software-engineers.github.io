@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test"
 
@@ -367,6 +367,28 @@ test("every page previews pictures that match their tags", async ({ request }) =
   expect(problems).toEqual([])
 })
 
+/** The card a page's preview opens on: its product's card in the docs of a product the site serves a mark of, the ASE card elsewhere. */
+function expectedCard(path: string) {
+  const product = path.match(/^\/docs\/([^/]+)/)?.[1]
+  // A page in a product's docs shows the product's mark, read from the marks the site serves
+  return product && existsSync(`out/brand/marks/${product}.svg`) ? product : "ase"
+}
+
+// Every page in a product's docs previews the card of the product's mark, and every other page the ASE card.
+test("every page previews the card of its product's mark", async ({ request }) => {
+  const problems: string[] = []
+
+  // Read the card each page's preview opens on, by the name its file carries in front of its hash
+  for (const path of pages) {
+    const { pictures } = await preview(request, path)
+    const card = pictures[0]?.url.match(/\/([\w-]+)\.[\w~-]{8,}\.png$/)?.[1]
+
+    if (card !== expectedCard(path)) problems.push(`${path}: previews the ${card} card, expected the ${expectedCard(path)} card`)
+  }
+
+  expect(problems).toEqual([])
+})
+
 // Every page links a square 180 px icon, which Messages shows when a preview's picture is too small.
 test("every page links a 180 px apple-touch-icon", async ({ request }) => {
   const problems: string[] = []
@@ -392,8 +414,8 @@ function expectedTypes(path: string) {
   return []
 }
 
-/** Whatever is wrong with one item of a page's structured data, against the properties Google reads for its type. */
-function checkItem(item: Record<string, unknown>, path: string, lastmod: string | undefined) {
+/** Whatever is wrong with one item of a page's structured data, against the properties Google reads for its type and the picture the page's preview shows. */
+function checkItem(item: Record<string, unknown>, path: string, lastmod: string | undefined, picture: string | null) {
   const problems: string[] = []
   const text = (key: string) => typeof item[key] === "string" && (item[key] as string).length > 0
   const address = (key: string) => text(key) && URL.canParse(item[key] as string)
@@ -402,10 +424,10 @@ function checkItem(item: Record<string, unknown>, path: string, lastmod: string 
   if (!address("url")) problems.push(`${item["@type"]} has no address`)
   // The organization shows its logo
   if (item["@type"] === "Organization" && !address("logo")) problems.push("Organization has no logo")
-  // An article stands at the page's own address, with its picture and the day the sitemap names
+  // An article stands at the page's own address, with the picture its preview shows and the day the sitemap names
   if (item["@type"] === "Article" || item["@type"] === "BlogPosting") {
     if (new URL(item.url as string).pathname !== path) problems.push(`${item["@type"]} stands at ${item.url}`)
-    if (!address("image")) problems.push(`${item["@type"]} has no image`)
+    if (!address("image") || item.image !== picture) problems.push(`${item["@type"]} shows the image ${item.image}, its preview ${picture}`)
     if (item.dateModified !== lastmod) problems.push(`${item["@type"]} last changed ${item.dateModified}, the sitemap says ${lastmod}`)
   }
   // A post names the day it went out and each author by name and profile
@@ -425,6 +447,7 @@ test("every page describes itself in structured data", async ({ page }) => {
   for (const { path, lastmod } of sitemap) {
     await page.goto(path, { waitUntil: "domcontentloaded" })
     const scripts = await page.locator("script[type='application/ld+json']").allTextContents()
+    const picture = await page.locator("meta[property='og:image']").first().getAttribute("content")
     const items = scripts.map((script) => JSON.parse(script) as Record<string, unknown>).flatMap((data) => {
       // Each script speaks schema.org, as one item or a graph of them
       if (data["@context"] !== "https://schema.org") problems.push(`${path}: context ${data["@context"]}`)
@@ -433,7 +456,7 @@ test("every page describes itself in structured data", async ({ page }) => {
     const types = items.map((item) => item["@type"] as string).sort()
     // The page carries exactly the types its kind expects
     if (types.join() !== expectedTypes(path).join()) problems.push(`${path}: carries ${types.join() || "nothing"}`)
-    problems.push(...items.flatMap((item) => checkItem(item, path, lastmod).map((problem) => `${path}: ${problem}`)))
+    problems.push(...items.flatMap((item) => checkItem(item, path, lastmod, picture).map((problem) => `${path}: ${problem}`)))
   }
 
   expect(problems).toEqual([])

@@ -1,9 +1,11 @@
 /**
  * Draws the site's link preview cards from the brand tokens: each card is a 1200 by 630 PNG in app/previews with one
  * mark alone, centred inside the square that small previews crop to, on the dark theme's background from
- * app/globals.css, read through the brand colours. scripts/brand.mjs brings the marks and the colours.
+ * app/globals.css, read through the brand colours. The ASE card shows the ASE mark, and each product with docs in
+ * content/docs and a mark in public/brand/marks gets a card of its own, named after the product. scripts/brand.mjs
+ * brings the marks and the colours, and scripts/products.mjs the docs.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { ImageResponse } from "next/og.js"
 import { createElement as h } from "react"
 import sharp from "sharp"
@@ -54,3 +56,10 @@ rmSync(target, { recursive: true, force: true })
 mkdirSync(target, { recursive: true })
 writeFileSync(`${target}/ase.png`, await card("app/brand/mark.svg"))
 console.log(`previews: drew the ASE card to ${target}/ase.png`)
+
+const products = readdirSync("content/docs", { withFileTypes: true })
+  .filter((entry) => entry.isDirectory() && existsSync(`public/brand/marks/${entry.name}.svg`))
+  .map((entry) => entry.name)
+// Draw each product's card from its mark
+for (const product of products) writeFileSync(`${target}/${product}.png`, await card(`public/brand/marks/${product}.svg`))
+console.log(`previews: drew the cards of ${products.join(", ")} to ${target}`)
