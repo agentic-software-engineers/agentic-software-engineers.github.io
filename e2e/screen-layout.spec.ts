@@ -27,13 +27,14 @@ test("a placed map keeps its hand layout", async () => {
   expect(saved(layout)).toEqual(menu.placed)
 })
 
-// An unplaced node takes a place of its own, and every placed node keeps its committed position.
+// An unplaced node takes a place of its own below the placed map, and every placed node keeps its committed position.
 test("an unplaced node takes a place of its own", async () => {
   const placed = without(["beta/one"])
 
   const layout = await autoLayout(menu.graph, menu.size, placed)
 
-  expect(layout.nodes["beta/one"]).toBeDefined()
+  const bottom = Math.max(...layout.areas.filter(({ part }) => part === "placed").map(({ y, height }) => y + height))
+  expect(layout.nodes["beta/one"].y).toBeGreaterThanOrEqual(bottom + 160)
   expect(layout.nodes).toMatchObject(placed.nodes)
 })
 
@@ -95,4 +96,13 @@ test("a route off its resized node is drift", () => {
   const problems = drifts(menu.graph, size, menu.placed)
 
   expect(problems).toEqual(["the line alpha->main starts or ends off its nodes"])
+})
+
+// A committed label of a line with an unplaced end is drift, as its line is laid out anew.
+test("a label of a line with an unplaced end is drift", () => {
+  const placed = { ...without(["beta/one"]), labels: menu.placed.labels }
+
+  const problems = drifts(menu.graph, menu.size, placed)
+
+  expect(problems).toEqual(["the label beta->beta/one belongs to a line with an unplaced end"])
 })
