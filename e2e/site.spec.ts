@@ -176,7 +176,8 @@ test("every page loads from the site alone", async ({ page, baseURL }) => {
   expect([...problems]).toEqual([])
 })
 
-// Every page's link preview names the page's own address, title and description.
+// Every page's link preview names the page's own address, title and description, and names the site apart from the
+// title, which the page's title in the browser carries at its end.
 test("every page previews itself", async ({ page }) => {
   const problems: string[] = []
 
@@ -188,6 +189,7 @@ test("every page previews itself", async ({ page }) => {
       return {
         url: content("meta[property='og:url']"),
         title: content("meta[property='og:title']"),
+        siteName: content("meta[property='og:site_name']"),
         description: content("meta[property='og:description']"),
         pageTitle: document.title,
         pageDescription: content("meta[name='description']"),
@@ -195,8 +197,10 @@ test("every page previews itself", async ({ page }) => {
     })
     // The preview's address is the page's own
     if (new URL(head.url ?? "/", "http://site").pathname !== path) problems.push(`${path}: previews ${head.url}`)
-    // The preview's title is the page's title
-    if (head.title !== head.pageTitle) problems.push(`${path}: previews the title ${head.title}`)
+    // The home page's title is the site's name, and every other page's title is the preview's title and the site's name
+    const pageTitle = path === "/" ? head.title : `${head.title} | ${head.siteName}`
+    // The preview names the site apart, and its title is the page's own part of the page's title
+    if (!head.siteName || head.pageTitle !== pageTitle) problems.push(`${path}: previews the title ${head.title} of ${head.siteName}`)
     // The preview carries the page's description, which every page names
     if (!head.description || head.description !== head.pageDescription) problems.push(`${path}: previews the description ${head.description}`)
   }
@@ -221,7 +225,8 @@ const decode = (text: string) =>
 
 /**
  * The link preview a page serves in the head of its HTML, as a crawler reads it with no script run: its tags by name,
- * its pictures in order, each with the properties that follow it, its links by relation, and the head's length in bytes.
+ * its title, its pictures in order, each with the properties that follow it, its links by relation, and the head's length
+ * in bytes.
  */
 async function preview(request: APIRequestContext, path: string) {
   const html = (await (await request.get(path)).body()).toString("utf8")
@@ -236,7 +241,8 @@ async function preview(request: APIRequestContext, path: string) {
     tags.set(key, tags.get(key) ?? decode(value))
   }
   const links = new Map([...head.matchAll(/<link rel="([^"]+)" href="([^"]+)"([^>]*)>/g)].map(([, rel, href, rest]) => [rel, { href: decode(href), rest }]))
-  return { tags, pictures, links, size: Buffer.byteLength(head) }
+  const title = decode(head.match(/<title>([^<]*)<\/title>/)?.[1] ?? "")
+  return { tags, title, pictures, links, size: Buffer.byteLength(head) }
 }
 
 /** A PNG's width and height as its header names them, or nothing for a file that is no PNG. */
@@ -246,6 +252,55 @@ function pngSize(file: Buffer) {
   if (file.length < 24 || !file.subarray(0, 8).equals(signature)) return undefined
   return { width: file.readUInt32BE(16), height: file.readUInt32BE(20) }
 }
+
+/** Each page's title and description as the head it serves names them, by the page's path. */
+async function heads(request: APIRequestContext) {
+  const found = new Map<string, { title: string; description: string | null }>()
+  // Read the head each page serves
+  for (const path of pages) {
+    const { tags, title } = await preview(request, path)
+    found.set(path, { title, description: tags.get("description") ?? null })
+  }
+  return found
+}
+
+/** The paths of the pages that share a value, each group named by the value they share. */
+function shared(values: Map<string, string | null>) {
+  const paths = Map.groupBy(values.keys(), (path) => values.get(path))
+  return [...paths].filter(([, group]) => group.length > 1).map(([value, group]) => `${value}: ${group.join(", ")}`)
+}
+
+test.describe("every page's head", () => {
+  let found: Awaited<ReturnType<typeof heads>>
+
+  /* Read every page's head once, for each check below */
+  test.beforeAll(async ({ playwright }, testInfo) => {
+    const request = await playwright.request.newContext({ baseURL: testInfo.project.use.baseURL })
+    found = await heads(request)
+    await request.dispose()
+  })
+
+  // Every page carries a title of its own, which ends with the site's name, the title of the home page.
+  test("every page names itself and the site in a title of its own", async () => {
+    const site = found.get("/")?.title
+    const titles = new Map([...found].map(([path, { title }]) => [path, title]))
+
+    const unnamed = [...titles].filter(([path, title]) => path !== "/" && !title.endsWith(` | ${site}`)).map(([path, title]) => `${path}: ${title}`)
+
+    expect(site).toBeTruthy()
+    expect(shared(titles)).toEqual([])
+    expect(unnamed).toEqual([])
+  })
+
+  // Every page carries a description of its own.
+  test("every page describes itself in a description of its own", async () => {
+    const descriptions = new Map([...found].map(([path, { description }]) => [path, description]))
+    const missing = [...descriptions].filter(([, description]) => !description).map(([path]) => path)
+
+    expect(missing).toEqual([])
+    expect(shared(descriptions)).toEqual([])
+  })
+})
 
 // Every page serves each tag a link preview reads, filled, in a head within the bytes messengers read, and a large card.
 test("every page serves a complete link preview in its HTML head", async ({ request }) => {

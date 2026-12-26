@@ -3,17 +3,18 @@ import type { Metadata } from "next"
 import { Provider } from "@/components/provider"
 import { ReposProvider } from "@/components/site-source"
 import { productRepos } from "@/lib/repos"
-import { pageMetadata } from "@/lib/site"
+import { pageMetadata, site, siteTitle } from "@/lib/site"
 
 import "./globals.css"
 
-/* The landing page's metadata, which every other page replaces with its own */
+/* The landing page's metadata, which every other page replaces with its own, under the site's title template */
 export const metadata: Metadata = {
   metadataBase: new URL("https://agentic-software-engineers.com"),
   ...pageMetadata({
-    title: "Agentic Software Engineers",
+    title: site.name,
     path: "/",
   }),
+  title: siteTitle,
 }
 
 export default async function RootLayout({

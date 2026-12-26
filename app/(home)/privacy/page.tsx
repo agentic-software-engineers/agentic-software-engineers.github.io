@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { pageMetadata, site } from "@/lib/site"
 
 export const metadata: Metadata = pageMetadata({
-  title: `Privacy · ${site.name}`,
+  title: "Privacy",
   description: "What this site processes, and what stays in your browser.",
   path: "/privacy",
 })
