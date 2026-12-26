@@ -10,7 +10,7 @@ import { authorNames } from "@/lib/authors"
 import { avatarLoader, avatarSizes } from "@/lib/avatars"
 import { day } from "@/lib/blog"
 import { postChange } from "@/lib/changes"
-import { pageMetadata, site, type PageInfo } from "@/lib/site"
+import { pageMetadata, type PageInfo } from "@/lib/site"
 import { blogSource } from "@/lib/source"
 import { blogPosting } from "@/lib/structured-data"
 
@@ -18,17 +18,20 @@ export function generateStaticParams() {
   return blogSource.getPages().map((page) => ({ slug: page.slugs[0] }))
 }
 
-/** What a post says about itself, which its metadata and its structured data both read. */
-function postInfo(page: NonNullable<ReturnType<typeof blogSource.getPage>>): PageInfo {
-  return { title: page.data.title, description: page.data.description, path: page.url }
+/**
+ * What a post says about itself, which its metadata and its structured data both read. A post is described by the
+ * description its frontmatter names, or else by its opening paragraph, as a blog's excerpt reads.
+ */
+async function postInfo(page: NonNullable<ReturnType<typeof blogSource.getPage>>): Promise<PageInfo> {
+  const opening = (await page.data.structuredData()).contents[0]?.content
+  return { title: page.data.title, description: page.data.description ?? opening, path: page.url }
 }
 
 export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const page = blogSource.getPage([(await props.params).slug])
   // Answer an unknown post's address with the not-found page
   if (!page) notFound()
-  const info = postInfo(page)
-  return pageMetadata({ ...info, title: `${info.title} | ${site.name}` })
+  return pageMetadata(await postInfo(page))
 }
 
 /** One post: its day, title and the people who wrote it over the text. */
@@ -38,7 +41,7 @@ export default async function PostPage(props: PageProps<"/blog/[slug]">) {
   if (!page) notFound()
   const date = new Date(page.data.date)
   const { body: Body } = await page.data.load()
-  const data = await blogPosting(postInfo(page), { published: date, modified: postChange(page.path), authors: page.data.authors })
+  const data = await blogPosting(await postInfo(page), { published: date, modified: postChange(page.path), authors: page.data.authors })
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-16">
       <JsonLd data={data} />

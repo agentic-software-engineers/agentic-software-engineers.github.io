@@ -15,7 +15,7 @@ export async function generateMetadata(props: PageProps<"/architecture/o3s/[view
   // Answer an unknown view's address with the not-found page
   if (!view) notFound()
   return pageMetadata({
-    title: `${view.title} | o3s architecture`,
+    title: `${view.title} · o3s architecture`,
     description: `The ${view.title} of the o3s architecture.`,
     path: `/architecture/o3s/${view.id}`,
   })

@@ -44,8 +44,15 @@ export interface PageInfo {
 }
 
 /**
- * A page's metadata: its title and description, shown in its link preview too, at the page's own address. A page with
- * no description of its own takes the site's, as link previews need one.
+ * The site's title, and the title of every other page, which names the page first and the site last. A page adds its
+ * own parts in front, like the project a docs page belongs to.
+ */
+export const siteTitle = { default: site.name, template: `%s | ${site.name}` }
+
+/**
+ * A page's metadata: its title and description, shown in its link preview too, at the page's own address. The page's
+ * title gains the site's name from the title template, while the preview names the site apart as its site name. A
+ * page with no description of its own takes the site's, as link previews need one.
  */
 export function pageMetadata({ title, description = tagline, path }: PageInfo): Metadata {
   return { title, description, alternates: { canonical: path }, openGraph: { ...preview, url: path, title, description } }
