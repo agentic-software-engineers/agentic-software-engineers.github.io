@@ -291,6 +291,34 @@ test("every page describes itself in structured data", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+/* Every blog post the sitemap lists, by its path */
+const posts = pages.filter((path) => /^\/blog\/./.test(path))
+
+/** The names a page's authors show, each with the profile it links to. */
+const shownAuthors = (page: Page, scope: string) =>
+  page.locator(`${scope} [data-slot='avatars'] > span a`).evaluateAll((links) => links.map((link) => ({ name: link.textContent, url: link.getAttribute("href") })))
+
+// A post and the blog name each author as the post's structured data does, linked to the author's profile.
+test("the blog names each author as the post's structured data does", async ({ page }) => {
+  const problems: string[] = []
+
+  // Read each post's authors from its structured data and compare them with the names on the post and on the blog
+  for (const path of posts) {
+    await page.goto(path, { waitUntil: "domcontentloaded" })
+    const data = JSON.parse((await page.locator("script[type='application/ld+json']").first().textContent())!) as { author: { name: string; url: string }[] }
+    const named = data.author.map(({ name, url }) => ({ name, url }))
+    const onPost = await shownAuthors(page, "main header")
+    await page.goto("/blog", { waitUntil: "domcontentloaded" })
+    const onBlog = await shownAuthors(page, `main li:has(a[href='${path}'])`)
+    // Each place shows the authors by the same names and profiles as the structured data
+    if (JSON.stringify(onPost) !== JSON.stringify(named)) problems.push(`${path}: shows ${JSON.stringify(onPost)}`)
+    if (JSON.stringify(onBlog) !== JSON.stringify(named)) problems.push(`/blog for ${path}: shows ${JSON.stringify(onBlog)}`)
+  }
+
+  expect(posts).not.toHaveLength(0)
+  expect(problems).toEqual([])
+})
+
 // The docs tree lists every docs page the sitemap holds, and nothing beyond them.
 test("the docs tree lists every docs page", async ({ page }) => {
   const tree = await docsTree(page)
