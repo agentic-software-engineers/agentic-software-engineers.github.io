@@ -53,6 +53,7 @@ next-env.d.ts
 /.architecture/
 
 # o3s screens
+/.screens/
 /public/screens/
 
 # fumadocs
