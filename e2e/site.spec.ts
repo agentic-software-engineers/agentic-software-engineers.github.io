@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 
-import { expect, type Locator, type Page, test } from "@playwright/test"
+import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test"
 
 /* Every page the sitemap lists, by its path, with the day it names as the page's last change */
 const sitemap = [...readFileSync("out/sitemap.xml", "utf8").matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(
@@ -208,16 +208,58 @@ test("every page previews itself", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
-/** Each page's title and description as its head names them, by the page's path. */
-async function heads(page: Page) {
+/* The site's production origin, where the sitemap places every page */
+const production = new URL(readFileSync("out/sitemap.xml", "utf8").match(/<loc>([^<]+)<\/loc>/)![1]).origin
+
+/* The tags every link preview reads, and the ones each of its pictures carries */
+const previewTags = ["og:description", "og:image", "og:locale", "og:site_name", "og:title", "og:type", "og:url", "twitter:card"]
+const pictureTags = ["alt", "height", "type", "width"]
+
+/* The largest page head and preview picture a messenger still reads, in bytes */
+const headLimit = 300 * 1024
+const pictureLimit = 300 * 1024
+
+/** The text of an attribute as the HTML writes it, with its character references read back. */
+const decode = (text: string) =>
+  text.replace(/&(amp|quot|lt|gt|#x27|#39);/g, (_, name: string) => ({ amp: "&", quot: '"', lt: "<", gt: ">", "#x27": "'", "#39": "'" })[name]!)
+
+/**
+ * The link preview a page serves in the head of its HTML, as a crawler reads it with no script run: its tags by name,
+ * its title, its pictures in order, each with the properties that follow it, its links by relation, and the head's length
+ * in bytes.
+ */
+async function preview(request: APIRequestContext, path: string) {
+  const html = (await (await request.get(path)).body()).toString("utf8")
+  const head = html.slice(0, html.indexOf("</head>"))
+  const tags = new Map<string, string>()
+  const pictures: Record<string, string>[] = []
+  // Read each meta tag in order, a picture's properties belonging to the picture before them
+  for (const [, key, value] of head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)) {
+    // Start a picture at its address and add each property to the latest one
+    if (key === "og:image") pictures.push({ url: decode(value) })
+    else if (key.startsWith("og:image:")) pictures.at(-1)![key.slice("og:image:".length)] = decode(value)
+    tags.set(key, tags.get(key) ?? decode(value))
+  }
+  const links = new Map([...head.matchAll(/<link rel="([^"]+)" href="([^"]+)"([^>]*)>/g)].map(([, rel, href, rest]) => [rel, { href: decode(href), rest }]))
+  const title = decode(head.match(/<title>([^<]*)<\/title>/)?.[1] ?? "")
+  return { tags, title, pictures, links, size: Buffer.byteLength(head) }
+}
+
+/** A PNG's width and height as its header names them, or nothing for a file that is no PNG. */
+function pngSize(file: Buffer) {
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  // A PNG opens with its signature, followed by the header that names its size
+  if (file.length < 24 || !file.subarray(0, 8).equals(signature)) return undefined
+  return { width: file.readUInt32BE(16), height: file.readUInt32BE(20) }
+}
+
+/** Each page's title and description as the head it serves names them, by the page's path. */
+async function heads(request: APIRequestContext) {
   const found = new Map<string, { title: string; description: string | null }>()
-  // Visit each page and read its head
+  // Read the head each page serves
   for (const path of pages) {
-    await page.goto(path, { waitUntil: "domcontentloaded" })
-    found.set(path, await page.evaluate(() => ({
-      title: document.title,
-      description: document.head.querySelector("meta[name='description']")?.getAttribute("content") ?? null,
-    })))
+    const { tags, title } = await preview(request, path)
+    found.set(path, { title, description: tags.get("description") ?? null })
   }
   return found
 }
@@ -232,10 +274,10 @@ test.describe("every page's head", () => {
   let found: Awaited<ReturnType<typeof heads>>
 
   /* Read every page's head once, for each check below */
-  test.beforeAll(async ({ browser }, testInfo) => {
-    const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
-    found = await heads(page)
-    await page.close()
+  test.beforeAll(async ({ playwright }, testInfo) => {
+    const request = await playwright.request.newContext({ baseURL: testInfo.project.use.baseURL })
+    found = await heads(request)
+    await request.dispose()
   })
 
   // Every page carries a title of its own, which ends with the site's name, the title of the home page.
@@ -260,32 +302,82 @@ test.describe("every page's head", () => {
   })
 })
 
-// Every page's preview picture stands at an address named by its content, so a new picture reaches link previews at
-// a new address, and its type and size match the picture itself.
-test("every page previews a picture at an address its content names", async ({ page, request }) => {
+// Every page serves each tag a link preview reads, filled, in a head within the bytes messengers read, and a large card.
+test("every page serves a complete link preview in its HTML head", async ({ request }) => {
   const problems: string[] = []
 
-  // Visit each page, then load the picture its preview names
+  // Read the head each page serves
   for (const path of pages) {
-    await page.goto(path, { waitUntil: "domcontentloaded" })
-    const image = await page.evaluate(() => {
-      const content = (selector: string) => document.head.querySelector(selector)?.getAttribute("content") ?? ""
-      return {
-        url: content("meta[property='og:image']"),
-        type: content("meta[property='og:image:type']"),
-        width: Number(content("meta[property='og:image:width']")),
-        height: Number(content("meta[property='og:image:height']")),
-      }
-    })
-    const response = await request.get(new URL(image.url, "http://site").pathname)
-    const png = await response.body()
+    const { tags, pictures, size } = await preview(request, path)
+    problems.push(...previewTags.filter((tag) => !tags.get(tag)).map((tag) => `${path}: serves no ${tag}`))
+    problems.push(...pictures.flatMap((picture) => pictureTags.filter((tag) => !picture[tag]).map((tag) => `${path}: ${picture.url} has no og:image:${tag}`)))
+    // The preview shows its picture as a large card
+    if (tags.get("twitter:card") !== "summary_large_image") problems.push(`${path}: twitter:card ${tags.get("twitter:card")}`)
+    // The whole head stands within the bytes messengers read
+    if (size >= headLimit) problems.push(`${path}: the head ends after ${size} bytes`)
+  }
 
-    // The picture's file name carries the hash of its content
-    if (!/\/og-image\.[\w-]{8,}\.png$/.test(image.url)) problems.push(`${path}: previews the picture at ${image.url}`)
-    // The picture loads with the type the preview names
-    if (!response.ok() || response.headers()["content-type"] !== image.type) problems.push(`${path}: ${image.url} answers ${response.status()} as ${response.headers()["content-type"]}, the preview names ${image.type}`)
-    // The size the preview names is the picture's own, read from its PNG header
-    if (png.readUInt32BE(16) !== image.width || png.readUInt32BE(20) !== image.height) problems.push(`${path}: the preview names ${image.width}×${image.height}`)
+  expect(problems).toEqual([])
+})
+
+// Every page's preview names the page's canonical address and its pictures by absolute https addresses on the site's host.
+test("every page previews its canonical address and pictures on the site's host", async ({ request }) => {
+  const problems: string[] = []
+
+  // Compare each page's preview addresses with its canonical address and the site's host
+  for (const path of pages) {
+    const { tags, pictures, links } = await preview(request, path)
+    const canonical = links.get("canonical")?.href
+    const addresses = [canonical, tags.get("og:url"), tags.get("twitter:image"), ...pictures.map(({ url }) => url)].filter((url) => url !== undefined)
+
+    // The preview's address is the page's canonical one
+    if (!canonical || tags.get("og:url") !== canonical) problems.push(`${path}: og:url ${tags.get("og:url")}, canonical ${canonical}`)
+    problems.push(...addresses.filter((url) => !URL.canParse(url) || new URL(url).origin !== production || !url.startsWith("https://")).map((url) => `${path}: names ${url}`))
+  }
+
+  expect(problems).toEqual([])
+})
+
+// Every page's preview opens on a 1200×630 card, and each of its pictures is a PNG under 300 KB at an address named by
+// its content, whose type, width and height tags match the file the site serves.
+test("every page previews pictures that match their tags", async ({ request }) => {
+  const problems: string[] = []
+
+  // Load each picture every page's preview names
+  for (const path of pages) {
+    const { pictures } = await preview(request, path)
+    // Check each picture against the file the site serves at its address
+    for (const picture of pictures) {
+      const response = await request.get(new URL(picture.url).pathname)
+      const file = await response.body()
+      const size = pngSize(file)
+
+      // The picture's file name carries the hash of its content
+      if (!/\/[\w-]+\.[\w~-]{8,}\.png$/.test(picture.url)) problems.push(`${path}: previews the picture at ${picture.url}`)
+      // The picture loads with the type its tag names, small enough for every messenger
+      if (!response.ok() || response.headers()["content-type"] !== picture.type) problems.push(`${path}: ${picture.url} answers ${response.status()} as ${response.headers()["content-type"]}, tagged ${picture.type}`)
+      if (file.length >= pictureLimit) problems.push(`${path}: ${picture.url} weighs ${file.length} bytes`)
+      // The width and height the tags name are the picture's own, read from its PNG header
+      if (size?.width !== Number(picture.width) || size?.height !== Number(picture.height)) problems.push(`${path}: ${picture.url} is ${size?.width}×${size?.height}, tagged ${picture.width}×${picture.height}`)
+    }
+    // The first picture is the large card
+    if (pictures[0]?.width !== "1200" || pictures[0]?.height !== "630") problems.push(`${path}: opens on a ${pictures[0]?.width}×${pictures[0]?.height} picture`)
+  }
+
+  expect(problems).toEqual([])
+})
+
+// Every page links a square 180 px icon, which Messages shows when a preview's picture is too small.
+test("every page links a 180 px apple-touch-icon", async ({ request }) => {
+  const problems: string[] = []
+
+  // Load the icon each page links
+  for (const path of pages) {
+    const icon = (await preview(request, path)).links.get("apple-touch-icon")
+    const size = icon && pngSize(await (await request.get(icon.href)).body())
+
+    // The icon is a square of 180 px
+    if (size?.width !== 180 || size?.height !== 180) problems.push(`${path}: links the icon ${icon?.href} at ${size?.width}×${size?.height}`)
   }
 
   expect(problems).toEqual([])

@@ -1,8 +1,8 @@
 /**
  * Brings the ASE brand into the site: takes artwork at the commit scripts/artwork.commit names, in the checkout in
  * .artwork (CI places one there). It copies each font its brand/style/tokens.json names into app/fonts, with the faces
- * and the font variables the site's theme reads, the brand colours into app/brand, the ASE lockup in its light and dark
- * variants into public/brand, and the mark of each project in projects/ into public/brand/marks.
+ * and the font variables the site's theme reads, the brand colours and the ASE mark into app/brand, the ASE lockup in
+ * its light and dark variants into public/brand, and the mark of each project in projects/ into public/brand/marks.
  */
 import { execFileSync } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -63,6 +63,10 @@ rmSync(colors, { recursive: true, force: true })
 mkdirSync(colors, { recursive: true })
 copyFileSync(`${checkout}/brand/colors/tokens.css`, `${colors}/colors.css`)
 console.log(`colors: tokens.css copied to ${colors}/colors.css from artwork ${commit.slice(0, 7)}`)
+
+// Bring the ASE mark, the ship without its lettering, for the link preview
+copyFileSync(`${checkout}/brand/ase/logo/mark/color.svg`, `${colors}/mark.svg`)
+console.log(`mark: color copied to ${colors}/mark.svg from artwork ${commit.slice(0, 7)}`)
 
 // Bring the ASE lockup, the mark with its lettering, for the light and the dark theme
 const lockup = "public/brand/lockup"
