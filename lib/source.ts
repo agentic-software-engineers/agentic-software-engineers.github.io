@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs"
+import { dirname } from "node:path"
 import { createElement } from "react"
 import rehypeCitation from "rehype-citation"
 import { flattenTree } from "fumadocs-core/page-tree"
@@ -61,12 +62,14 @@ export const source = loader({
 })
 
 /**
- * The project a docs page belongs to, named by the folder scripts/products.mjs copies the project's docs into, which
- * is the project's repository. The pages in the docs' own folder belong to the docs as a whole.
+ * The name of the project a docs page belongs to, as the sidebar names the project's folder. The pages in the docs'
+ * own folder belong to the docs as a whole.
  */
 export function project(page: { path: string }) {
-  const [folder, ...rest] = page.path.split("/")
-  return rest.length ? folder : undefined
+  const folder = dirname(page.path).split("/")[0]
+  const node = source.getPageTree().children.find((node) => node.type === "folder" && source.getNodeMeta(node)?.path.startsWith(`${folder}/`))
+  // Name the folder that holds the page, and no project for a page in the docs' own folder
+  return node?.type === "folder" ? String(node.name) : undefined
 }
 
 /**

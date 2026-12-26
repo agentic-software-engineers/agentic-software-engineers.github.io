@@ -228,28 +228,36 @@ function shared(values: Map<string, string | null>) {
   return [...paths].filter(([, group]) => group.length > 1).map(([value, group]) => `${value}: ${group.join(", ")}`)
 }
 
-// Every page carries a title of its own, which ends with the site's name, the title of the home page.
-test("every page names itself and the site in a title of its own", async ({ page }) => {
-  const found = await heads(page)
-  const site = found.get("/")?.title
-  const titles = new Map([...found].map(([path, { title }]) => [path, title]))
+test.describe("every page's head", () => {
+  let found: Awaited<ReturnType<typeof heads>>
 
-  const unnamed = [...titles].filter(([path, title]) => path !== "/" && !title.endsWith(` | ${site}`)).map(([path, title]) => `${path}: ${title}`)
+  /* Read every page's head once, for each check below */
+  test.beforeAll(async ({ browser }, testInfo) => {
+    const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
+    found = await heads(page)
+    await page.close()
+  })
 
-  expect(site).toBeTruthy()
-  expect(shared(titles)).toEqual([])
-  expect(unnamed).toEqual([])
-})
+  // Every page carries a title of its own, which ends with the site's name, the title of the home page.
+  test("every page names itself and the site in a title of its own", async () => {
+    const site = found.get("/")?.title
+    const titles = new Map([...found].map(([path, { title }]) => [path, title]))
 
-// Every page carries a description of its own.
-test("every page describes itself in a description of its own", async ({ page }) => {
-  const found = await heads(page)
+    const unnamed = [...titles].filter(([path, title]) => path !== "/" && !title.endsWith(` | ${site}`)).map(([path, title]) => `${path}: ${title}`)
 
-  const descriptions = new Map([...found].map(([path, { description }]) => [path, description]))
-  const missing = [...descriptions].filter(([, description]) => !description).map(([path]) => path)
+    expect(site).toBeTruthy()
+    expect(shared(titles)).toEqual([])
+    expect(unnamed).toEqual([])
+  })
 
-  expect(missing).toEqual([])
-  expect(shared(descriptions)).toEqual([])
+  // Every page carries a description of its own.
+  test("every page describes itself in a description of its own", async () => {
+    const descriptions = new Map([...found].map(([path, { description }]) => [path, description]))
+    const missing = [...descriptions].filter(([, description]) => !description).map(([path]) => path)
+
+    expect(missing).toEqual([])
+    expect(shared(descriptions)).toEqual([])
+  })
 })
 
 // Every page's preview picture stands at an address named by its content, so a new picture reaches link previews at
