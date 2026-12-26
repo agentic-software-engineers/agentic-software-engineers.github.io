@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs"
 import { dirname } from "node:path"
+import type { StaticImageData } from "next/image"
 import { createElement } from "react"
 import rehypeCitation from "rehype-citation"
 import { flattenTree } from "fumadocs-core/page-tree"
@@ -12,6 +13,7 @@ import { z } from "zod"
 import { SimpleIcon } from "@/components/docs/simple-icon"
 import { blogPageSchema } from "@/lib/blog"
 import { rehypeReferenceLinks } from "@/lib/references"
+import { previewImage } from "@/lib/site"
 
 /** The site's address, for links that leave it, like the ones agents follow from llms.txt. */
 export const siteUrl = "https://agentic-software-engineers.com"
@@ -62,14 +64,25 @@ export const source = loader({
 })
 
 /**
- * The name of the project a docs page belongs to, as the sidebar names the project's folder. The pages in the docs'
- * own folder belong to the docs as a whole.
+ * The project a docs page belongs to: its folder, which names its mark and its card too, and its name as the sidebar
+ * names the folder. The pages in the docs' own folder belong to the docs as a whole.
  */
 export function project(page: { path: string }) {
   const folder = dirname(page.path).split("/")[0]
   const node = source.getPageTree().children.find((node) => node.type === "folder" && source.getNodeMeta(node)?.path.startsWith(`${folder}/`))
   // Name the folder that holds the page, and no project for a page in the docs' own folder
-  return node?.type === "folder" ? String(node.name) : undefined
+  return node?.type === "folder" ? { folder, name: String(node.name) } : undefined
+}
+
+/**
+ * The link preview picture of a project's pages: the card scripts/previews.mjs draws from the project's mark. A
+ * project without a mark has no card, and its pages show the site's.
+ */
+export async function projectImage({ folder, name }: { folder: string; name: string }) {
+  // Leave the picture to the site's card for a project without a card of its own
+  if (!existsSync(`app/previews/${folder}.png`)) return undefined
+  const card: StaticImageData = (await import(`@/app/previews/${folder}.png`)).default
+  return previewImage(card, `The mark of ${name}`)
 }
 
 /**
