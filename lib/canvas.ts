@@ -11,7 +11,8 @@ const least = 0.5
  * room when that is less, so a fitted view always shows all of it. The zoom comes from xyflow's own fitting.
  */
 export function floor(content: Rect, width: number, height: number, room: Room) {
-  // A window still unmeasured keeps xyflow's own smallest zoom
-  if (!width || !height) return least
-  return getViewportForBounds(content, width, height, 0, least, room).zoom
+  const { zoom } = getViewportForBounds(content, width, height, 0, least, room)
+  // A window with no room left inside the room kept clear, as one still unmeasured, keeps xyflow's own smallest zoom
+  if (!(zoom > 0)) return least
+  return zoom
 }

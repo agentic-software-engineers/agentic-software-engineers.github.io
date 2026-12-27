@@ -23,3 +23,12 @@ test("a small canvas keeps the default smallest zoom", () => {
 
   expect(least).toBe(0.5)
 })
+
+// A window with no room left inside the room kept clear keeps xyflow's own smallest zoom.
+test("a window without room keeps the default smallest zoom", () => {
+  const { content, window } = canvas.cramped
+
+  const least = floor(content, window.width, window.height, canvas.room)
+
+  expect(least).toBe(0.5)
+})
