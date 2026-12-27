@@ -69,6 +69,14 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: agentic-software-engineers/print-station
+          path: .products/print-station
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           repository: agentic-software-engineers/taperec
           path: .products/taperec
           fetch-depth: 0
