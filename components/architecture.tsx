@@ -1,7 +1,5 @@
 "use client"
 
-import "@likec4/diagram/styles.css"
-
 import { LikeC4Model } from "@likec4/core/model"
 import { LikeC4Diagram, LikeC4MantineProvider, LikeC4ModelProvider, useCurrentView, useDiagram, useDiagramSelector, useLikeC4ViewModel } from "@likec4/diagram"
 import { ChevronLeft, ChevronRight, Search } from "lucide-react"

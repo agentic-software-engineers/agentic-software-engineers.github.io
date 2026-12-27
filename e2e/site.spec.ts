@@ -138,6 +138,22 @@ test("every page opens cleanly", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+// Every page names each stylesheet it applies in the page it first answers with, so the browser lays out everything the
+// page draws once its styles have arrived.
+test("every page brings its stylesheets with its first answer", async ({ page }) => {
+  const problems: string[] = []
+
+  // Visit each page and compare the stylesheets it applies with those its answer names
+  for (const path of pages) {
+    const answer = await (await open(page, path))!.text()
+    const sent = [...answer.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(([, href]) => href)
+    const applied = await page.locator("link[rel='stylesheet']").evaluateAll((links) => links.map((link) => link.getAttribute("href")!))
+    problems.push(...applied.filter((href) => !sent.includes(href)).map((href) => `${path}: ${href} arrives after the page`))
+  }
+
+  expect(problems).toEqual([])
+})
+
 // Every page holds one main landmark and closes with its footer at the window's foot or below the page, and a canvas
 // page fills the window instead.
 test("every page holds one main landmark and closes with its footer or its canvas", async ({ page }) => {
@@ -652,7 +668,8 @@ test("a link opens its page at the top", async ({ page }) => {
     const target = link(page)
     const href = (await target.getAttribute("href"))!
     await target.click()
-    await expect(page).toHaveURL(new RegExp(`${href}$`))
+    // The browser announces the new address as the page takes it, so the wait leaves the page free to render
+    await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
     await expect(page.locator("h1").first()).toBeVisible()
     const top = await scrolled(page)
     // The new page stands at its top
