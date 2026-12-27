@@ -592,20 +592,26 @@ const clear = (page: Page) =>
     return nodes.every((node) => node.top >= bar.bottom && node.bottom <= zoom.top)
   })
 
-// A canvas fitted to its content, on opening and from the fit button, keeps it clear of the bar and the zoom group.
+// A canvas fitted to its content, on opening and from the fit button, keeps it clear of the bar and the zoom group, in
+// the device's window and in a window so short that a large map fits only far out.
 test("a fitted canvas keeps its content clear of its controls", async ({ page }) => {
   const canvases = pages.filter((path) => /^\/(architecture|screens)\//.test(path))
   expect(canvases.length).toBeGreaterThan(0)
+  const { width, height } = page.viewportSize()!
 
-  // Check each canvas as it opens, then zoom in and fit it again
-  for (const path of canvases) {
-    await open(page, path)
-    await expect.poll(() => clear(page), { message: `${path} on opening` }).toBe(true)
-    await page.getByRole("button", { name: "Zoom in" }).click()
-    await page.getByRole("button", { name: "Zoom in" }).click()
-    await page.getByRole("button", { name: "Fit to screen" }).click()
+  // Check every canvas in the device's window, then in the short one
+  for (const size of [height, 400].map((tall) => ({ width, height: tall }))) {
+    await page.setViewportSize(size)
+    // Check each canvas as it opens, then zoom in and fit it again
+    for (const path of canvases) {
+      await open(page, path)
+      await expect.poll(() => clear(page), { message: `${path} in ${size.height}px on opening` }).toBe(true)
+      await page.getByRole("button", { name: "Zoom in" }).click()
+      await page.getByRole("button", { name: "Zoom in" }).click()
+      await page.getByRole("button", { name: "Fit to screen" }).click()
 
-    await expect.poll(() => clear(page), { message: `${path} after fit` }).toBe(true)
+      await expect.poll(() => clear(page), { message: `${path} in ${size.height}px after fit` }).toBe(true)
+    }
   }
 })
 

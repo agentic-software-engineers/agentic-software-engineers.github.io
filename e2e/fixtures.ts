@@ -116,3 +116,13 @@ export const previewSite = {
   previewPage,
   png,
 }
+
+/**
+ * The example canvases the tests of the smallest zoom build on, each with its content's extent, the window it shows in
+ * and the room a fitted view keeps clear at each side: one far taller than its window, one smaller than its window.
+ */
+export const canvas = {
+  room: { top: "76px", bottom: "68px", left: "16px", right: "16px" } as const,
+  small: { content: { x: 0, y: 0, width: 400, height: 300 }, window: { width: 1280, height: 720 } },
+  tall: { content: { x: 0, y: 12, width: 1600, height: 22295 }, window: { width: 1280, height: 720 } },
+}
