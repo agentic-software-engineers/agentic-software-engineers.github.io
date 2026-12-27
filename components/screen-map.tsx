@@ -21,7 +21,7 @@ import {
 import { X } from "lucide-react"
 import { Window } from "@agentic-software-engineers/elements/components"
 import { CopyIcon, IssueIcon, SaveIcon } from "@/components/screen-icons"
-import { CanvasBar, clearance as bar, Ground, room as free, Zoom } from "@/components/canvas-controls"
+import { CanvasBar, clearance as bar, Ground, room as free, useFloor, Zoom } from "@/components/canvas-controls"
 
 import type { MapGroup, MapNode, screenMap } from "@/lib/screen-map"
 
@@ -192,6 +192,7 @@ function ScreenCanvas({ map }: { map: ScreenMapData }) {
   // Open where the address points: a group's area by its hash, a screen and its tools by the query
   const group = useSyncExternalStore(hashChanges, () => location.hash.slice(1) || undefined, () => undefined)
   const [selected, setSelected] = useState(() => new URLSearchParams(location.search).get("screen") ?? undefined)
+  const least = useFloor()
   const screen = map.nodes.find((n) => n.id === selected && n.type === "screen")
   const nodes: Node[] = [
     ...map.groups.map((g) => ({ id: area(g), type: "group", position: { x: g.x, y: g.y }, width: g.width, height: g.height, selectable: false, zIndex: -1, data: { group: g } })),
@@ -223,7 +224,7 @@ function ScreenCanvas({ map }: { map: ScreenMapData }) {
         edgeTypes={edgeTypes}
         colorMode={mode}
         onlyRenderVisibleElements
-        minZoom={0.03}
+        minZoom={least}
         nodesDraggable={false}
         nodesConnectable={false}
         onNodeClick={(_, node) => {

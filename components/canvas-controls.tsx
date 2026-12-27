@@ -1,8 +1,10 @@
 "use client"
 
-import { Background, BackgroundVariant, Panel, useReactFlow, useStore } from "@xyflow/react"
+import { Background, BackgroundVariant, getNodesBounds, Panel, useReactFlow, useStore } from "@xyflow/react"
 import { Maximize, Minus, Plus } from "lucide-react"
 import type { CSSProperties, ReactNode } from "react"
+
+import { floor } from "@/lib/canvas"
 
 export const tool =
   "inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-lg px-2 text-sm text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-fd-ring aria-pressed:bg-fd-primary/10 aria-pressed:text-fd-primary"
@@ -19,6 +21,12 @@ export const clearance = {
   left: "16px",
   right: "16px",
 } as const
+
+/** The smallest zoom of the canvas around it: xyflow's own, or less when its whole content needs less to fit the window
+    clear of the controls, so Fit always shows all of it. */
+export function useFloor() {
+  return useStore((s) => floor(getNodesBounds(s.nodes, { nodeLookup: s.nodeLookup, nodeOrigin: s.nodeOrigin }), s.width, s.height, clearance))
+}
 
 /** The canvas's free room as CSS variables, for panels that sit below the bar or above the zoom group. */
 export const room = { "--ase-canvas-top": `${gap + barHeight + gap}px`, "--ase-canvas-bottom": `${gap + zoomHeight + gap}px` } as CSSProperties
