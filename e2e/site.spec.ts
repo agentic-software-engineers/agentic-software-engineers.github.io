@@ -615,6 +615,36 @@ test("a fitted canvas keeps its content clear of its controls", async ({ page })
   }
 })
 
+/** The zoom a canvas shows, read from its viewport's scale. */
+const zoom = (page: Page) =>
+  page.locator(".ase-canvas .react-flow__viewport").first().evaluate((viewport) => new DOMMatrix(getComputedStyle(viewport).transform).a)
+
+// A canvas zooms out until its whole content fits clear of its controls, and no further than xyflow's own smallest zoom
+// where it fits at that.
+test("a canvas zooms out as far as its whole content needs", async ({ page }) => {
+  const canvases = pages.filter((path) => /^\/(architecture|screens)\//.test(path))
+  expect(canvases.length).toBeGreaterThan(0)
+
+  // Fit each canvas, then zoom out until the zoom holds
+  for (const path of canvases) {
+    await open(page, path)
+    await page.getByRole("button", { name: "Fit to screen" }).click()
+    await expect.poll(() => clear(page), { message: `${path} after fit` }).toBe(true)
+    const fitted = await zoom(page)
+    let least = fitted
+    // Each step out lowers the zoom until it reaches the canvas's smallest
+    for (let step = 0; step < 40; step++) {
+      await page.getByRole("button", { name: "Zoom out" }).click()
+      const next = await zoom(page)
+      // The zoom holding marks the smallest
+      if (next >= least) break
+      least = next
+    }
+
+    expect(least, path).toBeCloseTo(Math.min(fitted, 0.5), 3)
+  }
+})
+
 /** How far the window stands scrolled once the page has drawn two frames. */
 const scrolled = (page: Page) =>
   page.evaluate(() => new Promise<number>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY)))))

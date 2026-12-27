@@ -7,7 +7,6 @@ import {
   type Edge,
   type EdgeProps,
   EdgeLabelRenderer,
-  getNodesBounds,
   Handle,
   MarkerType,
   type Node,
@@ -22,9 +21,8 @@ import {
 import { X } from "lucide-react"
 import { Window } from "@agentic-software-engineers/elements/components"
 import { CopyIcon, IssueIcon, SaveIcon } from "@/components/screen-icons"
-import { CanvasBar, clearance as bar, Ground, room as free, Zoom } from "@/components/canvas-controls"
+import { CanvasBar, clearance as bar, Ground, room as free, useFloor, Zoom } from "@/components/canvas-controls"
 
-import { floor } from "@/lib/canvas"
 import type { MapGroup, MapNode, screenMap } from "@/lib/screen-map"
 
 type ScreenMapData = ReturnType<typeof screenMap>
@@ -194,8 +192,7 @@ function ScreenCanvas({ map }: { map: ScreenMapData }) {
   // Open where the address points: a group's area by its hash, a screen and its tools by the query
   const group = useSyncExternalStore(hashChanges, () => location.hash.slice(1) || undefined, () => undefined)
   const [selected, setSelected] = useState(() => new URLSearchParams(location.search).get("screen") ?? undefined)
-  const width = useStore((s) => s.width)
-  const height = useStore((s) => s.height)
+  const least = useFloor()
   const screen = map.nodes.find((n) => n.id === selected && n.type === "screen")
   const nodes: Node[] = [
     ...map.groups.map((g) => ({ id: area(g), type: "group", position: { x: g.x, y: g.y }, width: g.width, height: g.height, selectable: false, zIndex: -1, data: { group: g } })),
@@ -217,8 +214,6 @@ function ScreenCanvas({ map }: { map: ScreenMapData }) {
     markerEnd: { type: MarkerType.ArrowClosed, color: "var(--color-fd-muted-foreground)" },
     data: { label: edge.label, back: edge.back, at: edge.at, route: edge.route },
   }))
-  // The map zooms out as far as its whole extent needs to fit the window
-  const least = floor(getNodesBounds(nodes), width, height, bar)
 
   return (
     <div className="ase-canvas relative size-full" style={free}>
