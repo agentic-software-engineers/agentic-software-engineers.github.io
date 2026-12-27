@@ -2,8 +2,9 @@
  * Draws the site's link preview cards from the brand tokens: each card is a 1200 by 630 PNG in app/previews with one
  * mark alone, centred inside the square that small previews crop to, on the dark theme's background from
  * app/globals.css, read through the brand colours. The ASE card shows the ASE mark, and each product with docs in
- * content/docs and a mark in public/brand/marks gets a card of its own, named after the product. scripts/brand.mjs
- * brings the marks and the colours, and scripts/products.mjs the docs.
+ * content/docs and a mark in public/brand/marks gets a card of its own, named after the product. The products with a
+ * card go to app/previews/cards.json, which the site reads to pick a page's card. scripts/brand.mjs brings the marks
+ * and the colours, and scripts/products.mjs the docs.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { ImageResponse } from "next/og.js"
@@ -62,4 +63,7 @@ const products = readdirSync("content/docs", { withFileTypes: true })
   .map((entry) => entry.name)
 // Draw each product's card from its mark
 for (const product of products) writeFileSync(`${target}/${product}.png`, await card(`public/brand/marks/${product}.svg`))
-console.log(`previews: drew the cards of ${products.join(", ")} to ${target}`)
+writeFileSync(`${target}/cards.json`, `${JSON.stringify(products, null, 2)}\n`)
+// Name the products whose cards were drawn, or that the ASE card stands alone
+const drawn = products.length ? `drew the cards of ${products.join(", ")} to ${target}` : "kept the ASE card alone, as no product has a mark yet"
+console.log(`previews: ${drawn}`)

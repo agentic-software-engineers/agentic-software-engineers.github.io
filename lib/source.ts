@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { dirname } from "node:path"
 import type { StaticImageData } from "next/image"
 import { createElement } from "react"
@@ -74,13 +74,16 @@ export function project(page: { path: string }) {
   return node?.type === "folder" ? { folder, name: String(node.name) } : undefined
 }
 
+/** The products with a card of their own, as scripts/previews.mjs lists them beside the cards it draws. */
+const cards: string[] = JSON.parse(readFileSync("app/previews/cards.json", "utf8"))
+
 /**
  * The link preview picture of a project's pages: the card scripts/previews.mjs draws from the project's mark. A
  * project without a mark has no card, and its pages show the site's.
  */
 export async function projectImage({ folder, name }: { folder: string; name: string }) {
   // Leave the picture to the site's card for a project without a card of its own
-  if (!existsSync(`app/previews/${folder}.png`)) return undefined
+  if (!cards.includes(folder)) return undefined
   const card: StaticImageData = (await import(`@/app/previews/${folder}.png`)).default
   return previewImage(card, `The mark of ${name}`)
 }
