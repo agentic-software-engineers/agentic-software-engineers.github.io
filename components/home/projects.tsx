@@ -9,6 +9,7 @@ const projects = [
   { name: "Open Secure Software Suite", repo: "o3s", serial: 1 },
   { name: "Dev Container Features", repo: "devcontainer-features", serial: 2 },
   { name: "taperec", repo: "taperec", serial: 3 },
+  { name: "Print Station", repo: "print-station", serial: 4 },
 ]
 
 /** Descriptions come from each repository on GitHub. */

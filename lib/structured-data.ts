@@ -1,14 +1,14 @@
 import type { Article, BlogPosting, Graph, Organization, WebSite, WithContext } from "schema-dts"
 
 import { displayName, profileUrl } from "@/lib/authors"
-import { preview, site, tagline, type PageInfo } from "@/lib/site"
+import { aseImage, site, tagline, type PageInfo } from "@/lib/site"
 import { siteUrl } from "@/lib/source"
 
 /** A path of the site as the full address structured data names. */
 const absolute = (path: string) => `${siteUrl}${path === "/" ? "" : path}`
 
-/** The picture each page's link preview shows, which Google takes as the page's image as well. */
-const image = absolute(preview.images[0].url)
+/** The picture a page's link preview shows, which Google takes as the page's image as well. */
+const image = (page: PageInfo) => absolute((page.image ?? aseImage).url)
 
 /** The community behind the site, which publishes every page and writes the docs. */
 const organization = {
@@ -32,7 +32,7 @@ export function home(): Graph {
   }
 }
 
-/** A blog post as Google reads articles: its headline, days, authors by their GitHub profiles and the site's picture. */
+/** A blog post as Google reads articles: its headline, days, authors by their GitHub profiles and its picture. */
 export async function blogPosting(page: PageInfo, { published, modified, authors }: { published: Date; modified: Date; authors: string[] }): Promise<WithContext<BlogPosting>> {
   return {
     "@context": "https://schema.org",
@@ -41,7 +41,7 @@ export async function blogPosting(page: PageInfo, { published, modified, authors
     description: page.description ?? tagline,
     url: absolute(page.path),
     mainEntityOfPage: absolute(page.path),
-    image,
+    image: image(page),
     datePublished: published.toISOString(),
     dateModified: modified.toISOString(),
     author: await Promise.all(authors.map(async (login) => ({ "@type": "Person" as const, name: await displayName(login), url: profileUrl(login) }))),
@@ -49,7 +49,7 @@ export async function blogPosting(page: PageInfo, { published, modified, authors
   }
 }
 
-/** A docs page as Google reads articles: its headline, the day it last changed and the community that writes the docs. */
+/** A docs page as Google reads articles: its headline, its picture, the day it last changed and the community that writes the docs. */
 export function article(page: PageInfo, { modified }: { modified: Date }): WithContext<Article> {
   return {
     "@context": "https://schema.org",
@@ -58,7 +58,7 @@ export function article(page: PageInfo, { modified }: { modified: Date }): WithC
     description: page.description ?? tagline,
     url: absolute(page.path),
     mainEntityOfPage: absolute(page.path),
-    image,
+    image: image(page),
     dateModified: modified.toISOString(),
     author: organization,
     publisher: organization,

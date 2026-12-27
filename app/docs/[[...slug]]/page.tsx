@@ -16,12 +16,15 @@ import { JsonLd } from "@/components/json-ld"
 import { SiteSource } from "@/components/site-source"
 import { docsChange } from "@/lib/changes"
 import { pageMetadata, type PageInfo } from "@/lib/site"
-import { markdownUrl, neighbours, project, siteUrl, source } from "@/lib/source"
+import { markdownUrl, neighbours, project, projectImage, siteUrl, source } from "@/lib/source"
 import { article } from "@/lib/structured-data"
 
-/** What a docs page says about itself, which its metadata and its structured data both read. */
-function docsInfo(page: NonNullable<ReturnType<typeof source.getPage>>): PageInfo {
-  return { title: page.data.title, description: page.data.description, path: page.url }
+/** What a docs page says about itself, with its project's card as its picture, which its metadata and its structured data both read. */
+async function docsInfo(page: NonNullable<ReturnType<typeof source.getPage>>): Promise<PageInfo> {
+  const owner = project(page)
+  // Show the card of the page's project, and the site's card for a page outside every project
+  const image = owner ? await projectImage(owner) : undefined
+  return { title: page.data.title, description: page.data.description, path: page.url, image }
 }
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
@@ -45,7 +48,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
     >
       {/* Below that width, the repository leads the page and scrolls away with it */}
       <SiteSource className="w-full xl:hidden" />
-      <JsonLd data={article(docsInfo(page), { modified: docsChange(page) })} />
+      <JsonLd data={article(await docsInfo(page), { modified: docsChange(page) })} />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       {/* the page actions, sharing the full width on phones, and the platform tabs below them */}
@@ -78,9 +81,9 @@ export async function generateMetadata(props: PageProps<"/docs/[[...slug]]">): P
   // Show the not-found page for a path outside the docs
   if (!page) notFound()
 
-  const info = docsInfo(page)
-  const name = project(page)
+  const info = await docsInfo(page)
+  const owner = project(page)
   // Name the page's project in front of the docs, and the docs alone for a page outside every project
-  const docs = name ? `${name} Docs` : "Docs"
+  const docs = owner ? `${owner.name} Docs` : "Docs"
   return pageMetadata({ ...info, title: `${info.title} · ${docs}` })
 }

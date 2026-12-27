@@ -1,7 +1,7 @@
 import { site } from "@/lib/site"
 
 /** The products whose docs the site carries, each named as its repository and its docs folder. */
-const products = ["devcontainer-features", "o3s", "taperec"]
+const products = ["devcontainer-features", "o3s", "print-station", "taperec"]
 
 const org = "agentic-software-engineers"
 

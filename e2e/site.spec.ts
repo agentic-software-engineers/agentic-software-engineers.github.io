@@ -1,6 +1,9 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test"
+
+import { crawlers, strictest } from "../lib/crawlers.mjs"
+import { missingTags, pngSize, readPreview } from "../lib/previews.mjs"
 
 /* Every page the sitemap lists, by its path, with the day it names as the page's last change */
 const sitemap = [...readFileSync("out/sitemap.xml", "utf8").matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(
@@ -138,6 +141,22 @@ test("every page opens cleanly", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+// Every page names each stylesheet it applies in the page it first answers with, so the browser lays out everything the
+// page draws once its styles have arrived.
+test("every page brings its stylesheets with its first answer", async ({ page }) => {
+  const problems: string[] = []
+
+  // Visit each page and compare the stylesheets it applies with those its answer names
+  for (const path of pages) {
+    const answer = await (await open(page, path))!.text()
+    const sent = [...answer.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(([, href]) => href)
+    const applied = await page.locator("link[rel='stylesheet']").evaluateAll((links) => links.map((link) => link.getAttribute("href")!))
+    problems.push(...applied.filter((href) => !sent.includes(href)).map((href) => `${path}: ${href} arrives after the page`))
+  }
+
+  expect(problems).toEqual([])
+})
+
 // Every page holds one main landmark and closes with its footer at the window's foot or below the page, and a canvas
 // page fills the window instead.
 test("every page holds one main landmark and closes with its footer or its canvas", async ({ page }) => {
@@ -211,46 +230,12 @@ test("every page previews itself", async ({ page }) => {
 /* The site's production origin, where the sitemap places every page */
 const production = new URL(readFileSync("out/sitemap.xml", "utf8").match(/<loc>([^<]+)<\/loc>/)![1]).origin
 
-/* The tags every link preview reads, and the ones each of its pictures carries */
-const previewTags = ["og:description", "og:image", "og:locale", "og:site_name", "og:title", "og:type", "og:url", "twitter:card"]
-const pictureTags = ["alt", "height", "type", "width"]
+/* The bytes of a page the most sparing crawler reads, and the weight of picture the most sparing one takes */
+const limits = strictest(crawlers)
 
-/* The largest page head and preview picture a messenger still reads, in bytes */
-const headLimit = 300 * 1024
-const pictureLimit = 300 * 1024
-
-/** The text of an attribute as the HTML writes it, with its character references read back. */
-const decode = (text: string) =>
-  text.replace(/&(amp|quot|lt|gt|#x27|#39);/g, (_, name: string) => ({ amp: "&", quot: '"', lt: "<", gt: ">", "#x27": "'", "#39": "'" })[name]!)
-
-/**
- * The link preview a page serves in the head of its HTML, as a crawler reads it with no script run: its tags by name,
- * its title, its pictures in order, each with the properties that follow it, its links by relation, and the head's length
- * in bytes.
- */
+/** The link preview a page serves in the head of its HTML, as a crawler reads it with no script run. */
 async function preview(request: APIRequestContext, path: string) {
-  const html = (await (await request.get(path)).body()).toString("utf8")
-  const head = html.slice(0, html.indexOf("</head>"))
-  const tags = new Map<string, string>()
-  const pictures: Record<string, string>[] = []
-  // Read each meta tag in order, a picture's properties belonging to the picture before them
-  for (const [, key, value] of head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)) {
-    // Start a picture at its address and add each property to the latest one
-    if (key === "og:image") pictures.push({ url: decode(value) })
-    else if (key.startsWith("og:image:")) pictures.at(-1)![key.slice("og:image:".length)] = decode(value)
-    tags.set(key, tags.get(key) ?? decode(value))
-  }
-  const links = new Map([...head.matchAll(/<link rel="([^"]+)" href="([^"]+)"([^>]*)>/g)].map(([, rel, href, rest]) => [rel, { href: decode(href), rest }]))
-  const title = decode(head.match(/<title>([^<]*)<\/title>/)?.[1] ?? "")
-  return { tags, title, pictures, links, size: Buffer.byteLength(head) }
-}
-
-/** A PNG's width and height as its header names them, or nothing for a file that is no PNG. */
-function pngSize(file: Buffer) {
-  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-  // A PNG opens with its signature, followed by the header that names its size
-  if (file.length < 24 || !file.subarray(0, 8).equals(signature)) return undefined
-  return { width: file.readUInt32BE(16), height: file.readUInt32BE(20) }
+  return readPreview((await (await request.get(path)).body()).toString("utf8"))
 }
 
 /** Each page's title and description as the head it serves names them, by the page's path. */
@@ -308,13 +293,13 @@ test("every page serves a complete link preview in its HTML head", async ({ requ
 
   // Read the head each page serves
   for (const path of pages) {
-    const { tags, pictures, size } = await preview(request, path)
-    problems.push(...previewTags.filter((tag) => !tags.get(tag)).map((tag) => `${path}: serves no ${tag}`))
-    problems.push(...pictures.flatMap((picture) => pictureTags.filter((tag) => !picture[tag]).map((tag) => `${path}: ${picture.url} has no og:image:${tag}`)))
+    const found = await preview(request, path)
+    const { tags, size } = found
+    problems.push(...missingTags(found).map((tag) => `${path}: serves no ${tag}`))
     // The preview shows its picture as a large card
     if (tags.get("twitter:card") !== "summary_large_image") problems.push(`${path}: twitter:card ${tags.get("twitter:card")}`)
-    // The whole head stands within the bytes messengers read
-    if (size >= headLimit) problems.push(`${path}: the head ends after ${size} bytes`)
+    // The whole head stands within the bytes every crawler reads
+    if (size > limits.head) problems.push(`${path}: the head ends after ${size} bytes`)
   }
 
   expect(problems).toEqual([])
@@ -338,8 +323,8 @@ test("every page previews its canonical address and pictures on the site's host"
   expect(problems).toEqual([])
 })
 
-// Every page's preview opens on a 1200×630 card, and each of its pictures is a PNG under 300 KB at an address named by
-// its content, whose type, width and height tags match the file the site serves.
+// Every page's preview opens on a 1200×630 card, and each of its pictures is a PNG light enough for every crawler, at an
+// address named by its content, whose type, width and height tags match the file the site serves.
 test("every page previews pictures that match their tags", async ({ request }) => {
   const problems: string[] = []
 
@@ -356,12 +341,34 @@ test("every page previews pictures that match their tags", async ({ request }) =
       if (!/\/[\w-]+\.[\w~-]{8,}\.png$/.test(picture.url)) problems.push(`${path}: previews the picture at ${picture.url}`)
       // The picture loads with the type its tag names, small enough for every messenger
       if (!response.ok() || response.headers()["content-type"] !== picture.type) problems.push(`${path}: ${picture.url} answers ${response.status()} as ${response.headers()["content-type"]}, tagged ${picture.type}`)
-      if (file.length >= pictureLimit) problems.push(`${path}: ${picture.url} weighs ${file.length} bytes`)
+      if (file.length >= limits.picture) problems.push(`${path}: ${picture.url} weighs ${file.length} bytes`)
       // The width and height the tags name are the picture's own, read from its PNG header
       if (size?.width !== Number(picture.width) || size?.height !== Number(picture.height)) problems.push(`${path}: ${picture.url} is ${size?.width}×${size?.height}, tagged ${picture.width}×${picture.height}`)
     }
     // The first picture is the large card
     if (pictures[0]?.width !== "1200" || pictures[0]?.height !== "630") problems.push(`${path}: opens on a ${pictures[0]?.width}×${pictures[0]?.height} picture`)
+  }
+
+  expect(problems).toEqual([])
+})
+
+/** The card a page's preview opens on: its product's card in the docs of a product the site serves a mark of, the ASE card elsewhere. */
+function expectedCard(path: string) {
+  const product = path.match(/^\/docs\/([^/]+)/)?.[1]
+  // A page in a product's docs shows the product's mark, read from the marks the site serves
+  return product && existsSync(`out/brand/marks/${product}.svg`) ? product : "ase"
+}
+
+// Every page in a product's docs previews the card of the product's mark, and every other page the ASE card.
+test("every page previews the card of its product's mark", async ({ request }) => {
+  const problems: string[] = []
+
+  // Read the card each page's preview opens on, by the name its file carries in front of its hash
+  for (const path of pages) {
+    const { pictures } = await preview(request, path)
+    const card = pictures[0]?.url.match(/\/([\w-]+)\.[\w~-]{8,}\.png$/)?.[1]
+
+    if (card !== expectedCard(path)) problems.push(`${path}: previews the ${card} card, expected the ${expectedCard(path)} card`)
   }
 
   expect(problems).toEqual([])
@@ -392,8 +399,8 @@ function expectedTypes(path: string) {
   return []
 }
 
-/** Whatever is wrong with one item of a page's structured data, against the properties Google reads for its type. */
-function checkItem(item: Record<string, unknown>, path: string, lastmod: string | undefined) {
+/** Whatever is wrong with one item of a page's structured data, against the properties Google reads for its type and the picture the page's preview shows. */
+function checkItem(item: Record<string, unknown>, path: string, lastmod: string | undefined, picture: string | null) {
   const problems: string[] = []
   const text = (key: string) => typeof item[key] === "string" && (item[key] as string).length > 0
   const address = (key: string) => text(key) && URL.canParse(item[key] as string)
@@ -402,10 +409,10 @@ function checkItem(item: Record<string, unknown>, path: string, lastmod: string 
   if (!address("url")) problems.push(`${item["@type"]} has no address`)
   // The organization shows its logo
   if (item["@type"] === "Organization" && !address("logo")) problems.push("Organization has no logo")
-  // An article stands at the page's own address, with its picture and the day the sitemap names
+  // An article stands at the page's own address, with the picture its preview shows and the day the sitemap names
   if (item["@type"] === "Article" || item["@type"] === "BlogPosting") {
     if (new URL(item.url as string).pathname !== path) problems.push(`${item["@type"]} stands at ${item.url}`)
-    if (!address("image")) problems.push(`${item["@type"]} has no image`)
+    if (!address("image") || item.image !== picture) problems.push(`${item["@type"]} shows the image ${item.image}, its preview ${picture}`)
     if (item.dateModified !== lastmod) problems.push(`${item["@type"]} last changed ${item.dateModified}, the sitemap says ${lastmod}`)
   }
   // A post names the day it went out and each author by name and profile
@@ -425,6 +432,7 @@ test("every page describes itself in structured data", async ({ page }) => {
   for (const { path, lastmod } of sitemap) {
     await page.goto(path, { waitUntil: "domcontentloaded" })
     const scripts = await page.locator("script[type='application/ld+json']").allTextContents()
+    const picture = await page.locator("meta[property='og:image']").first().getAttribute("content")
     const items = scripts.map((script) => JSON.parse(script) as Record<string, unknown>).flatMap((data) => {
       // Each script speaks schema.org, as one item or a graph of them
       if (data["@context"] !== "https://schema.org") problems.push(`${path}: context ${data["@context"]}`)
@@ -433,7 +441,7 @@ test("every page describes itself in structured data", async ({ page }) => {
     const types = items.map((item) => item["@type"] as string).sort()
     // The page carries exactly the types its kind expects
     if (types.join() !== expectedTypes(path).join()) problems.push(`${path}: carries ${types.join() || "nothing"}`)
-    problems.push(...items.flatMap((item) => checkItem(item, path, lastmod).map((problem) => `${path}: ${problem}`)))
+    problems.push(...items.flatMap((item) => checkItem(item, path, lastmod, picture).map((problem) => `${path}: ${problem}`)))
   }
 
   expect(problems).toEqual([])
@@ -629,7 +637,8 @@ test("a link opens its page at the top", async ({ page }) => {
     const target = link(page)
     const href = (await target.getAttribute("href"))!
     await target.click()
-    await expect(page).toHaveURL(new RegExp(`${href}$`))
+    // The browser announces the new address as the page takes it, so the wait leaves the page free to render
+    await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
     await expect(page.locator("h1").first()).toBeVisible()
     const top = await scrolled(page)
     // The new page stands at its top

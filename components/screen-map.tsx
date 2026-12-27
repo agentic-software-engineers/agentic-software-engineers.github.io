@@ -18,7 +18,6 @@ import {
   useReactFlow,
   useStore,
 } from "@xyflow/react"
-import "@xyflow/react/dist/style.css"
 import { X } from "lucide-react"
 import { Window } from "@agentic-software-engineers/elements/components"
 import { CopyIcon, IssueIcon, SaveIcon } from "@/components/screen-icons"
