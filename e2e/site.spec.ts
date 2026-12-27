@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "node:fs"
 
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test"
 
-import { headLimit, missingTags, pictureLimit, pngSize, readPreview } from "../lib/previews.mjs"
+import { crawlers, strictest } from "../lib/crawlers.mjs"
+import { missingTags, pngSize, readPreview } from "../lib/previews.mjs"
 
 /* Every page the sitemap lists, by its path, with the day it names as the page's last change */
 const sitemap = [...readFileSync("out/sitemap.xml", "utf8").matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(
@@ -213,6 +214,9 @@ test("every page previews itself", async ({ page }) => {
 /* The site's production origin, where the sitemap places every page */
 const production = new URL(readFileSync("out/sitemap.xml", "utf8").match(/<loc>([^<]+)<\/loc>/)![1]).origin
 
+/* The bytes of a page the most sparing crawler reads, and the weight of picture the most sparing one takes */
+const limits = strictest(crawlers)
+
 /** The link preview a page serves in the head of its HTML, as a crawler reads it with no script run. */
 async function preview(request: APIRequestContext, path: string) {
   return readPreview((await (await request.get(path)).body()).toString("utf8"))
@@ -278,8 +282,8 @@ test("every page serves a complete link preview in its HTML head", async ({ requ
     problems.push(...missingTags(found).map((tag) => `${path}: serves no ${tag}`))
     // The preview shows its picture as a large card
     if (tags.get("twitter:card") !== "summary_large_image") problems.push(`${path}: twitter:card ${tags.get("twitter:card")}`)
-    // The whole head stands within the bytes messengers read
-    if (size >= headLimit) problems.push(`${path}: the head ends after ${size} bytes`)
+    // The whole head stands within the bytes every crawler reads
+    if (size > limits.head) problems.push(`${path}: the head ends after ${size} bytes`)
   }
 
   expect(problems).toEqual([])
@@ -303,8 +307,8 @@ test("every page previews its canonical address and pictures on the site's host"
   expect(problems).toEqual([])
 })
 
-// Every page's preview opens on a 1200×630 card, and each of its pictures is a PNG under 300 KB at an address named by
-// its content, whose type, width and height tags match the file the site serves.
+// Every page's preview opens on a 1200×630 card, and each of its pictures is a PNG light enough for every crawler, at an
+// address named by its content, whose type, width and height tags match the file the site serves.
 test("every page previews pictures that match their tags", async ({ request }) => {
   const problems: string[] = []
 
@@ -321,7 +325,7 @@ test("every page previews pictures that match their tags", async ({ request }) =
       if (!/\/[\w-]+\.[\w~-]{8,}\.png$/.test(picture.url)) problems.push(`${path}: previews the picture at ${picture.url}`)
       // The picture loads with the type its tag names, small enough for every messenger
       if (!response.ok() || response.headers()["content-type"] !== picture.type) problems.push(`${path}: ${picture.url} answers ${response.status()} as ${response.headers()["content-type"]}, tagged ${picture.type}`)
-      if (file.length >= pictureLimit) problems.push(`${path}: ${picture.url} weighs ${file.length} bytes`)
+      if (file.length >= limits.picture) problems.push(`${path}: ${picture.url} weighs ${file.length} bytes`)
       // The width and height the tags name are the picture's own, read from its PNG header
       if (size?.width !== Number(picture.width) || size?.height !== Number(picture.height)) problems.push(`${path}: ${picture.url} is ${size?.width}×${size?.height}, tagged ${picture.width}×${picture.height}`)
     }

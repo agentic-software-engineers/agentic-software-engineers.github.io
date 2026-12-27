@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { allows, checkCrawlers, crawlers } from "../lib/crawlers.mjs"
+import { allows, checkCrawlers, crawlers, strictest } from "../lib/crawlers.mjs"
 import { previewSite } from "./fixtures"
 
 type Response = (typeof previewSite.responses)[string] & { delay?: number }
@@ -160,4 +160,22 @@ test("robots.txt applies the longest matching rule", () => {
   expect(allows(robots, "Twitterbot", "/docs/public/page")).toBe(true)
   expect(allows(robots, "Twitterbot", "/docs/page")).toBe(false)
   expect(allows(robots, "Twitterbot", "/card.png")).toBe(false)
+})
+
+// The build holds every page to the fewest bytes any crawler reads and every picture to the lightest weight any takes.
+test("the strictest limits are the fewest bytes read and the lightest picture taken", () => {
+  const table = [{ reads: 1000, picture: { maxBytes: 5000 } }, { reads: 200 }, { picture: { maxBytes: 700 } }]
+
+  const limits = strictest(table)
+
+  expect(limits).toEqual({ head: 200, picture: 700 })
+})
+
+// The build's limits come from the crawlers that set them: Slack's 32 KB read and WhatsApp's picture weight.
+test("Slack sets the head limit and WhatsApp the picture limit", () => {
+  const byName = Object.fromEntries(crawlers.map((crawler) => [crawler.name, crawler]))
+
+  const limits = strictest(crawlers)
+
+  expect(limits).toEqual({ head: byName.Slack.reads, picture: byName.WhatsApp.picture?.maxBytes })
 })
