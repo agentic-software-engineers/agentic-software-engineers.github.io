@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process"
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 
 const org = "agentic-software-engineers"
-const products = ["devcontainer-features", "o3s", "taperec"]
+const products = ["devcontainer-features", "o3s", "print-station", "taperec"]
 
 /** Descriptions come from each repository on GitHub. */
 async function description(repo) {
