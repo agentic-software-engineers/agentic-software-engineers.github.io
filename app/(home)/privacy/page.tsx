@@ -23,15 +23,19 @@ export default function PrivacyPage() {
 
       <h2>Hosting</h2>
       <p>
-        GitHub Pages serves this site. GitHub logs each visitor&apos;s IP address for security, as its{" "}
-        <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">
-          GitHub Pages documentation
-        </a>{" "}
-        states. The{" "}
-        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
-          GitHub General Privacy Statement
-        </a>{" "}
-        covers that log.
+        Cloudflare Pages serves this site. On each visit Cloudflare processes technical data such as your IP address, the
+        time, the page you open and details of your browser. This is needed to deliver the site and protect it from attacks.
+      </p>
+      <p>
+        The legal basis is the legitimate interest in a secure and reachable site (Art. 6(1)(f) GDPR). This site keeps no
+        record of visits itself. The{" "}
+        <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a> states how long Cloudflare keeps
+        the data.
+      </p>
+      <p>
+        Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA processes the data on this site&apos;s behalf
+        and may process it in the USA too. Cloudflare bases this on the EU-U.S. Data Privacy Framework (Art. 45 GDPR) and,
+        as a fallback, on the EU Standard Contractual Clauses (Art. 46 GDPR).
       </p>
 
       <h2>What stays in your browser</h2>
@@ -57,11 +61,8 @@ export default function PrivacyPage() {
         right to complain to a data protection authority.
       </p>
       <p>
-        As this site keeps no personal data about you, a request would usually concern the logs GitHub keeps, which{" "}
-        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
-          its own privacy statement
-        </a>{" "}
-        covers.
+        As this site keeps no personal data about you, a request would usually concern the data Cloudflare processes, which{" "}
+        <a href="https://www.cloudflare.com/privacypolicy/">its own privacy policy</a> covers.
       </p>
     </div>
   )
