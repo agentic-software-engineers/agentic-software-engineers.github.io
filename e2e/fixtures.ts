@@ -1,3 +1,5 @@
+import type { Folder, Item } from "fumadocs-core/page-tree"
+
 /** The example product the tests of the docs' map links build on, with names that stand for any product. */
 export const product = {
   meta: { title: "Example", pages: ["index", "setup", "comparison"] },
@@ -9,17 +11,17 @@ export const product = {
 }
 
 /** The pages of the example product, each as its folder in the docs tree lists it. */
-const pages = {
+const pages: Record<"introduction" | "setup" | "screens", Item> = {
   introduction: { type: "page", name: "Introduction", url: "/docs/example" },
   setup: { type: "page", name: "Setup", url: "/docs/example/setup" },
   screens: { type: "page", name: "Screens", url: "/screens/example" },
-} as const
+}
 
 /**
  * The example product's folder in the docs tree, the tests of where a product's docs open build on: with a page of its
  * own, with its pages at its top, and with its pages gathered in a Guide folder ahead of its Interactive folder.
  */
-export const docsFolder = {
+export const docsFolder: { intro: string; indexed: Folder; flat: Folder; grouped: Folder } = {
   intro: "---\ntitle: Introduction\n---\n",
   indexed: { type: "folder", name: "Example", index: pages.introduction, children: [pages.setup] },
   flat: { type: "folder", name: "Example", children: [pages.introduction, pages.setup] },
@@ -31,7 +33,7 @@ export const docsFolder = {
       { type: "folder", name: "Interactive", children: [pages.screens] },
     ],
   },
-} as const
+}
 
 /**
  * The example menu the tests of the screen map build on: a first screen and two groups of screens, one of them ending
