@@ -71,3 +71,16 @@ test("the menu starts again after the user leaves it", async ({ page }) => {
   await expect(page.locator("[data-terminal='running']")).toBeVisible()
   await expect(rows(page)).toContainText("What do you want to do?")
 })
+
+// The navbar leads to the terminal page, on phones through the menu.
+test("the navbar leads to the terminal", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" })
+  const menu = page.locator("header button[aria-label='Menu']")
+  // Phones reach the navbar's links through the menu
+  if (await menu.isVisible()) await menu.click()
+
+  await page.getByRole("link", { name: "Try", exact: true }).locator("visible=true").first().click()
+
+  await page.waitForURL(/\/terminal\/o3s$/, { waitUntil: "commit" })
+  await expect(page.locator("[data-terminal]")).toBeVisible(start)
+})
