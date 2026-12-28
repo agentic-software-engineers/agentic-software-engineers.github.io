@@ -61,13 +61,15 @@ async function frame(page: Page) {
 
 /**
  * Opens the page and waits until it shows what it loads lazily, so the next page change cuts no load short. A canvas
- * page loads its canvas only once it runs in the browser, and the canvas is ready once it draws its controls, however
- * long the browser takes to get there.
+ * page loads its canvas only once it runs in the browser, and the canvas is ready once it draws its controls, or for a
+ * terminal once it runs its menu, however long the browser takes to get there.
  */
 async function open(page: Page, path: string) {
   const response = await page.goto(path, { waitUntil: "networkidle" })
   // A canvas page waits for its canvas, which loads after the page itself
-  if (await page.locator("[data-canvas]").count()) await page.getByRole("button", { name: "Fit to screen" }).waitFor()
+  if (await page.locator("[data-canvas]").count()) {
+    await page.getByRole("button", { name: "Fit to screen" }).or(page.locator("[data-terminal='running']")).waitFor()
+  }
   return response
 }
 
@@ -454,21 +456,52 @@ const posts = pages.filter((path) => /^\/blog\/./.test(path))
 const shownAuthors = (page: Page, scope: string) =>
   page.locator(`${scope} [data-slot='avatars'] > span a`).evaluateAll((links) => links.map((link) => ({ name: link.textContent, url: link.getAttribute("href") })))
 
+/** A post's authors as its structured data names them and as the post and the blog show them, each by name and profile. */
+async function authorLists(page: Page, path: string) {
+  await page.goto(path, { waitUntil: "domcontentloaded" })
+  const data = JSON.parse((await page.locator("script[type='application/ld+json']").first().textContent())!) as { author: { name: string; url: string }[] }
+  const named = data.author.map(({ name, url }) => ({ name, url }))
+  const onPost = await shownAuthors(page, "main header")
+  await page.goto("/blog", { waitUntil: "domcontentloaded" })
+  const onBlog = await shownAuthors(page, `main li:has(a[href='${path}'])`)
+  return { named, onPost, onBlog }
+}
+
 // A post and the blog name each author as the post's structured data does, linked to the author's profile.
 test("the blog names each author as the post's structured data does", async ({ page }) => {
   const problems: string[] = []
 
   // Read each post's authors from its structured data and compare them with the names on the post and on the blog
   for (const path of posts) {
-    await page.goto(path, { waitUntil: "domcontentloaded" })
-    const data = JSON.parse((await page.locator("script[type='application/ld+json']").first().textContent())!) as { author: { name: string; url: string }[] }
-    const named = data.author.map(({ name, url }) => ({ name, url }))
-    const onPost = await shownAuthors(page, "main header")
-    await page.goto("/blog", { waitUntil: "domcontentloaded" })
-    const onBlog = await shownAuthors(page, `main li:has(a[href='${path}'])`)
+    const { named, onPost, onBlog } = await authorLists(page, path)
     // Each place shows the authors by the same names and profiles as the structured data
     if (JSON.stringify(onPost) !== JSON.stringify(named)) problems.push(`${path}: shows ${JSON.stringify(onPost)}`)
     if (JSON.stringify(onBlog) !== JSON.stringify(named)) problems.push(`/blog for ${path}: shows ${JSON.stringify(onBlog)}`)
+  }
+
+  expect(posts).not.toHaveLength(0)
+  expect(problems).toEqual([])
+})
+
+/* The order English readers expect names in, as the site's language sorts them */
+const byName = new Intl.Collator("en")
+
+/** The authors in alphabetical order of their names, and of their profiles where two share a name. */
+const sortedByName = (authors: { name: string | null; url: string | null }[]) =>
+  authors.toSorted((a, b) => byName.compare(a.name ?? "", b.name ?? "") || byName.compare(a.url ?? "", b.url ?? ""))
+
+// A post, the blog and the post's structured data each list the post's authors alphabetically by name.
+test("the blog lists each post's authors alphabetically by name", async ({ page }) => {
+  const problems: string[] = []
+
+  // Read each post's authors on the post, in its structured data and on the blog, and compare each list with its sorted order
+  for (const path of posts) {
+    const { named, onPost, onBlog } = await authorLists(page, path)
+    // Each place lists the authors in the order of their names
+    for (const [place, authors] of Object.entries({ "structured data": named, post: onPost, blog: onBlog })) {
+      // Name each place whose order differs from the order of its names
+      if (JSON.stringify(authors) !== JSON.stringify(sortedByName(authors))) problems.push(`${path}: the ${place} lists ${authors.map(({ name }) => name).join(", ")}`)
+    }
   }
 
   expect(posts).not.toHaveLength(0)
@@ -504,61 +537,103 @@ test("the docs tree leads to each page it lists", async ({ page }) => {
 /* The C4 levels in reading order, each named in the title of every view at that level */
 const levels = ["Context", "Container", "Deployment"]
 
-/* The links of the docs tree that lead to the site's maps */
-const mapLinks = "a[href^='/screens/'], a[href^='/architecture/']"
+/* The links of the docs tree that lead to the site's canvas pages */
+const mapLinks = "a[href^='/screens/'], a[href^='/architecture/'], a[href^='/terminal/']"
 
-/* The entries at the top of the o3s docs the reader follows in this order, each with the address it opens */
-const o3sEntries = [
+/* The o3s docs pages in the order the reader follows them, each with the address it keeps */
+const o3sPages = [
   { title: "Introduction", href: "/docs/o3s" },
   { title: "Configuration", href: "/docs/o3s/configuration" },
   { title: "Comparison", href: "/docs/o3s/comparison" },
   { title: "Commands", href: "/docs/o3s/commands" },
-  { title: "Screens", href: "/screens/o3s" },
-  { title: "Architecture", href: "/architecture/o3s" },
 ]
 
-/* The name of the mark that ends a docs tree link to a page outside the docs */
-const ownPage = "Opens its own page"
+/* The links of the folder that closes the o3s docs, sorted by name, each with the canvas page it opens */
+const o3sInteractive = [
+  { title: "Architecture", href: "/architecture/o3s" },
+  { title: "Demo", href: "/terminal/o3s" },
+  { title: "Screens", href: "/screens/o3s" },
+]
+
+/* The folders of the o3s docs, each by its name and an address it holds, the Guide folder once o3s groups its pages */
+const o3sFolders = [
+  { name: "Guide", href: "/docs/o3s/configuration" },
+  { name: "Interactive", href: "/screens/o3s" },
+]
 
 /* The links of the architecture page to its views, in the bar over its canvas */
 const viewTabs = "[data-canvas] nav[aria-label='Views'] a"
 
-// The o3s docs list Introduction, Configuration, Comparison, Commands, Screens and Architecture in this order, each one
-// link at the top of the o3s docs.
-test("the o3s docs list their pages and maps as top-level links in order", async ({ page }) => {
+// The o3s docs list Introduction, Configuration, Comparison and Commands in this order, each at the address it has
+// always had.
+test("the o3s docs list their pages in order at their addresses", async ({ page }) => {
   const tree = await docsTree(page)
 
-  const rows = await tree.locator("a[href='/docs/o3s/configuration']").evaluate((configuration) =>
-    [...configuration.parentElement!.children].map((row) => ({
-      title: (row.querySelector("button") ?? row).textContent!.trim(),
-      href: row.matches("a") ? row.getAttribute("href") : null,
-    })),
-  )
+  const links = await tree.locator("a[href^='/docs/o3s']").evaluateAll((all) => all.map((link) => ({ title: link.textContent!.trim(), href: link.getAttribute("href")! })))
 
-  expect(rows.filter(({ title }) => o3sEntries.some((entry) => entry.title === title))).toEqual(o3sEntries)
+  expect(links.filter((link) => o3sPages.some(({ href }) => href === link.href))).toEqual(o3sPages)
 })
 
-// The docs tree ends each link to a page outside the docs on the mark that says it opens its own page, and no other.
-test("the docs tree marks each map link as opening its own page", async ({ page }) => {
+// The o3s docs close on the Interactive folder, which links Architecture, Demo and Screens in this order.
+test("the o3s docs close on the Interactive folder sorted by name", async ({ page }) => {
   const tree = await docsTree(page)
 
-  const links = await tree.locator("a[href]").evaluateAll((all, name) =>
-    all.map((link) => ({ href: link.getAttribute("href")!, marked: link.lastElementChild?.getAttribute("aria-label") === name })),
-  ownPage)
+  const rows = await tree.locator("a[href='/screens/o3s']").evaluate((screens) => {
+    const folder = screens.closest("[data-open]")!
+    const o3s = folder.parentElement!.closest("[data-open]")!
+    return {
+      title: folder.querySelector("button")!.textContent!.trim(),
+      links: [...folder.querySelectorAll("a[href]")].map((link) => ({ title: link.textContent!.trim(), href: link.getAttribute("href")! })),
+      last: o3s.querySelector(":scope > div")!.lastElementChild === folder,
+    }
+  })
 
-  expect(links.filter(({ marked }) => marked).map(({ href }) => href).sort()).toEqual(["/architecture/o3s", "/screens/o3s"])
-  expect(links.filter(({ href }) => href.startsWith("/docs")).every(({ marked }) => !marked)).toBe(true)
+  expect(rows).toEqual({ title: "Interactive", links: o3sInteractive, last: true })
+})
+
+// Each folder of the o3s docs closes from its button and opens again, the Interactive folder always among them.
+test("each folder of the o3s docs closes and opens from its button", async ({ page }) => {
+  const tree = await docsTree(page)
+  const toggled: string[] = []
+
+  // Close and open each folder the o3s docs show
+  for (const { name, href } of o3sFolders) {
+    const button = tree.getByRole("button", { name, exact: true })
+    // Toggle only the folders this o3s commit holds
+    if (!(await button.count())) continue
+    await button.click()
+    await expect(button).toHaveAttribute("aria-expanded", "false")
+    await expect(tree.locator(`a[href='${href}']`)).toBeHidden()
+    await button.click()
+    await expect(button).toHaveAttribute("aria-expanded", "true")
+    await expect(tree.locator(`a[href='${href}']`)).toBeVisible()
+    toggled.push(name)
+  }
+
+  expect(toggled).toContain("Interactive")
+})
+
+// The docs overview shows a card for o3s that leads to its introduction.
+test("the docs overview shows the o3s card", async ({ page }) => {
+  await page.goto("/docs", { waitUntil: "domcontentloaded" })
+
+  const card = page.locator("main a[href='/docs/o3s']").filter({ hasText: "o3s" })
+
+  await expect(card).toBeVisible()
 })
 
 // Each map's link in the docs tree opens its page in the same tab.
 test("the docs tree opens each map in the same tab", async ({ page, context }) => {
   const problems = watch(page)
-  const hrefs = await (await docsTree(page)).locator(mapLinks).evaluateAll((all) => all.map((link) => link.getAttribute("href")!))
-  expect(hrefs.length).toBeGreaterThan(1)
+  const shown = (await docsTree(page)).locator(mapLinks).locator("visible=true")
+  const links = await shown.evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
+  expect(links.length).toBeGreaterThan(1)
 
-  // Follow each map's link from the docs tree, reached again for every map
-  for (const href of hrefs) {
-    const link = (await docsTree(page)).locator(`a[href='${href}']`)
+  // Follow each map's link from the docs tree, reached again for every map, by its address and the name it shows, as the
+  // site's own links beside the tree lead to a map too
+  for (const { text, href } of links) {
+    const name = new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`)
+    const link = (await docsTree(page)).locator(`a[href='${href}']`).filter({ hasText: name }).locator("visible=true")
     await expect(link).not.toHaveAttribute("target", /./)
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })

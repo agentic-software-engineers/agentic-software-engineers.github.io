@@ -1,8 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { dirname } from "node:path"
 import type { StaticImageData } from "next/image"
-import { createElement, Fragment } from "react"
-import { Maximize2 } from "lucide-react"
+import { createElement } from "react"
 import rehypeCitation from "rehype-citation"
 import { flattenTree } from "fumadocs-core/page-tree"
 import { llms, loader } from "fumadocs-core/source"
@@ -58,17 +57,6 @@ export const source = loader({
           // Mark only the pages that name a simple-icons mark
           if (typeof node.icon !== "string" || !node.icon.startsWith("simple-icons:")) return node
           return { ...node, icon: createElement(SimpleIcon, { slug: node.icon.slice("simple-icons:".length) }) }
-        },
-      },
-    },
-    {
-      transformPageTree: {
-        // End each link that leaves the docs for a page of the site on the mark that says it opens its own page
-        file(node) {
-          // Mark only the links to the site's pages outside the docs
-          if (node.external || !/^\/(?!\/|docs(\/|$))/.test(node.url)) return node
-          const mark = createElement(Maximize2, { role: "img", "aria-label": "Opens its own page", className: "ms-auto text-fd-muted-foreground" })
-          return { ...node, name: createElement(Fragment, null, node.name, mark) }
         },
       },
     },

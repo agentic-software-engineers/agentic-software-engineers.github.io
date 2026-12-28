@@ -13,6 +13,7 @@ export const site = {
   nav: [
     { text: "Blog", url: "/blog" },
     { text: "Docs", url: "/docs" },
+    { text: "Try", url: "/terminal/o3s" },
   ],
 }
 

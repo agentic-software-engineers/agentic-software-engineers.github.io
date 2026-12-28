@@ -23,6 +23,15 @@
       "packageNameTemplate": "https://github.com/agentic-software-engineers/o3s",
       "currentValueTemplate": "main",
       "datasourceTemplate": "git-refs"
+    },
+    {
+      "description": "o3s's browser build, pinned to the release whose files the site serves for its terminal and checks against that release's checksums.txt.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/o3s\\.release$/"],
+      "matchStrings": ["^(?<currentValue>v\\S+)\\s*$"],
+      "depNameTemplate": "o3s-web",
+      "packageNameTemplate": "agentic-software-engineers/o3s",
+      "datasourceTemplate": "github-releases"
     }
   ],
   "packageRules": [
@@ -36,6 +45,12 @@
       "description": "Bring each new o3s commit in its own pull request, which also places any screen it changes on the screen map.",
       "matchDepNames": ["o3s"],
       "groupName": "o3s",
+      "automerge": false
+    },
+    {
+      "description": "Bring each new o3s release in its own pull request, for a person to try its browser build in the site's terminal.",
+      "matchDepNames": ["o3s-web"],
+      "groupName": "o3s-web",
       "automerge": false
     },
     {

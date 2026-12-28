@@ -1,11 +1,37 @@
 /** The example product the tests of the docs' map links build on, with names that stand for any product. */
 export const product = {
   meta: { title: "Example", pages: ["index", "setup", "comparison"] },
+  grouped: { title: "Example", pages: ["(guide)"] },
   links: [
-    { name: "Screens", url: "/screens/example" },
     { name: "Architecture", url: "/architecture/example" },
+    { name: "Screens", url: "/screens/example" },
   ],
 }
+
+/** The pages of the example product, each as its folder in the docs tree lists it. */
+const pages = {
+  introduction: { type: "page", name: "Introduction", url: "/docs/example" },
+  setup: { type: "page", name: "Setup", url: "/docs/example/setup" },
+  screens: { type: "page", name: "Screens", url: "/screens/example" },
+} as const
+
+/**
+ * The example product's folder in the docs tree, the tests of where a product's docs open build on: with a page of its
+ * own, with its pages at its top, and with its pages gathered in a Guide folder ahead of its Interactive folder.
+ */
+export const docsFolder = {
+  intro: "---\ntitle: Introduction\n---\n",
+  indexed: { type: "folder", name: "Example", index: pages.introduction, children: [pages.setup] },
+  flat: { type: "folder", name: "Example", children: [pages.introduction, pages.setup] },
+  grouped: {
+    type: "folder",
+    name: "Example",
+    children: [
+      { type: "folder", name: "Guide", children: [pages.introduction, pages.setup] },
+      { type: "folder", name: "Interactive", children: [pages.screens] },
+    ],
+  },
+} as const
 
 /**
  * The example menu the tests of the screen map build on: a first screen and two groups of screens, one of them ending
@@ -126,4 +152,34 @@ export const canvas = {
   cramped: { content: { x: 0, y: 0, width: 400, height: 300 }, window: { width: 1280, height: 100 } },
   small: { content: { x: 0, y: 0, width: 400, height: 300 }, window: { width: 1280, height: 720 } },
   tall: { content: { x: 0, y: 12, width: 1600, height: 22295 }, window: { width: 1280, height: 720 } },
+}
+
+/**
+ * An example release of a browser build: its manifest, the checksum list it publishes beside its files, and the digest
+ * the list names for each file.
+ */
+export const webRelease = {
+  manifest: { apiVersion: 2, homes: ["browser"], load: ["loader.js", "module.js", "build.wasm"] },
+  digests: {
+    "build.wasm": "1111111111111111111111111111111111111111111111111111111111111111",
+    "loader.js": "2222222222222222222222222222222222222222222222222222222222222222",
+    "manifest.json": "3333333333333333333333333333333333333333333333333333333333333333",
+    "module.js": "4444444444444444444444444444444444444444444444444444444444444444",
+  } as Record<string, string>,
+  checksums: [
+    "1111111111111111111111111111111111111111111111111111111111111111  build.wasm",
+    "2222222222222222222222222222222222222222222222222222222222222222  loader.js",
+    "3333333333333333333333333333333333333333333333333333333333333333  manifest.json",
+    "4444444444444444444444444444444444444444444444444444444444444444  module.js",
+    "",
+  ].join("\n"),
+}
+
+/** An example host that serves a site up to 1000 bytes, each file up to 100, and the files of an example site. */
+export const hostSite = {
+  host: { name: "Example host", source: "https://example.com/limits", site: 1000, file: 100 },
+  files: [
+    { path: "index.html", size: 60 },
+    { path: "build.wasm", size: 90 },
+  ],
 }
