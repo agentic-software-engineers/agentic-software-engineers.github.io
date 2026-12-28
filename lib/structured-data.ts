@@ -1,6 +1,6 @@
 import type { Article, BlogPosting, Graph, Organization, WebSite, WithContext } from "schema-dts"
 
-import { displayName, profileUrl } from "@/lib/authors"
+import type { Author } from "@/lib/authors"
 import { aseImage, site, tagline, type PageInfo } from "@/lib/site"
 import { siteUrl } from "@/lib/source"
 
@@ -33,7 +33,7 @@ export function home(): Graph {
 }
 
 /** A blog post as Google reads articles: its headline, days, authors by their GitHub profiles and its picture. */
-export async function blogPosting(page: PageInfo, { published, modified, authors }: { published: Date; modified: Date; authors: string[] }): Promise<WithContext<BlogPosting>> {
+export function blogPosting(page: PageInfo, { published, modified, authors }: { published: Date; modified: Date; authors: Author[] }): WithContext<BlogPosting> {
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -44,7 +44,7 @@ export async function blogPosting(page: PageInfo, { published, modified, authors
     image: image(page),
     datePublished: published.toISOString(),
     dateModified: modified.toISOString(),
-    author: await Promise.all(authors.map(async (login) => ({ "@type": "Person" as const, name: await displayName(login), url: profileUrl(login) }))),
+    author: authors.map(({ name, url }) => ({ "@type": "Person" as const, name, url })),
     publisher: organization,
   }
 }

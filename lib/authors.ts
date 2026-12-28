@@ -15,16 +15,33 @@ async function fetchName(login: string) {
 }
 
 /** The name a login shows on its public GitHub profile, or the login where the profile names none, read once a build. */
-export function displayName(login: string) {
+function displayName(login: string) {
   // Ask GitHub once for each login, however many pages name it
   if (!profiles.has(login)) profiles.set(login, fetchName(login))
   return profiles.get(login)!
 }
 
 /** The address of a login's GitHub profile. */
-export const profileUrl = (login: string) => `https://github.com/${encodeURIComponent(login)}`
+const profileUrl = (login: string) => `https://github.com/${encodeURIComponent(login)}`
 
-/** The display name of each login, keyed by login, for the Avatars component's names. */
-export async function authorNames(logins: string[]) {
-  return Object.fromEntries(await Promise.all(logins.map(async (login) => [login, await displayName(login)] as const)))
+/** A post's author: the GitHub login, the name its profile shows and the profile's address. */
+export interface Author {
+  login: string
+  name: string
+  url: string
 }
+
+/* The order English readers expect names in, as the site's language sorts them */
+const byName = new Intl.Collator("en")
+
+/** A post's authors alphabetically by the names they show, and by login where two show the same name. */
+export async function postAuthors(logins: string[]): Promise<Author[]> {
+  const authors = await Promise.all(logins.map(async (login) => ({ login, name: await displayName(login), url: profileUrl(login) })))
+  return authors.sort((a, b) => byName.compare(a.name, b.name) || byName.compare(a.login, b.login))
+}
+
+/** The authors as the Avatars component takes them: their logins in order and the name of each login. */
+export const avatarsOf = (authors: Author[]) => ({
+  logins: authors.map(({ login }) => login),
+  names: Object.fromEntries(authors.map(({ login, name }) => [login, name])),
+})

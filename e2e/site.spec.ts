@@ -456,21 +456,52 @@ const posts = pages.filter((path) => /^\/blog\/./.test(path))
 const shownAuthors = (page: Page, scope: string) =>
   page.locator(`${scope} [data-slot='avatars'] > span a`).evaluateAll((links) => links.map((link) => ({ name: link.textContent, url: link.getAttribute("href") })))
 
+/** A post's authors as its structured data names them and as the post and the blog show them, each by name and profile. */
+async function authorLists(page: Page, path: string) {
+  await page.goto(path, { waitUntil: "domcontentloaded" })
+  const data = JSON.parse((await page.locator("script[type='application/ld+json']").first().textContent())!) as { author: { name: string; url: string }[] }
+  const named = data.author.map(({ name, url }) => ({ name, url }))
+  const onPost = await shownAuthors(page, "main header")
+  await page.goto("/blog", { waitUntil: "domcontentloaded" })
+  const onBlog = await shownAuthors(page, `main li:has(a[href='${path}'])`)
+  return { named, onPost, onBlog }
+}
+
 // A post and the blog name each author as the post's structured data does, linked to the author's profile.
 test("the blog names each author as the post's structured data does", async ({ page }) => {
   const problems: string[] = []
 
   // Read each post's authors from its structured data and compare them with the names on the post and on the blog
   for (const path of posts) {
-    await page.goto(path, { waitUntil: "domcontentloaded" })
-    const data = JSON.parse((await page.locator("script[type='application/ld+json']").first().textContent())!) as { author: { name: string; url: string }[] }
-    const named = data.author.map(({ name, url }) => ({ name, url }))
-    const onPost = await shownAuthors(page, "main header")
-    await page.goto("/blog", { waitUntil: "domcontentloaded" })
-    const onBlog = await shownAuthors(page, `main li:has(a[href='${path}'])`)
+    const { named, onPost, onBlog } = await authorLists(page, path)
     // Each place shows the authors by the same names and profiles as the structured data
     if (JSON.stringify(onPost) !== JSON.stringify(named)) problems.push(`${path}: shows ${JSON.stringify(onPost)}`)
     if (JSON.stringify(onBlog) !== JSON.stringify(named)) problems.push(`/blog for ${path}: shows ${JSON.stringify(onBlog)}`)
+  }
+
+  expect(posts).not.toHaveLength(0)
+  expect(problems).toEqual([])
+})
+
+/* The order English readers expect names in, as the site's language sorts them */
+const byName = new Intl.Collator("en")
+
+/** The authors in alphabetical order of their names, and of their profiles where two share a name. */
+const sortedByName = (authors: { name: string | null; url: string | null }[]) =>
+  authors.toSorted((a, b) => byName.compare(a.name ?? "", b.name ?? "") || byName.compare(a.url ?? "", b.url ?? ""))
+
+// A post, the blog and the post's structured data each list the post's authors alphabetically by name.
+test("the blog lists each post's authors alphabetically by name", async ({ page }) => {
+  const problems: string[] = []
+
+  // Read each post's authors on the post, in its structured data and on the blog, and compare each list with its sorted order
+  for (const path of posts) {
+    const { named, onPost, onBlog } = await authorLists(page, path)
+    // Each place lists the authors in the order of their names
+    for (const [place, authors] of Object.entries({ "structured data": named, post: onPost, blog: onBlog })) {
+      // Name each place whose order differs from the order of its names
+      if (JSON.stringify(authors) !== JSON.stringify(sortedByName(authors))) problems.push(`${path}: the ${place} lists ${authors.map(({ name }) => name).join(", ")}`)
+    }
   }
 
   expect(posts).not.toHaveLength(0)
