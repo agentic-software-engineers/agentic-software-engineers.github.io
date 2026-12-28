@@ -4,12 +4,12 @@ import { LikeC4Model } from "@likec4/core/model"
 import { LikeC4Diagram, LikeC4MantineProvider, LikeC4ModelProvider, useCurrentView, useDiagram, useDiagramSelector, useLikeC4ViewModel } from "@likec4/diagram"
 import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 import { useTheme } from "next-themes"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import dark from "@/.architecture/dark.json"
 import light from "@/.architecture/light.json"
-import { CanvasBar, clearance, Ground, mod, tool, useFloor, Zoom } from "@/components/canvas-controls"
-import { architecturePage } from "@/lib/architecture"
+import { CanvasBar, clearance, Ground, mod, tool, useFloor, useHash, Zoom } from "@/components/canvas-controls"
+import { architectureViews } from "@/lib/architecture"
 
 /* One model for each theme, each drawn in its theme's colors and laid out the same, with the layouts the views' places give */
 const models = { dark: LikeC4Model.create(dark as never), light: LikeC4Model.create(light as never) }
@@ -17,7 +17,32 @@ const models = { dark: LikeC4Model.create(dark as never), light: LikeC4Model.cre
 /* The library's panels and dialogs set their text in the site's type */
 const type = { fontFamily: "var(--font-sans)", fontFamilyMonospace: "var(--font-mono)", headings: { fontFamily: "var(--font-sans)" } }
 
-/** The bar over the canvas: back and forward through the views seen, the view's title, its layout and the search. */
+/** The view the address names by its hash, or the first view C4 reads when it names none. */
+function useView() {
+  const hash = useHash()
+  // Open the view the hash names, and the first view for a hash that names none
+  return architectureViews.find(({ id }) => id === hash)?.id ?? architectureViews[0].id
+}
+
+/** A link to each view of the architecture, the one shown marked current and kept in sight. */
+function Views() {
+  const view = useCurrentView()
+  const current = useRef<HTMLAnchorElement>(null)
+  useEffect(() => current.current?.scrollIntoView({ block: "nearest", inline: "nearest" }), [view.id])
+  return (
+    <nav aria-label="Views" className="me-auto flex min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none]">
+      {/* Link each view, holding on to the link of the view shown */}
+      {architectureViews.map(({ id, title }) => (
+        <a key={id} ref={id === view.id ? current : undefined} href={`#${id}`} aria-current={id === view.id || undefined}
+          className={`${tool} shrink-0 whitespace-nowrap aria-[current=true]:bg-fd-primary/10 aria-[current=true]:text-fd-primary`}>
+          {title}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+/** The bar over the canvas: back and forward through the views seen, a link to each view, its layout and the search. */
 function Bar() {
   const diagram = useDiagram()
   const view = useCurrentView()
@@ -27,7 +52,7 @@ function Bar() {
     <CanvasBar>
       <button type="button" className={tool} aria-label="Back" title="Back" disabled={currentIndex < 1} onClick={() => diagram.navigate("back")}><ChevronLeft className="size-4" /></button>
       <button type="button" className={tool} aria-label="Forward" title="Forward" disabled={currentIndex >= history.length - 1} onClick={() => diagram.navigate("forward")}><ChevronRight className="size-4" /></button>
-      <h1 className="me-auto truncate px-2 text-sm font-medium">{view.title}</h1>
+      <Views />
       {/* A view of elements shows them as a diagram or as a graph, chosen on wide windows */}
       {view._type === "element" && (
         <div role="group" aria-label="Layout" className="flex rounded-lg border p-0.5 max-sm:hidden">
@@ -52,8 +77,8 @@ function Floor({ onFloor }: { onFloor: (zoom: number) => void }) {
   return null
 }
 
-/** A view on a canvas, opening the views its parts lead to at their own addresses. */
-function Canvas({ view, onView }: { view: string; onView: (view: string) => void }) {
+/** A view on a canvas, opening the views its parts lead to at their own hash in the page's address. */
+function Canvas({ view }: { view: string }) {
   const model = useLikeC4ViewModel(view as never)
   const [least, setLeast] = useState<number>()
   return (
@@ -72,10 +97,7 @@ function Canvas({ view, onView }: { view: string; onView: (view: string) => void
       enableDynamicViewWalkthrough
       enableFocusMode
       showNavigationButtons={false}
-      onNavigateTo={(to) => {
-        onView(to)
-        history.replaceState(null, "", architecturePage(to))
-      }}
+      onNavigateTo={(to) => location.replace(`#${to}`)}
     >
       <Floor onFloor={setLeast} />
       <Ground />
@@ -85,17 +107,17 @@ function Canvas({ view, onView }: { view: string; onView: (view: string) => void
   )
 }
 
-/** The o3s architecture from the given view, in the page's theme, filling the room it is given. The view shown stays
-    when the theme changes. */
-export function Architecture({ view }: { view: string }) {
-  const [current, setCurrent] = useState(view)
+/** The o3s architecture at the view the address names, in the page's theme, filling the room it is given. The view
+    shown stays when the theme changes. */
+export function Architecture() {
+  const view = useView()
   const { resolvedTheme } = useTheme()
   const scheme = resolvedTheme === "light" ? "light" : "dark"
   return (
-    <div className="ase-architecture ase-canvas relative size-full">
+    <div data-view={view} className="ase-architecture ase-canvas relative size-full">
       <LikeC4MantineProvider forceColorScheme={scheme} theme={type}>
         <LikeC4ModelProvider key={scheme} likec4model={models[scheme]}>
-          <Canvas view={current} onView={setCurrent} />
+          <Canvas view={view} />
         </LikeC4ModelProvider>
       </LikeC4MantineProvider>
     </div>
