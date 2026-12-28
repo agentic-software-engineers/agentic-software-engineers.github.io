@@ -564,7 +564,7 @@ test("the o3s docs end on the CLI and Architecture folders in order", async ({ p
 
   expect(rows.map(({ title }) => title).filter((title) => o3sOrder.includes(title))).toEqual(o3sOrder)
   expect(cli.links.slice(-2)).toEqual([
-    { text: "Try it", href: "/terminal/o3s" },
+    { text: "Demo", href: "/terminal/o3s" },
     { text: "Screens", href: "/screens/o3s" },
   ])
   expect(architecture.title).toBe("Architecture")

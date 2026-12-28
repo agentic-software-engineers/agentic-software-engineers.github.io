@@ -7,8 +7,8 @@ import { releaseFile, webFolder } from "@/lib/o3s-web.mjs"
 import { pageMetadata } from "@/lib/site"
 
 export const metadata: Metadata = pageMetadata({
-  title: "Try o3s",
-  description: "The o3s menu running in the browser on a home the browser keeps, with nothing to install.",
+  title: "o3s demo",
+  description: "A live demo of the o3s menu in the browser, on a home the browser keeps, with nothing to install.",
   path: "/terminal/o3s",
 })
 
@@ -18,8 +18,8 @@ export default function Page() {
   return (
     <div className="mx-auto flex size-full max-w-(--fd-layout-width) flex-col gap-4 px-4 pt-6 pb-4">
       <header className="flex flex-col items-center gap-1 text-center">
-        <h1 className="text-2xl font-semibold">Try o3s</h1>
-        <p className="text-sm text-fd-muted-foreground">The o3s menu runs in this tab, on a home your browser keeps.</p>
+        <h1 className="text-2xl font-semibold">o3s demo</h1>
+        <p className="text-sm text-fd-muted-foreground">A live demo of the o3s menu, running in this tab on a home your browser keeps.</p>
       </header>
       <O3sTerminalLazy folder={webFolder(release)} />
     </div>
