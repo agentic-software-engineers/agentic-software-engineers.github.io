@@ -24,18 +24,29 @@ function useView() {
   return architectureViews.find(({ id }) => id === hash)?.id ?? architectureViews[0].id
 }
 
-/** A link to each view of the architecture, the one shown marked current and kept in sight. */
+/** A link to each view of the architecture, the one shown marked current and kept whole in sight as the strip or its
+    links change their width. */
 function Views() {
   const view = useCurrentView()
-  const current = useRef<HTMLAnchorElement>(null)
+  const strip = useRef<HTMLElement>(null)
   useEffect(() => {
-    current.current?.scrollIntoView({ block: "nearest", inline: "nearest" })
+    const nav = strip.current!
+    const reveal = () => {
+      const link = nav.querySelector<HTMLElement>("[aria-current='true']")
+      // Scroll the strip just far enough to show the current link whole
+      if (link) nav.scrollLeft = Math.min(link.offsetLeft, Math.max(nav.scrollLeft, link.offsetLeft + link.offsetWidth - nav.clientWidth))
+    }
+    const resized = new ResizeObserver(reveal)
+    // Watch the strip and each link, as either may change its width once the page's fonts arrive
+    for (const each of [nav, ...nav.children]) resized.observe(each)
+    reveal()
+    return () => resized.disconnect()
   }, [view.id])
   return (
-    <nav aria-label="Views" className="me-auto flex min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none]">
-      {/* Link each view, holding on to the link of the view shown */}
+    <nav ref={strip} aria-label="Views" className="relative me-auto flex min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none]">
+      {/* Link each view, marking the one shown */}
       {architectureViews.map(({ id, title }) => (
-        <a key={id} ref={id === view.id ? current : undefined} href={`#${id}`} aria-current={id === view.id || undefined}
+        <a key={id} href={`#${id}`} aria-current={id === view.id || undefined}
           className={`${tool} shrink-0 whitespace-nowrap aria-[current=true]:bg-fd-primary/10 aria-[current=true]:text-fd-primary`}>
           {title}
         </a>
