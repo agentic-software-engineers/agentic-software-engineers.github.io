@@ -157,9 +157,9 @@ export const webRelease = {
   ].join("\n"),
 }
 
-/** An example host that serves a site up to 1000 bytes, each file up to 100, and the files of an example site. */
+/** An example host that serves a site up to 1000 bytes in up to 20 files, each file up to 100, and the files of an example site. */
 export const hostSite = {
-  host: { name: "Example host", source: "https://example.com/limits", site: 1000, file: 100 },
+  host: { name: "Example host", source: "https://example.com/limits", site: 1000, file: 100, files: 20 },
   files: [
     { path: "index.html", size: 60 },
     { path: "build.wasm", size: 90 },
