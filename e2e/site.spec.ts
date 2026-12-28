@@ -685,6 +685,23 @@ test("a canvas zooms out as far as its whole content needs", async ({ page }) =>
   }
 })
 
+// The navbar lists the site's links in alphabetical order, in the header on wide windows and in the menu on phones.
+test("the navbar lists its links alphabetically", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" })
+  const names = await page.locator("header nav a:not([aria-label])").allTextContents()
+  const menu = page.locator("header button[aria-label='Menu']")
+  const mobile = await phone(page)
+  // Phones show the navbar's links in the menu
+  if (mobile) await menu.click()
+  const shown = mobile ? page.locator("#nd-sidebar-mobile") : page.locator("header nav")
+
+  const places = await Promise.all(names.map(async (name) => (await shown.getByText(name, { exact: true }).first().boundingBox())!))
+  const order = places.map(({ x, y }) => (mobile ? y : x))
+
+  expect(names).toEqual([...names].sort())
+  expect(order).toEqual([...order].sort((a, b) => a - b))
+})
+
 /** How far the window stands scrolled once the page has drawn two frames. */
 const scrolled = (page: Page) =>
   page.evaluate(() => new Promise<number>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(scrollY)))))
