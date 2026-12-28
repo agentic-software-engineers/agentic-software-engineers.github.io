@@ -545,12 +545,15 @@ test("the o3s docs end on the CLI and Architecture folders in order", async ({ p
 // Each map's link in the docs tree opens its page in the same tab, titled as the link names it.
 test("the docs tree opens each map in the same tab", async ({ page, context }) => {
   const problems = watch(page)
-  const links = await (await docsTree(page)).locator(mapLinks).evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
+  const shown = (await docsTree(page)).locator(mapLinks).locator("visible=true")
+  const links = await shown.evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
   expect(links.length).toBeGreaterThan(1)
 
-  // Follow each map's link from the docs tree, reached again for every map
+  // Follow each map's link from the docs tree, reached again for every map, by its address and the name it shows, as the
+  // site's own links beside the tree lead to a map too
   for (const { text, href } of links) {
-    const link = (await docsTree(page)).locator(`a[href='${href}']`)
+    const name = new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`)
+    const link = (await docsTree(page)).locator(`a[href='${href}']`).filter({ hasText: name }).locator("visible=true")
     await expect(link).not.toHaveAttribute("target", /./)
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
