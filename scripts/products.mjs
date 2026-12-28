@@ -6,6 +6,7 @@
  */
 import { execFileSync } from "node:child_process"
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { introFile } from "../lib/intro.mjs"
 
 const org = "agentic-software-engineers"
 const products = ["devcontainer-features", "o3s", "print-station", "taperec"]
@@ -62,6 +63,9 @@ for (const repo of products) {
   const text = await description(repo)
   const meta = JSON.parse(readFileSync(`${target}/meta.json`, "utf8"))
   writeFileSync(`${target}/meta.json`, JSON.stringify({ ...meta, description: text }, null, 2))
-  const index = readFileSync(`${target}/index.mdx`, "utf8").replace(/^description:.*\n/m, "")
-  writeFileSync(`${target}/index.mdx`, index.replace(/^---\n/, `---\ndescription: ${JSON.stringify(text)}\n`))
+  const file = introFile(target)
+  // Fail the build when a product's docs hold no page that introduces it
+  if (!file) throw new Error(`${repo}: no index.mdx in ${target}`)
+  const index = readFileSync(file, "utf8").replace(/^description:.*\n/m, "")
+  writeFileSync(file, index.replace(/^---\n/, `---\ndescription: ${JSON.stringify(text)}\n`))
 }
