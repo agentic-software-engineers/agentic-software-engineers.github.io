@@ -17,5 +17,5 @@ jobs:
         with:
           persist-credentials: false
       - run: mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.66.1 >/dev/null && cp "$GITHUB_WORKSPACE/.scratch/check.mjs" /tmp/pw/
-      - run: node /tmp/pw/check.mjs https://feat-cloudflare-pages.agentic-software-engineers.pages.dev
+      - run: node /tmp/pw/check.mjs https://agentic-software-engineers.com
 
