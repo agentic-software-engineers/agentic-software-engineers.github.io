@@ -1,0 +1,73 @@
+import { expect, type Page, test } from "@playwright/test"
+
+/* The terminal page, which loads the browser build of o3s before its menu runs */
+const path = "/terminal/o3s"
+
+/* How long the page may take to load the build and start the menu */
+const start = { timeout: 120_000 }
+
+/** The rows the terminal shows. */
+const rows = (page: Page) => page.locator(".xterm-rows")
+
+/** The row the menu marks as the chosen one. */
+const chosen = (page: Page) => rows(page).locator("div", { hasText: "❯" })
+
+/** Opens the terminal page and waits until the menu runs in it. */
+async function openTerminal(page: Page) {
+  await page.goto(path)
+  await expect(page.locator("[data-terminal='running']")).toBeVisible(start)
+  await expect(rows(page)).toContainText("What do you want to do?", start)
+}
+
+/** Makes the page's home with the choices the menu recommends: the home in the browser, under its default name. */
+async function makeHome(page: Page) {
+  await page.keyboard.press("Enter")
+  await expect(rows(page)).toContainText("Which isolation does the home run in?")
+  await page.keyboard.press("Enter")
+  await expect(rows(page)).toContainText("Create the home?")
+  await page.keyboard.press("Enter")
+  await expect(rows(page)).toContainText("Created the o3s home", start)
+}
+
+// The terminal page shows the o3s menu in its terminal.
+test("the terminal shows the o3s menu", async ({ page }) => {
+  await openTerminal(page)
+
+  const shown = rows(page)
+
+  await expect(shown).toContainText("What do you want to do?")
+  await expect(chosen(page)).toContainText("init")
+})
+
+// A key the user types moves the menu's choice.
+test("a key moves the menu's choice", async ({ page }) => {
+  await openTerminal(page)
+
+  await page.keyboard.press("ArrowDown")
+
+  await expect(chosen(page)).toContainText("credential")
+})
+
+// The home the menu made stays in the browser, and the menu runs on it again after a reload.
+test("the menu keeps its home after a reload", async ({ page }) => {
+  await openTerminal(page)
+  await makeHome(page)
+
+  await page.reload()
+
+  await expect(page.locator("[data-terminal='running']")).toBeVisible(start)
+  await expect(rows(page)).toContainText("What do you want to do?", start)
+  await expect(rows(page)).not.toContainText("make this folder a home")
+})
+
+// A user who leaves the menu starts it again from the page.
+test("the menu starts again after the user leaves it", async ({ page }) => {
+  await openTerminal(page)
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("status")).toContainText("You left the o3s menu.")
+
+  await page.getByRole("button", { name: "Start again" }).click()
+
+  await expect(page.locator("[data-terminal='running']")).toBeVisible()
+  await expect(rows(page)).toContainText("What do you want to do?")
+})

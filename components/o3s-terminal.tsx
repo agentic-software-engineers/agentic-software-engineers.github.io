@@ -17,7 +17,6 @@ interface Session {
 
 /** The API the browser build offers once it runs. */
 interface O3s {
-  version: string
   start(options: { cols: number; rows: number; write(bytes: Uint8Array): void }): Session
 }
 
@@ -27,7 +26,7 @@ interface Module {
 }
 
 /** Where the terminal stands: loading the build, running the menu, closed by the user, or failed with its reason. */
-type State = { kind: "loading" } | { kind: "running"; version: string } | { kind: "closed" } | { kind: "failed"; reason: string }
+type State = { kind: "loading" } | { kind: "running" } | { kind: "closed" } | { kind: "failed"; reason: string }
 
 /** The store in the browser's IndexedDB that keeps the home, the one o3s's own tests of the build keep it in. */
 const store = "o3s"
@@ -84,9 +83,19 @@ async function terminalFor(host: HTMLElement) {
   if (!terminal) {
     const style = getComputedStyle(host)
     await document.fonts.load(`${style.fontSize} ${style.fontFamily}`)
-    const term = new Terminal({ fontFamily: style.fontFamily, fontSize: parseFloat(style.fontSize), theme: theme(host), cursorBlink: false })
+    const term = new Terminal({
+      // The terminal starts each new line at its first column, as the build's line endings ask of it
+      convertEol: true,
+      cursorBlink: false,
+      fontFamily: style.fontFamily,
+      fontSize: parseFloat(style.fontSize),
+      theme: theme(host),
+    })
     const fit = new FitAddon()
     term.loadAddon(fit)
+    // Hand the running menu each key the user types and each new size of the terminal
+    term.onData((text) => void session?.input(text))
+    term.onResize(({ cols, rows }) => session?.resize(cols, rows))
     terminal = { term, fit }
   }
   return terminal
@@ -109,8 +118,8 @@ export function O3sTerminal({ folder }: { folder: string }) {
   const [state, setState] = useState<State>({ kind: "loading" })
 
   /** Follows a run of the menu until the user leaves it or it fails. */
-  const follow = useCallback((running: Session, version: string) => {
-    setState({ kind: "running", version })
+  const follow = useCallback((running: Session) => {
+    setState({ kind: "running" })
     running.done
       .then(
         () => setState({ kind: "closed" }),
@@ -143,7 +152,7 @@ export function O3sTerminal({ folder }: { folder: string }) {
       const o3s = await build
       // Leave a page the user left while the build loaded
       if (gone) return
-      follow(session ?? start(o3s, term), o3s.version)
+      follow(session ?? start(o3s, term))
     })().catch((error: Error) => {
       build = undefined
       // Name the reason on a page the user still shows
@@ -156,22 +165,10 @@ export function O3sTerminal({ folder }: { folder: string }) {
     }
   }, [folder, follow])
 
-  useEffect(() => {
-    // Hand the menu each key the user types, and each new size of the terminal
-    if (state.kind !== "running" || !terminal) return
-    const { term } = terminal
-    const typed = term.onData((text) => void session?.input(text))
-    const sized = term.onResize(({ cols, rows }) => session?.resize(cols, rows))
-    return () => {
-      typed.dispose()
-      sized.dispose()
-    }
-  }, [state])
-
   /** Starts the menu again on the terminal after the user left it. */
   const again = async () => {
     const o3s = await build!
-    follow(start(o3s, terminal!.term), o3s.version)
+    follow(start(o3s, terminal!.term))
     terminal!.term.focus()
   }
 
@@ -182,10 +179,9 @@ export function O3sTerminal({ folder }: { folder: string }) {
           <div ref={host} className="size-full font-mono text-sm" />
         </div>
       </Window>
-      {/* The line below the window names the terminal's state, and offers a new start once the user left the menu */}
+      {/* The line below the window names a loading or a stopped menu, and offers a new start once the user left it */}
       <div role="status" className="flex min-h-9 items-center justify-center gap-3 text-center text-sm text-fd-muted-foreground">
         {state.kind === "loading" && "Loading the o3s menu"}
-        {state.kind === "running" && `o3s ${state.version} runs in this tab, and your home stays in this browser.`}
         {state.kind === "failed" && `The o3s menu stopped: ${state.reason}`}
         {state.kind === "closed" && (
           <>
