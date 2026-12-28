@@ -49,6 +49,8 @@ const worker = {
     if (range === null) return new Response(null, { status: 416, headers: { "content-range": `bytes */${bytes.byteLength}` } })
 
     const headers = new Headers(file.headers)
+    // The slice carries the plain bytes of the file and is labelled as plain bytes
+    headers.delete("content-encoding")
     headers.set("accept-ranges", "bytes")
     headers.set("content-range", `bytes ${range.first}-${range.last}/${bytes.byteLength}`)
     headers.set("content-length", String(range.last - range.first + 1))

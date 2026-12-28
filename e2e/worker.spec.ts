@@ -86,6 +86,16 @@ test("a range for an unchanged file answers the range", async () => {
   expect(response.status).toBe(206)
 })
 
+// A range of a file the assets label as encoded answers its bytes without the label, since the slice is plain bytes.
+test("a range drops the encoding of the whole file", async () => {
+  const encoded = { fetch: async () => new Response(video.bytes, { headers: { "content-type": "video/mp4", "content-encoding": "gzip" } }) }
+
+  const response = await worker.fetch(new Request(video.url, { headers: { range: "bytes=0-1" } }), { ASSETS: encoded })
+
+  expect(response.status).toBe(206)
+  expect(response.headers.get("content-encoding")).toBeNull()
+})
+
 // An address the assets lack answers as the assets do.
 test("a missing video answers as the assets do", async () => {
   const response = await worker.fetch(new Request("https://example.com/_next/static/media/missing.mp4", { headers: { range: "bytes=0-1" } }), { ASSETS: assets })
