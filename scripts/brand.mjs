@@ -3,10 +3,11 @@
  * .artwork (CI places one there). It copies each font its brand/style/tokens.json names into app/fonts, with the faces
  * and the font variables the site's theme reads, the brand colours and the ASE mark into app/brand, the ASE lockup in
  * its light and dark variants into public/brand, and the mark of each project in projects/ into public/brand/marks.
+ * Each font comes with the fallback fonts the tokens name for the characters it lacks, such as the braille of a mark.
  */
 import { execFileSync } from "node:child_process"
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { basename } from "node:path"
+import { basename, dirname } from "node:path"
 
 const checkout = ".artwork"
 const target = "app/fonts"
@@ -33,7 +34,7 @@ if (head() !== commit) {
   git("checkout", "--quiet", "--detach", commit)
 }
 
-const { fonts } = JSON.parse(readFileSync(`${checkout}/brand/style/tokens.json`, "utf8"))
+const { fonts, fallbacks = {} } = JSON.parse(readFileSync(`${checkout}/brand/style/tokens.json`, "utf8"))
 rmSync(target, { recursive: true, force: true })
 mkdirSync(target, { recursive: true })
 
@@ -51,7 +52,25 @@ for (const [role, font] of Object.entries(fonts)) {
   font-style: normal;
   font-display: swap;
 }`)
-  variables.push(`  --font-ase-${role}: "${font.family}";`)
+  const families = [...new Set([font.family, ...(fallbacks[role] ?? []).map((fallback) => fallback.family)])]
+  variables.push(`  --font-ase-${role}: ${families.map((family) => `"${family}"`).join(", ")};`)
+}
+
+// Give each fallback font, which draws the characters a font lacks, its file and license in a folder of its own, and a
+// face for its weight limited to the characters it draws
+for (const fallback of Object.values(fallbacks).flat()) {
+  const folder = basename(dirname(fallback.file))
+  mkdirSync(`${target}/${folder}`, { recursive: true })
+  copyFileSync(`${checkout}/${fallback.file}`, `${target}/${folder}/${basename(fallback.file)}`)
+  copyFileSync(`${checkout}/${fallback.license}`, `${target}/${folder}/${basename(fallback.license)}`)
+  faces.push(`@font-face {
+  font-family: "${fallback.family}";
+  src: url("./${folder}/${basename(fallback.file)}") format("truetype");
+  font-weight: ${fallback.weight};
+  font-style: normal;
+  font-display: swap;
+  unicode-range: ${fallback.unicodeRange};
+}`)
 }
 
 writeFileSync(`${target}/fonts.css`, `/* Written by scripts/brand.mjs from artwork's brand/style/tokens.json */\n\n${faces.join("\n\n")}\n\n:root {\n${variables.join("\n")}\n}\n`)

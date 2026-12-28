@@ -49,6 +49,9 @@ next-env.d.ts
 # feature stores
 /public/stores/
 
+# o3s browser build
+/public/o3s-web/
+
 # o3s architecture
 /.architecture/
 

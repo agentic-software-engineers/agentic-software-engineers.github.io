@@ -344,9 +344,11 @@
 }
 
 /* Code shows each character as typed, so a command like "github.com --port 22" keeps the space before its flag, which
-   the code font's contextual ligatures join to the dashes. */
+   the code font's contextual ligatures join to the dashes. A terminal shows each character in a cell of its own, and
+   measures each character as it draws it. */
 code,
-pre {
+pre,
+.xterm {
   font-variant-ligatures: none;
 }
 
