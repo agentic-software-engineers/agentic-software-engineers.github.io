@@ -61,13 +61,15 @@ async function frame(page: Page) {
 
 /**
  * Opens the page and waits until it shows what it loads lazily, so the next page change cuts no load short. A canvas
- * page loads its canvas only once it runs in the browser, and the canvas is ready once it draws its controls, however
- * long the browser takes to get there.
+ * page loads its canvas only once it runs in the browser, and the canvas is ready once it draws its controls, or for a
+ * terminal once it runs its menu, however long the browser takes to get there.
  */
 async function open(page: Page, path: string) {
   const response = await page.goto(path, { waitUntil: "networkidle" })
   // A canvas page waits for its canvas, which loads after the page itself
-  if (await page.locator("[data-canvas]").count()) await page.getByRole("button", { name: "Fit to screen" }).waitFor()
+  if (await page.locator("[data-canvas]").count()) {
+    await page.getByRole("button", { name: "Fit to screen" }).or(page.locator("[data-terminal='running']")).waitFor()
+  }
   return response
 }
 
@@ -507,14 +509,15 @@ const levels = ["Context", "Container", "Deployment"]
 /* The views of the o3s architecture the sitemap lists, each a page of its own */
 const views = pages.filter((path) => path.startsWith("/architecture/o3s/")).sort()
 
-/* The links of the docs tree that lead to the site's maps */
-const mapLinks = "a[href^='/screens/'], a[href^='/architecture/']"
+/* The links of the docs tree that lead to the site's canvas pages */
+const mapLinks = "a[href^='/screens/'], a[href^='/architecture/'], a[href^='/terminal/']"
 
 /* The rows of the o3s docs the reader follows in this order, around the pages o3s adds between them */
 const o3sOrder = ["Introduction", "Configuration", "Comparison", "CLI", "Architecture"]
 
 // The o3s docs read Introduction, Configuration, Comparison, CLI and Architecture in this order, the CLI folder closing
-// with the screen map and the Architecture folder, last, linking each view of the architecture in C4 order.
+// with the terminal and the screen map and the Architecture folder, last, linking each view of the architecture in C4
+// order.
 test("the o3s docs end on the CLI and Architecture folders in order", async ({ page }) => {
   const tree = await docsTree(page)
 
@@ -529,7 +532,10 @@ test("the o3s docs end on the CLI and Architecture folders in order", async ({ p
   const order = architecture.links.map(({ text }) => levels.findIndex((level) => text.includes(level)))
 
   expect(rows.map(({ title }) => title).filter((title) => o3sOrder.includes(title))).toEqual(o3sOrder)
-  expect(cli.links.at(-1)).toEqual({ text: "Screens", href: "/screens/o3s" })
+  expect(cli.links.slice(-2)).toEqual([
+    { text: "Try it", href: "/terminal/o3s" },
+    { text: "Screens", href: "/screens/o3s" },
+  ])
   expect(architecture.title).toBe("Architecture")
   expect(architecture.links.map(({ href }) => href).sort()).toEqual(views)
   expect(order).not.toContain(-1)
@@ -539,12 +545,15 @@ test("the o3s docs end on the CLI and Architecture folders in order", async ({ p
 // Each map's link in the docs tree opens its page in the same tab, titled as the link names it.
 test("the docs tree opens each map in the same tab", async ({ page, context }) => {
   const problems = watch(page)
-  const links = await (await docsTree(page)).locator(mapLinks).evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
+  const shown = (await docsTree(page)).locator(mapLinks).locator("visible=true")
+  const links = await shown.evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
   expect(links.length).toBeGreaterThan(1)
 
-  // Follow each map's link from the docs tree, reached again for every map
+  // Follow each map's link from the docs tree, reached again for every map, by its address and the name it shows, as the
+  // site's own links beside the tree lead to a map too
   for (const { text, href } of links) {
-    const link = (await docsTree(page)).locator(`a[href='${href}']`)
+    const name = new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`)
+    const link = (await docsTree(page)).locator(`a[href='${href}']`).filter({ hasText: name }).locator("visible=true")
     await expect(link).not.toHaveAttribute("target", /./)
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })

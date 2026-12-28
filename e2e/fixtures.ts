@@ -128,3 +128,33 @@ export const canvas = {
   small: { content: { x: 0, y: 0, width: 400, height: 300 }, window: { width: 1280, height: 720 } },
   tall: { content: { x: 0, y: 12, width: 1600, height: 22295 }, window: { width: 1280, height: 720 } },
 }
+
+/**
+ * An example release of a browser build: its manifest, the checksum list it publishes beside its files, and the digest
+ * the list names for each file.
+ */
+export const webRelease = {
+  manifest: { apiVersion: 2, homes: ["browser"], load: ["loader.js", "module.js", "build.wasm"] },
+  digests: {
+    "build.wasm": "1111111111111111111111111111111111111111111111111111111111111111",
+    "loader.js": "2222222222222222222222222222222222222222222222222222222222222222",
+    "manifest.json": "3333333333333333333333333333333333333333333333333333333333333333",
+    "module.js": "4444444444444444444444444444444444444444444444444444444444444444",
+  } as Record<string, string>,
+  checksums: [
+    "1111111111111111111111111111111111111111111111111111111111111111  build.wasm",
+    "2222222222222222222222222222222222222222222222222222222222222222  loader.js",
+    "3333333333333333333333333333333333333333333333333333333333333333  manifest.json",
+    "4444444444444444444444444444444444444444444444444444444444444444  module.js",
+    "",
+  ].join("\n"),
+}
+
+/** An example host that serves a site up to 1000 bytes, each file up to 100, and the files of an example site. */
+export const hostSite = {
+  host: { name: "Example host", source: "https://example.com/limits", site: 1000, file: 100 },
+  files: [
+    { path: "index.html", size: 60 },
+    { path: "build.wasm", size: 90 },
+  ],
+}
