@@ -4,11 +4,11 @@ import { LikeC4Model } from "@likec4/core/model"
 import { LikeC4Diagram, LikeC4MantineProvider, LikeC4ModelProvider, useCurrentView, useDiagram, useDiagramSelector, useLikeC4ViewModel } from "@likec4/diagram"
 import { ChevronLeft, ChevronRight, Search } from "lucide-react"
 import { useTheme } from "next-themes"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import dark from "@/.architecture/dark.json"
 import light from "@/.architecture/light.json"
-import { CanvasBar, clearance, Ground, mod, tool, Zoom } from "@/components/canvas-controls"
+import { CanvasBar, clearance, Ground, mod, tool, useFloor, Zoom } from "@/components/canvas-controls"
 import { architecturePage } from "@/lib/architecture"
 
 /* One model for each theme, each drawn in its theme's colors and laid out the same, with the layouts the views' places give */
@@ -45,14 +45,23 @@ function Bar() {
   )
 }
 
+/** Hands the canvas's smallest zoom from inside the diagram's store up to the diagram, which takes it as a prop. */
+function Floor({ onFloor }: { onFloor: (zoom: number) => void }) {
+  const least = useFloor()
+  useEffect(() => onFloor(least), [least, onFloor])
+  return null
+}
+
 /** A view on a canvas, opening the views its parts lead to at their own addresses. */
 function Canvas({ view, onView }: { view: string; onView: (view: string) => void }) {
   const model = useLikeC4ViewModel(view as never)
+  const [least, setLeast] = useState<number>()
   return (
     <LikeC4Diagram
       view={model.$layouted}
       pannable
       zoomable
+      minZoom={least}
       controls={false}
       fitView
       fitViewPadding={clearance}
@@ -68,6 +77,7 @@ function Canvas({ view, onView }: { view: string; onView: (view: string) => void
         history.replaceState(null, "", architecturePage(to))
       }}
     >
+      <Floor onFloor={setLeast} />
       <Ground />
       <Bar />
       <Zoom />

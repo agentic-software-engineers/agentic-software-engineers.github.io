@@ -592,20 +592,56 @@ const clear = (page: Page) =>
     return nodes.every((node) => node.top >= bar.bottom && node.bottom <= zoom.top)
   })
 
-// A canvas fitted to its content, on opening and from the fit button, keeps it clear of the bar and the zoom group.
+// A canvas fitted to its content, on opening and from the fit button, keeps it clear of the bar and the zoom group, in
+// the device's window and in a window so short that a large map fits only far out.
 test("a fitted canvas keeps its content clear of its controls", async ({ page }) => {
   const canvases = pages.filter((path) => /^\/(architecture|screens)\//.test(path))
   expect(canvases.length).toBeGreaterThan(0)
+  const { width, height } = page.viewportSize()!
 
-  // Check each canvas as it opens, then zoom in and fit it again
+  // Check every canvas in the device's window, then in the short one
+  for (const size of [height, 400].map((tall) => ({ width, height: tall }))) {
+    await page.setViewportSize(size)
+    // Check each canvas as it opens, then zoom in and fit it again
+    for (const path of canvases) {
+      await open(page, path)
+      await expect.poll(() => clear(page), { message: `${path} in ${size.height}px on opening` }).toBe(true)
+      await page.getByRole("button", { name: "Zoom in" }).click()
+      await page.getByRole("button", { name: "Zoom in" }).click()
+      await page.getByRole("button", { name: "Fit to screen" }).click()
+
+      await expect.poll(() => clear(page), { message: `${path} in ${size.height}px after fit` }).toBe(true)
+    }
+  }
+})
+
+/** The zoom a canvas shows, read from its viewport's scale. */
+const zoom = (page: Page) =>
+  page.locator(".ase-canvas .react-flow__viewport").first().evaluate((viewport) => new DOMMatrix(getComputedStyle(viewport).transform).a)
+
+// A canvas zooms out until its whole content fits clear of its controls, and no further than xyflow's own smallest zoom
+// where it fits at that.
+test("a canvas zooms out as far as its whole content needs", async ({ page }) => {
+  const canvases = pages.filter((path) => /^\/(architecture|screens)\//.test(path))
+  expect(canvases.length).toBeGreaterThan(0)
+
+  // Fit each canvas, then zoom out until the zoom holds
   for (const path of canvases) {
     await open(page, path)
-    await expect.poll(() => clear(page), { message: `${path} on opening` }).toBe(true)
-    await page.getByRole("button", { name: "Zoom in" }).click()
-    await page.getByRole("button", { name: "Zoom in" }).click()
     await page.getByRole("button", { name: "Fit to screen" }).click()
-
     await expect.poll(() => clear(page), { message: `${path} after fit` }).toBe(true)
+    const fitted = await zoom(page)
+    let least = fitted
+    // Each step out lowers the zoom until it reaches the canvas's smallest
+    for (let step = 0; step < 40; step++) {
+      await page.getByRole("button", { name: "Zoom out" }).click()
+      const next = await zoom(page)
+      // The zoom holding marks the smallest
+      if (next >= least) break
+      least = next
+    }
+
+    expect(least, path).toBeCloseTo(Math.min(fitted, 0.5), 3)
   }
 })
 
