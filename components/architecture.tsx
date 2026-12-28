@@ -28,7 +28,9 @@ function useView() {
 function Views() {
   const view = useCurrentView()
   const current = useRef<HTMLAnchorElement>(null)
-  useEffect(() => current.current?.scrollIntoView({ block: "nearest", inline: "nearest" }), [view.id])
+  useEffect(() => {
+    current.current?.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }, [view.id])
   return (
     <nav aria-label="Views" className="me-auto flex min-w-0 gap-0.5 overflow-x-auto [scrollbar-width:none]">
       {/* Link each view, holding on to the link of the view shown */}
