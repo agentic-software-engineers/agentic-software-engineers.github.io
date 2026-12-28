@@ -128,3 +128,10 @@ export const canvas = {
   small: { content: { x: 0, y: 0, width: 400, height: 300 }, window: { width: 1280, height: 720 } },
   tall: { content: { x: 0, y: 12, width: 1600, height: 22295 }, window: { width: 1280, height: 720 } },
 }
+
+/** The example video the tests of the Worker's ranges build on: ten bytes, a tag and the address the assets serve it at. */
+export const video = {
+  url: "https://example.com/_next/static/media/example.0123abcd.mp4",
+  bytes: Buffer.from("0123456789"),
+  etag: '"example"',
+}

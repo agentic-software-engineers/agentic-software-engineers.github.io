@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, globSync, readFileSync, statSync } from "node:fs"
+import { sep } from "node:path"
 
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test"
 
@@ -138,6 +139,40 @@ test("every page opens cleanly", async ({ page }) => {
   }
 
   expect(pages.length).toBeGreaterThan(0)
+  expect(problems).toEqual([])
+})
+
+// Every page's address with a trailing slash leads to the page at its address without one, as the host redirects it.
+test("every page answers at its address with a trailing slash too", async ({ request }) => {
+  const problems: string[] = []
+
+  // Request each page with a trailing slash and note where it ends and how it answers
+  for (const path of pages.filter((path) => path !== "/")) {
+    const response = await request.get(`${path}/`)
+    const end = new URL(response.url()).pathname
+    // The answer is the page itself, at its address without the slash
+    if (!response.ok() || end !== path) problems.push(`${path}/: status ${response.status()} at ${end}`)
+  }
+
+  expect(problems).toEqual([])
+})
+
+// Every video answers a range of its bytes with 206 and names the range in Content-Range, which Safari plays from.
+test("every video answers a range with its bytes", async ({ request }) => {
+  const videos = globSync("out/**/*.mp4").map((file) => ({ path: file.slice("out".length).split(sep).join("/"), size: statSync(file).size }))
+  const problems: string[] = []
+
+  // Ask each video for its first two bytes and compare the answer with the file
+  for (const { path, size } of videos) {
+    const response = await request.get(path, { headers: { range: "bytes=0-1" } })
+    const range = response.headers()["content-range"]
+    // The answer holds the two bytes and names them within the whole file
+    if (response.status() !== 206 || range !== `bytes 0-1/${size}` || (await response.body()).length !== 2) {
+      problems.push(`${path}: status ${response.status()}, Content-Range ${range}`)
+    }
+  }
+
+  expect(videos.length).toBeGreaterThan(0)
   expect(problems).toEqual([])
 })
 

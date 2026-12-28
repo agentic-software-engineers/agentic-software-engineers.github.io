@@ -23,7 +23,7 @@ export default function PrivacyPage() {
 
       <h2>Hosting</h2>
       <p>
-        Cloudflare Pages serves this site. On each visit Cloudflare processes technical data such as your IP address, the
+        Cloudflare serves this site with Cloudflare Workers. On each visit Cloudflare processes technical data such as your IP address, the
         time, the page you open and details of your browser. This is needed to deliver the site and protect it from attacks.
       </p>
       <p>

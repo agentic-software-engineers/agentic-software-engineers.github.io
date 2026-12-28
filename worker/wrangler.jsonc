@@ -1,0 +1,21 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "agentic-software-engineers",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-17",
+  // the site's own domain leads here, and no other address does
+  "workers_dev": false,
+  "preview_urls": false,
+  // the Worker keeps no record of the visits it answers
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "../out",
+    "binding": "ASSETS",
+    // a page's file answers at its address without .html, a folder's index at its address with a slash
+    "html_handling": "auto-trailing-slash",
+    // an address without a file answers 404 with the site's 404 page
+    "not_found_handling": "404-page",
+    // videos, which the build places among its media, reach the Worker, which answers a range of their bytes
+    "run_worker_first": ["/_next/static/media/*.mp4"]
+  }
+}
