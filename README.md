@@ -16,6 +16,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/agentic-software-engineers/agentic-software-engineers.github.io/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/agentic-software-engineers/agentic-software-engineers.github.io/pages.yml?branch=main&event=push&label=ci" alt="ci"></a>
-  <a href="https://github.com/agentic-software-engineers/agentic-software-engineers.github.io/blob/main/LICENSE"><img src="https://img.shields.io/github/license/agentic-software-engineers/agentic-software-engineers.github.io" alt="license"></a>
+  <a href="https://github.com/agentic-software-engineers/agentic-software-engineers.github.io/actions/workflows/pages.yml"><img src="https://github.com/agentic-software-engineers/agentic-software-engineers.github.io/actions/workflows/pages.yml/badge.svg?branch=main&event=push" alt="check"></a>
+  <a href="https://github.com/agentic-software-engineers/agentic-software-engineers.github.io/blob/main/LICENSE"><img src="https://img.shields.io/github/license/agentic-software-engineers/agentic-software-engineers.github.io?logo=github&labelColor=24292e" alt="license"></a>
 </p>
