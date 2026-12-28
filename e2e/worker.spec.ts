@@ -1,3 +1,6 @@
+import { globSync, readFileSync, statSync } from "node:fs"
+import { sep } from "node:path"
+
 import { expect, test } from "@playwright/test"
 
 import worker from "../worker/index"
@@ -88,4 +91,50 @@ test("a missing video answers as the assets do", async () => {
   const response = await worker.fetch(new Request("https://example.com/_next/static/media/missing.mp4", { headers: { range: "bytes=0-1" } }), { ASSETS: assets })
 
   expect(response.status).toBe(404)
+})
+
+/* Every video the build wrote, by its address and its length in bytes */
+const videos = globSync("out/**/*.mp4").map((file) => ({ path: file.slice("out".length).split(sep).join("/"), size: statSync(file).size }))
+
+// Every video answers the browser's range request with 206 and the bytes it names, as the Worker serves the site.
+test("every video answers a range in the browser with its bytes", async ({ page }) => {
+  await page.goto("/")
+
+  const answers = await page.evaluate(async (paths) => {
+    // Ask each video for its first two bytes, as a player does
+    return Promise.all(
+      paths.map(async (path) => {
+        const response = await fetch(path, { headers: { range: "bytes=0-1" }, cache: "no-store" })
+        return { path, status: response.status, range: response.headers.get("content-range"), length: (await response.arrayBuffer()).byteLength }
+      }),
+    )
+  }, videos.map(({ path }) => path))
+
+  expect(videos.length).toBeGreaterThan(0)
+  expect(answers).toEqual(videos.map(({ path, size }) => ({ path, status: 206, range: `bytes 0-1/${size}`, length: 2 })))
+})
+
+/* Every page that shows a video, by its address */
+const videoPages = globSync("out/**/*.html")
+  .filter((file) => readFileSync(file, "utf8").includes("<video"))
+  .map((file) => file.slice("out".length, -".html".length).split(sep).join("/"))
+
+// Every page with a video plays it, which Safari does only from ranges.
+test("every video plays on its page", async ({ page }) => {
+  const problems: string[] = []
+
+  // Open each page and wait for its video to play or fail
+  for (const path of videoPages) {
+    await page.goto(path)
+    const video = page.locator("video").first()
+    await expect
+      .poll(() => video.evaluate((element: HTMLVideoElement) => element.error?.message ?? (element.currentTime > 0 ? "playing" : "waiting")), { timeout: 30_000 })
+      .not.toBe("waiting")
+    const state = await video.evaluate((element: HTMLVideoElement) => element.error?.message ?? "playing")
+    // A video that failed names its error
+    if (state !== "playing") problems.push(`${path}: ${state}`)
+  }
+
+  expect(videoPages.length).toBeGreaterThan(0)
+  expect(problems).toEqual([])
 })

@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Fumadocs:
     ".products/**",
     ".source/**",
+    // Wrangler:
+    "**/.wrangler/**",
   ]),
 ]);
 
