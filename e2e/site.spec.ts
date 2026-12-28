@@ -580,11 +580,11 @@ test("the docs tree opens each map in the same tab", async ({ page, context }) =
   const links = await shown.evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
   expect(links.length).toBeGreaterThan(1)
 
-  // Follow each map's link from the docs tree, reached again for every map, by its address and the name it shows, as the
-  // site's own links beside the tree lead to a map too
-  for (const { text, href } of links) {
-    const name = new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`)
-    const link = (await docsTree(page)).locator(`a[href='${href}']`).filter({ hasText: name }).locator("visible=true")
+  // Follow each map's link from the docs tree, reached again for every map at its place among the map links, as the
+  // site's own links beside the tree lead to a map too and may share a map link's name
+  for (const [index, { text, href }] of links.entries()) {
+    const link = (await docsTree(page)).locator(mapLinks).locator("visible=true").nth(index)
+    await expect(link).toHaveAttribute("href", href)
     await expect(link).not.toHaveAttribute("target", /./)
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
