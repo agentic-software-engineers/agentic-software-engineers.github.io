@@ -31,6 +31,17 @@ type State = { kind: "loading" } | { kind: "running" } | { kind: "closed" } | { 
 /** The store in the browser's IndexedDB that keeps the home, the one o3s's own tests of the build keep it in. */
 const store = "o3s"
 
+/** The keys the menu moves by, which a touch screen's own keyboard lacks, each with the bytes a keyboard sends for it. */
+const touchKeys = [
+  { label: "↑", name: "Up", bytes: "\x1b[A" },
+  { label: "↓", name: "Down", bytes: "\x1b[B" },
+  { label: "enter", name: "Enter", bytes: "\r" },
+  { label: "esc", name: "Escape", bytes: "\x1b" },
+]
+
+/** Keeps the focus where it stands as a key of the row is pressed, so the terminal keeps it and no keyboard opens. */
+const keepFocus = (event: { preventDefault(): void }) => event.preventDefault()
+
 /* The build runs once a page load, since it takes the page's globals, and the terminal with the menu on it outlives a
    visit to another page of the site, so a return finds the menu as it was left. */
 let build: Promise<O3s> | undefined
@@ -179,6 +190,24 @@ export function O3sTerminal({ folder }: { folder: string }) {
           <div ref={host} className="size-full font-mono text-sm" />
         </div>
       </Window>
+      {/* A touch screen gets a row of the keys the menu moves by, under the terminal they type into */}
+      <div role="group" aria-label="Keys" className="hidden justify-center gap-2 pointer-coarse:flex">
+        {touchKeys.map(({ label, name, bytes }) => (
+          <Button
+            key={name}
+            variant="outline"
+            size="sm"
+            aria-label={name}
+            tabIndex={-1}
+            className="min-w-12 font-mono"
+            onPointerDown={keepFocus}
+            onMouseDown={keepFocus}
+            onClick={() => void session?.input(bytes)}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
       {/* The line below the window names a loading or a stopped menu, and offers a new start once the user left it */}
       <div role="status" className="flex min-h-9 items-center justify-center gap-3 text-center text-sm text-fd-muted-foreground">
         {state.kind === "loading" && "Loading the o3s menu"}

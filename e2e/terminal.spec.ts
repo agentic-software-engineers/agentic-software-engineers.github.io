@@ -84,3 +84,27 @@ test("the navbar leads to the terminal", async ({ page }) => {
   await page.waitForURL(/\/terminal\/o3s$/, { waitUntil: "commit" })
   await expect(page.locator("[data-terminal]")).toBeVisible(start)
 })
+
+// On a touch screen, the key row under the terminal moves the menu's choice and selects it, as arrow keys and Enter do,
+// and the terminal keeps its focus.
+test("the key row moves and selects on a touch screen", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the key row shows on touch screens alone")
+  await openTerminal(page)
+
+  await page.getByRole("button", { name: "Down" }).tap()
+  await expect(chosen(page)).toContainText("credential")
+  await page.getByRole("button", { name: "Enter" }).tap()
+
+  await expect(rows(page)).toContainText("home / credential")
+  await expect(page.locator(".xterm-helper-textarea")).toBeFocused()
+})
+
+// On a wide screen with a mouse, the terminal shows no key row, as the keyboard holds every key.
+test("the key row stays out of view with a keyboard", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones show the key row")
+  await openTerminal(page)
+
+  const row = page.getByRole("group", { name: "Keys" })
+
+  await expect(row).toBeHidden()
+})
