@@ -1,4 +1,4 @@
-name: Deploy site
+name: check
 on:
   # publish the site with every change on main, and on demand, also when a product's docs change
   push:
