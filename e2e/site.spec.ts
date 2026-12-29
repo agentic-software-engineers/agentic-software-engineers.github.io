@@ -471,21 +471,52 @@ const posts = pages.filter((path) => /^\/blog\/./.test(path))
 const shownAuthors = (page: Page, scope: string) =>
   page.locator(`${scope} [data-slot='avatars'] > span a`).evaluateAll((links) => links.map((link) => ({ name: link.textContent, url: link.getAttribute("href") })))
 
+/** A post's authors as its structured data names them and as the post and the blog show them, each by name and profile. */
+async function authorLists(page: Page, path: string) {
+  await page.goto(path, { waitUntil: "domcontentloaded" })
+  const data = JSON.parse((await page.locator("script[type='application/ld+json']").first().textContent())!) as { author: { name: string; url: string }[] }
+  const named = data.author.map(({ name, url }) => ({ name, url }))
+  const onPost = await shownAuthors(page, "main header")
+  await page.goto("/blog", { waitUntil: "domcontentloaded" })
+  const onBlog = await shownAuthors(page, `main li:has(a[href='${path}'])`)
+  return { named, onPost, onBlog }
+}
+
 // A post and the blog name each author as the post's structured data does, linked to the author's profile.
 test("the blog names each author as the post's structured data does", async ({ page }) => {
   const problems: string[] = []
 
   // Read each post's authors from its structured data and compare them with the names on the post and on the blog
   for (const path of posts) {
-    await page.goto(path, { waitUntil: "domcontentloaded" })
-    const data = JSON.parse((await page.locator("script[type='application/ld+json']").first().textContent())!) as { author: { name: string; url: string }[] }
-    const named = data.author.map(({ name, url }) => ({ name, url }))
-    const onPost = await shownAuthors(page, "main header")
-    await page.goto("/blog", { waitUntil: "domcontentloaded" })
-    const onBlog = await shownAuthors(page, `main li:has(a[href='${path}'])`)
+    const { named, onPost, onBlog } = await authorLists(page, path)
     // Each place shows the authors by the same names and profiles as the structured data
     if (JSON.stringify(onPost) !== JSON.stringify(named)) problems.push(`${path}: shows ${JSON.stringify(onPost)}`)
     if (JSON.stringify(onBlog) !== JSON.stringify(named)) problems.push(`/blog for ${path}: shows ${JSON.stringify(onBlog)}`)
+  }
+
+  expect(posts).not.toHaveLength(0)
+  expect(problems).toEqual([])
+})
+
+/* The order English readers expect names in, as the site's language sorts them */
+const byName = new Intl.Collator("en")
+
+/** The authors in alphabetical order of their names, and of their profiles where two share a name. */
+const sortedByName = (authors: { name: string | null; url: string | null }[]) =>
+  authors.toSorted((a, b) => byName.compare(a.name ?? "", b.name ?? "") || byName.compare(a.url ?? "", b.url ?? ""))
+
+// A post, the blog and the post's structured data each list the post's authors alphabetically by name.
+test("the blog lists each post's authors alphabetically by name", async ({ page }) => {
+  const problems: string[] = []
+
+  // Read each post's authors on the post, in its structured data and on the blog, and compare each list with its sorted order
+  for (const path of posts) {
+    const { named, onPost, onBlog } = await authorLists(page, path)
+    // Each place lists the authors in the order of their names
+    for (const [place, authors] of Object.entries({ "structured data": named, post: onPost, blog: onBlog })) {
+      // Name each place whose order differs from the order of its names
+      if (JSON.stringify(authors) !== JSON.stringify(sortedByName(authors))) problems.push(`${path}: the ${place} lists ${authors.map(({ name }) => name).join(", ")}`)
+    }
   }
 
   expect(posts).not.toHaveLength(0)
@@ -548,7 +579,7 @@ test("the o3s docs end on the CLI and Architecture folders in order", async ({ p
 
   expect(rows.map(({ title }) => title).filter((title) => o3sOrder.includes(title))).toEqual(o3sOrder)
   expect(cli.links.slice(-2)).toEqual([
-    { text: "Try it", href: "/terminal/o3s" },
+    { text: "Demo", href: "/terminal/o3s" },
     { text: "Screens", href: "/screens/o3s" },
   ])
   expect(architecture.title).toBe("Architecture")
@@ -564,11 +595,11 @@ test("the docs tree opens each map in the same tab", async ({ page, context }) =
   const links = await shown.evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
   expect(links.length).toBeGreaterThan(1)
 
-  // Follow each map's link from the docs tree, reached again for every map, by its address and the name it shows, as the
-  // site's own links beside the tree lead to a map too
-  for (const { text, href } of links) {
-    const name = new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`)
-    const link = (await docsTree(page)).locator(`a[href='${href}']`).filter({ hasText: name }).locator("visible=true")
+  // Follow each map's link from the docs tree, reached again for every map at its place among the map links, as the
+  // site's own links beside the tree lead to a map too and may share a map link's name
+  for (const [index, { text, href }] of links.entries()) {
+    const link = (await docsTree(page)).locator(mapLinks).locator("visible=true").nth(index)
+    await expect(link).toHaveAttribute("href", href)
     await expect(link).not.toHaveAttribute("target", /./)
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
@@ -667,6 +698,23 @@ test("a canvas zooms out as far as its whole content needs", async ({ page }) =>
 
     expect(least, path).toBeCloseTo(Math.min(fitted, 0.5), 3)
   }
+})
+
+// The navbar lists the site's links in alphabetical order, in the header on wide windows and in the menu on phones.
+test("the navbar lists its links alphabetically", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" })
+  const names = await page.locator("header nav a:not([aria-label])").allTextContents()
+  const menu = page.locator("header button[aria-label='Menu']")
+  const mobile = await phone(page)
+  // Phones show the navbar's links in the menu
+  if (mobile) await menu.click()
+  const shown = mobile ? page.locator("#nd-sidebar-mobile") : page.locator("header nav")
+
+  const places = await Promise.all(names.map(async (name) => (await shown.getByText(name, { exact: true }).first().boundingBox())!))
+  const order = places.map(({ x, y }) => (mobile ? y : x))
+
+  expect(names).toEqual([...names].sort())
+  expect(order).toEqual([...order].sort((a, b) => a - b))
 })
 
 /** How far the window stands scrolled once the page has drawn two frames. */
