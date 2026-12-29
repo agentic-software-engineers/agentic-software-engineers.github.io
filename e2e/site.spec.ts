@@ -564,7 +564,7 @@ test("the o3s docs end on the CLI and Architecture folders in order", async ({ p
 
   expect(rows.map(({ title }) => title).filter((title) => o3sOrder.includes(title))).toEqual(o3sOrder)
   expect(cli.links.slice(-2)).toEqual([
-    { text: "Try it", href: "/terminal/o3s" },
+    { text: "Demo", href: "/terminal/o3s" },
     { text: "Screens", href: "/screens/o3s" },
   ])
   expect(architecture.title).toBe("Architecture")
@@ -580,11 +580,11 @@ test("the docs tree opens each map in the same tab", async ({ page, context }) =
   const links = await shown.evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
   expect(links.length).toBeGreaterThan(1)
 
-  // Follow each map's link from the docs tree, reached again for every map, by its address and the name it shows, as the
-  // site's own links beside the tree lead to a map too
-  for (const { text, href } of links) {
-    const name = new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`)
-    const link = (await docsTree(page)).locator(`a[href='${href}']`).filter({ hasText: name }).locator("visible=true")
+  // Follow each map's link from the docs tree, reached again for every map at its place among the map links, as the
+  // site's own links beside the tree lead to a map too and may share a map link's name
+  for (const [index, { text, href }] of links.entries()) {
+    const link = (await docsTree(page)).locator(mapLinks).locator("visible=true").nth(index)
+    await expect(link).toHaveAttribute("href", href)
     await expect(link).not.toHaveAttribute("target", /./)
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
@@ -683,6 +683,23 @@ test("a canvas zooms out as far as its whole content needs", async ({ page }) =>
 
     expect(least, path).toBeCloseTo(Math.min(fitted, 0.5), 3)
   }
+})
+
+// The navbar lists the site's links in alphabetical order, in the header on wide windows and in the menu on phones.
+test("the navbar lists its links alphabetically", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" })
+  const names = await page.locator("header nav a:not([aria-label])").allTextContents()
+  const menu = page.locator("header button[aria-label='Menu']")
+  const mobile = await phone(page)
+  // Phones show the navbar's links in the menu
+  if (mobile) await menu.click()
+  const shown = mobile ? page.locator("#nd-sidebar-mobile") : page.locator("header nav")
+
+  const places = await Promise.all(names.map(async (name) => (await shown.getByText(name, { exact: true }).first().boundingBox())!))
+  const order = places.map(({ x, y }) => (mobile ? y : x))
+
+  expect(names).toEqual([...names].sort())
+  expect(order).toEqual([...order].sort((a, b) => a - b))
 })
 
 /** How far the window stands scrolled once the page has drawn two frames. */
