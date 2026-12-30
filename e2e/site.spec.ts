@@ -325,7 +325,7 @@ test("every page previews its canonical address and pictures on the site's host"
   expect(problems).toEqual([])
 })
 
-// Every page's preview opens on a 1200Ã630 card, and each of its pictures is a PNG light enough for every crawler, at an
+// Every page's preview opens on a 1200×630 card, and each of its pictures is a PNG light enough for every crawler, at an
 // address named by its content, whose type, width and height tags match the file the site serves.
 test("every page previews pictures that match their tags", async ({ request }) => {
   const problems: string[] = []
@@ -345,10 +345,10 @@ test("every page previews pictures that match their tags", async ({ request }) =
       if (!response.ok() || response.headers()["content-type"] !== picture.type) problems.push(`${path}: ${picture.url} answers ${response.status()} as ${response.headers()["content-type"]}, tagged ${picture.type}`)
       if (file.length >= limits.picture) problems.push(`${path}: ${picture.url} weighs ${file.length} bytes`)
       // The width and height the tags name are the picture's own, read from its PNG header
-      if (size?.width !== Number(picture.width) || size?.height !== Number(picture.height)) problems.push(`${path}: ${picture.url} is ${size?.width}Ã${size?.height}, tagged ${picture.width}Ã${picture.height}`)
+      if (size?.width !== Number(picture.width) || size?.height !== Number(picture.height)) problems.push(`${path}: ${picture.url} is ${size?.width}×${size?.height}, tagged ${picture.width}×${picture.height}`)
     }
     // The first picture is the large card
-    if (pictures[0]?.width !== "1200" || pictures[0]?.height !== "630") problems.push(`${path}: opens on a ${pictures[0]?.width}Ã${pictures[0]?.height} picture`)
+    if (pictures[0]?.width !== "1200" || pictures[0]?.height !== "630") problems.push(`${path}: opens on a ${pictures[0]?.width}×${pictures[0]?.height} picture`)
   }
 
   expect(problems).toEqual([])
@@ -386,7 +386,7 @@ test("every page links a 180 px apple-touch-icon", async ({ request }) => {
     const size = icon && pngSize(await (await request.get(icon.href)).body())
 
     // The icon is a square of 180 px
-    if (size?.width !== 180 || size?.height !== 180) problems.push(`${path}: links the icon ${icon?.href} at ${size?.width}Ã${size?.height}`)
+    if (size?.width !== 180 || size?.height !== 180) problems.push(`${path}: links the icon ${icon?.href} at ${size?.width}×${size?.height}`)
   }
 
   expect(problems).toEqual([])
