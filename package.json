@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@agentic-software-engineers/elements": "^0.6.0",
-    "@fontsource-variable/oswald": "^5.3.0",
+    "@fontsource-variable/oswald": "^6.0.0",
     "@likec4/core": "^1.62.0",
     "@likec4/diagram": "^1.62.0",
     "@xterm/addon-fit": "^0.11.0",
