@@ -1,3 +1,5 @@
+import { apiVersion } from "../lib/o3s-web.mjs"
+
 /** The example product the tests of the docs' map folders build on, with names that stand for any product. */
 export const product = {
   meta: { title: "Example", pages: ["index", "setup", "comparison"] },
@@ -130,11 +132,11 @@ export const canvas = {
 }
 
 /**
- * An example release of a browser build: its manifest, the checksum list it publishes beside its files, and the digest
- * the list names for each file.
+ * An example release of a browser build of the API the site starts: its manifest, the checksum list it publishes beside
+ * its files, and the digest the list names for each file.
  */
 export const webRelease = {
-  manifest: { apiVersion: 2, homes: ["browser"], load: ["loader.js", "module.js", "build.wasm"] },
+  manifest: { apiVersion, homes: ["browser"], load: ["loader.js", "module.js", "build.wasm"] },
   digests: {
     "build.wasm": "1111111111111111111111111111111111111111111111111111111111111111",
     "loader.js": "2222222222222222222222222222222222222222222222222222222222222222",
