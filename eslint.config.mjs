@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     ".source/**",
     // The o3s browser build, as its release publishes it:
     "public/o3s-web/**",
+    // Wrangler:
+    "**/.wrangler/**",
   ]),
 ]);
 

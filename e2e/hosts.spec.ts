@@ -35,3 +35,12 @@ test("a file larger than a host serves fails", () => {
 
   expect(problems).toEqual(["large.wasm holds 101 bytes, Example host serves files up to 100 (https://example.com/limits)"])
 })
+
+// A site of more files than a host serves fails, naming the count, the host and its source.
+test("a site of more files than a host serves fails", () => {
+  const files = Array.from({ length: 21 }, (_, i) => ({ path: `page-${i}.html`, size: 1 }))
+
+  const problems = checkHosts(files, [hostSite.host])
+
+  expect(problems).toEqual(["the site holds 21 files, Example host serves up to 20 (https://example.com/limits)"])
+})
