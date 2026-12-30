@@ -579,12 +579,13 @@ test("the o3s docs close on the Interactive folder sorted by name", async ({ pag
   const tree = await docsTree(page)
 
   const rows = await tree.locator("a[href='/screens/o3s']").evaluate((screens) => {
-    const folder = screens.closest("[data-open]")!
-    const o3s = folder.parentElement!.closest("[data-open]")!
+    let folder = screens.parentElement!
+    // Climb to the folder that holds the link, the first one that holds a button too
+    while (!folder.querySelector("button")) folder = folder.parentElement!
     return {
       title: folder.querySelector("button")!.textContent!.trim(),
       links: [...folder.querySelectorAll("a[href]")].map((link) => ({ title: link.textContent!.trim(), href: link.getAttribute("href")! })),
-      last: o3s.querySelector(":scope > div")!.lastElementChild === folder,
+      last: folder.parentElement!.lastElementChild === folder,
     }
   })
 
@@ -613,11 +614,11 @@ test("each folder of the o3s docs closes and opens from its button", async ({ pa
   expect(toggled).toContain("Interactive")
 })
 
-// The docs overview shows a card for o3s that leads to its introduction.
+// The docs overview shows a card for o3s, under the name its docs give it, that leads to its introduction.
 test("the docs overview shows the o3s card", async ({ page }) => {
   await page.goto("/docs", { waitUntil: "domcontentloaded" })
 
-  const card = page.locator("main a[href='/docs/o3s']").filter({ hasText: "o3s" })
+  const card = page.locator("main a[href='/docs/o3s']").filter({ has: page.getByRole("heading", { name: "Open Secure Software Suite" }) })
 
   await expect(card).toBeVisible()
 })
