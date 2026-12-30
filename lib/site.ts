@@ -9,11 +9,11 @@ export const site = {
     github: "https://github.com/agentic-software-engineers",
     repo: "https://github.com/agentic-software-engineers/agentic-software-engineers.github.io",
   },
-  /** The navbar's links, the same on every page. */
+  /** The navbar's links, the same on every page, in alphabetical order. */
   nav: [
     { text: "Blog", url: "/blog" },
+    { text: "Demo", url: "/terminal/o3s" },
     { text: "Docs", url: "/docs" },
-    { text: "Try", url: "/terminal/o3s" },
   ],
 }
 

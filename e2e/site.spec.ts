@@ -325,7 +325,7 @@ test("every page previews its canonical address and pictures on the site's host"
   expect(problems).toEqual([])
 })
 
-// Every page's preview opens on a 1200×630 card, and each of its pictures is a PNG light enough for every crawler, at an
+// Every page's preview opens on a 1200Ã630 card, and each of its pictures is a PNG light enough for every crawler, at an
 // address named by its content, whose type, width and height tags match the file the site serves.
 test("every page previews pictures that match their tags", async ({ request }) => {
   const problems: string[] = []
@@ -345,10 +345,10 @@ test("every page previews pictures that match their tags", async ({ request }) =
       if (!response.ok() || response.headers()["content-type"] !== picture.type) problems.push(`${path}: ${picture.url} answers ${response.status()} as ${response.headers()["content-type"]}, tagged ${picture.type}`)
       if (file.length >= limits.picture) problems.push(`${path}: ${picture.url} weighs ${file.length} bytes`)
       // The width and height the tags name are the picture's own, read from its PNG header
-      if (size?.width !== Number(picture.width) || size?.height !== Number(picture.height)) problems.push(`${path}: ${picture.url} is ${size?.width}×${size?.height}, tagged ${picture.width}×${picture.height}`)
+      if (size?.width !== Number(picture.width) || size?.height !== Number(picture.height)) problems.push(`${path}: ${picture.url} is ${size?.width}Ã${size?.height}, tagged ${picture.width}Ã${picture.height}`)
     }
     // The first picture is the large card
-    if (pictures[0]?.width !== "1200" || pictures[0]?.height !== "630") problems.push(`${path}: opens on a ${pictures[0]?.width}×${pictures[0]?.height} picture`)
+    if (pictures[0]?.width !== "1200" || pictures[0]?.height !== "630") problems.push(`${path}: opens on a ${pictures[0]?.width}Ã${pictures[0]?.height} picture`)
   }
 
   expect(problems).toEqual([])
@@ -386,7 +386,7 @@ test("every page links a 180 px apple-touch-icon", async ({ request }) => {
     const size = icon && pngSize(await (await request.get(icon.href)).body())
 
     // The icon is a square of 180 px
-    if (size?.width !== 180 || size?.height !== 180) problems.push(`${path}: links the icon ${icon?.href} at ${size?.width}×${size?.height}`)
+    if (size?.width !== 180 || size?.height !== 180) problems.push(`${path}: links the icon ${icon?.href} at ${size?.width}Ã${size?.height}`)
   }
 
   expect(problems).toEqual([])
@@ -629,11 +629,11 @@ test("the docs tree opens each map in the same tab", async ({ page, context }) =
   const links = await shown.evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
   expect(links.length).toBeGreaterThan(1)
 
-  // Follow each map's link from the docs tree, reached again for every map, by its address and the name it shows, as the
-  // site's own links beside the tree lead to a map too
-  for (const { text, href } of links) {
-    const name = new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`)
-    const link = (await docsTree(page)).locator(`a[href='${href}']`).filter({ hasText: name }).locator("visible=true")
+  // Follow each map's link from the docs tree, reached again for every map at its place among the map links, as the
+  // site's own links beside the tree lead to a map too and may share a map link's name
+  for (const [index, { text, href }] of links.entries()) {
+    const link = (await docsTree(page)).locator(mapLinks).locator("visible=true").nth(index)
+    await expect(link).toHaveAttribute("href", href)
     await expect(link).not.toHaveAttribute("target", /./)
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
@@ -789,6 +789,23 @@ test("a canvas zooms out as far as its whole content needs", async ({ page }) =>
 
     expect(least, path).toBeCloseTo(Math.min(fitted, 0.5), 3)
   }
+})
+
+// The navbar lists the site's links in alphabetical order, in the header on wide windows and in the menu on phones.
+test("the navbar lists its links alphabetically", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" })
+  const names = await page.locator("header nav a:not([aria-label])").allTextContents()
+  const menu = page.locator("header button[aria-label='Menu']")
+  const mobile = await phone(page)
+  // Phones show the navbar's links in the menu
+  if (mobile) await menu.click()
+  const shown = mobile ? page.locator("#nd-sidebar-mobile") : page.locator("header nav")
+
+  const places = await Promise.all(names.map(async (name) => (await shown.getByText(name, { exact: true }).first().boundingBox())!))
+  const order = places.map(({ x, y }) => (mobile ? y : x))
+
+  expect(names).toEqual([...names].sort())
+  expect(order).toEqual([...order].sort((a, b) => a - b))
 })
 
 /** How far the window stands scrolled once the page has drawn two frames. */
