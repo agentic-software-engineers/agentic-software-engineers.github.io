@@ -1,5 +1,7 @@
 import type { Folder, Item } from "fumadocs-core/page-tree"
 
+import { apiVersion } from "../lib/o3s-web.mjs"
+
 /** The example product the tests of the docs' map links build on, with names that stand for any product. */
 export const product = {
   meta: { title: "Example", pages: ["index", "setup", "comparison"] },
@@ -156,12 +158,19 @@ export const canvas = {
   tall: { content: { x: 0, y: 12, width: 1600, height: 22295 }, window: { width: 1280, height: 720 } },
 }
 
+/** The example video the tests of the Worker's ranges build on: ten bytes, a tag and the address the assets serve it at. */
+export const video = {
+  url: "https://example.com/_next/static/media/example.0123abcd.mp4",
+  bytes: Buffer.from("0123456789"),
+  etag: '"example"',
+}
+
 /**
- * An example release of a browser build: its manifest, the checksum list it publishes beside its files, and the digest
- * the list names for each file.
+ * An example release of a browser build of the API the site starts: its manifest, the checksum list it publishes beside
+ * its files, and the digest the list names for each file.
  */
 export const webRelease = {
-  manifest: { apiVersion: 2, homes: ["browser"], load: ["loader.js", "module.js", "build.wasm"] },
+  manifest: { apiVersion, homes: ["browser"], load: ["loader.js", "module.js", "build.wasm"] },
   digests: {
     "build.wasm": "1111111111111111111111111111111111111111111111111111111111111111",
     "loader.js": "2222222222222222222222222222222222222222222222222222222222222222",
@@ -177,9 +186,9 @@ export const webRelease = {
   ].join("\n"),
 }
 
-/** An example host that serves a site up to 1000 bytes, each file up to 100, and the files of an example site. */
+/** An example host that serves a site up to 1000 bytes in up to 20 files, each file up to 100, and the files of an example site. */
 export const hostSite = {
-  host: { name: "Example host", source: "https://example.com/limits", site: 1000, file: 100 },
+  host: { name: "Example host", source: "https://example.com/limits", site: 1000, file: 100, files: 20 },
   files: [
     { path: "index.html", size: 60 },
     { path: "build.wasm", size: 90 },

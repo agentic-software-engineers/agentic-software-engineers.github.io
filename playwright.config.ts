@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test"
 
-/** The exported site in Chromium, Firefox and WebKit, on desktop and on phones, served with clean URLs and its 404 page, as GitHub Pages serves it. */
+/** The exported site in Chromium, Firefox and WebKit, on desktop and on phones, served by its Worker on the local Workers runtime, as Cloudflare serves it. */
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
@@ -9,7 +9,8 @@ export default defineConfig({
   // A failing test keeps its trace, which shows each step, the page and the network as the test saw them
   use: { baseURL: "http://127.0.0.1:3000", trace: "retain-on-failure" },
   webServer: {
-    command: "npx serve out --config ../e2e/serve.json --listen 3000 --no-request-logging --no-port-switching",
+    command: "npx wrangler dev --config worker/wrangler.jsonc --ip 127.0.0.1 --port 3000 --show-interactive-dev-session=false",
+    env: { WRANGLER_SEND_METRICS: "false" },
     url: "http://127.0.0.1:3000",
     reuseExistingServer: !process.env.CI,
   },

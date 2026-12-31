@@ -143,6 +143,21 @@ test("every page opens cleanly", async ({ page }) => {
   expect(problems).toEqual([])
 })
 
+// Every page's address with a trailing slash leads to the page at its address without one, as the host redirects it.
+test("every page answers at its address with a trailing slash too", async ({ request }) => {
+  const problems: string[] = []
+
+  // Request each page with a trailing slash and note where it ends and how it answers
+  for (const path of pages.filter((path) => path !== "/")) {
+    const response = await request.get(`${path}/`)
+    const end = new URL(response.url()).pathname
+    // The answer is the page itself, at its address without the slash
+    if (!response.ok() || end !== path) problems.push(`${path}/: status ${response.status()} at ${end}`)
+  }
+
+  expect(problems).toEqual([])
+})
+
 // Every page names each stylesheet it applies in the page it first answers with, so the browser lays out everything the
 // page draws once its styles have arrived.
 test("every page brings its stylesheets with its first answer", async ({ page }) => {
