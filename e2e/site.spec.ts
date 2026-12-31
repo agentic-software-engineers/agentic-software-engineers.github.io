@@ -552,43 +552,93 @@ test("the docs tree leads to each page it lists", async ({ page }) => {
 /* The C4 levels in reading order, each named in the title of every view at that level */
 const levels = ["Context", "Container", "Deployment"]
 
-/* The views of the o3s architecture the sitemap lists, each a page of its own */
-const views = pages.filter((path) => path.startsWith("/architecture/o3s/")).sort()
-
 /* The links of the docs tree that lead to the site's canvas pages */
 const mapLinks = "a[href^='/screens/'], a[href^='/architecture/'], a[href^='/terminal/']"
 
-/* The rows of the o3s docs the reader follows in this order, around the pages o3s adds between them */
-const o3sOrder = ["Introduction", "Configuration", "Comparison", "CLI", "Architecture"]
+/* The o3s docs pages in the order the reader follows them, each with the address it keeps */
+const o3sPages = [
+  { title: "Introduction", href: "/docs/o3s" },
+  { title: "Configuration", href: "/docs/o3s/configuration" },
+  { title: "Comparison", href: "/docs/o3s/comparison" },
+  { title: "Commands", href: "/docs/o3s/commands" },
+]
 
-// The o3s docs read Introduction, Configuration, Comparison, CLI and Architecture in this order, the CLI folder closing
-// with the terminal and the screen map and the Architecture folder, last, linking each view of the architecture in C4
-// order.
-test("the o3s docs end on the CLI and Architecture folders in order", async ({ page }) => {
+/* The links of the folder that closes the o3s docs, sorted by name, each with the canvas page it opens */
+const o3sInteractive = [
+  { title: "Architecture", href: "/architecture/o3s" },
+  { title: "Demo", href: "/terminal/o3s" },
+  { title: "Screens", href: "/screens/o3s" },
+]
+
+/* The folders of the o3s docs, each by its name and an address it holds, the Guide folder once o3s groups its pages */
+const o3sFolders = [
+  { name: "Guide", href: "/docs/o3s/configuration" },
+  { name: "Interactive", href: "/screens/o3s" },
+]
+
+/* The links of the architecture page to its views, in the bar over its canvas */
+const viewTabs = "[data-canvas] nav[aria-label='Views'] a"
+
+// The o3s docs list Introduction, Configuration, Comparison and Commands in this order, each at the address it has
+// always had.
+test("the o3s docs list their pages in order at their addresses", async ({ page }) => {
   const tree = await docsTree(page)
 
-  const rows = await tree.locator("a[href='/docs/o3s/configuration']").evaluate((configuration) =>
-    [...configuration.parentElement!.children].map((row) => ({
-      title: (row.querySelector("button") ?? row).textContent!.trim(),
-      links: [...row.querySelectorAll("a")].map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })),
-    })),
-  )
-  const cli = rows.find(({ title }) => title === "CLI")!
-  const architecture = rows.at(-1)!
-  const order = architecture.links.map(({ text }) => levels.findIndex((level) => text.includes(level)))
+  const links = await tree.locator("a[href^='/docs/o3s']").evaluateAll((all) => all.map((link) => ({ title: link.textContent!.trim(), href: link.getAttribute("href")! })))
 
-  expect(rows.map(({ title }) => title).filter((title) => o3sOrder.includes(title))).toEqual(o3sOrder)
-  expect(cli.links.slice(-2)).toEqual([
-    { text: "Demo", href: "/terminal/o3s" },
-    { text: "Screens", href: "/screens/o3s" },
-  ])
-  expect(architecture.title).toBe("Architecture")
-  expect(architecture.links.map(({ href }) => href).sort()).toEqual(views)
-  expect(order).not.toContain(-1)
-  expect(order).toEqual([...order].sort())
+  expect(links.filter((link) => o3sPages.some(({ href }) => href === link.href))).toEqual(o3sPages)
 })
 
-// Each map's link in the docs tree opens its page in the same tab, titled as the link names it.
+// The o3s docs close on the Interactive folder, which links Architecture, Demo and Screens in this order.
+test("the o3s docs close on the Interactive folder sorted by name", async ({ page }) => {
+  const tree = await docsTree(page)
+
+  const rows = await tree.locator("a[href='/screens/o3s']").evaluate((screens) => {
+    let folder = screens.parentElement!
+    // Climb to the folder that holds the link, the first one that holds a button too
+    while (!folder.querySelector("button")) folder = folder.parentElement!
+    return {
+      title: folder.querySelector("button")!.textContent!.trim(),
+      links: [...folder.querySelectorAll("a[href]")].map((link) => ({ title: link.textContent!.trim(), href: link.getAttribute("href")! })),
+      last: folder.parentElement!.lastElementChild === folder,
+    }
+  })
+
+  expect(rows).toEqual({ title: "Interactive", links: o3sInteractive, last: true })
+})
+
+// Each folder of the o3s docs closes from its button and opens again, the Interactive folder always among them.
+test("each folder of the o3s docs closes and opens from its button", async ({ page }) => {
+  const tree = await docsTree(page)
+  const toggled: string[] = []
+
+  // Close and open each folder the o3s docs show
+  for (const { name, href } of o3sFolders) {
+    const button = tree.getByRole("button", { name, exact: true })
+    // Toggle only the folders this o3s commit holds
+    if (!(await button.count())) continue
+    await button.click()
+    await expect(button).toHaveAttribute("aria-expanded", "false")
+    await expect(tree.locator(`a[href='${href}']`)).toBeHidden()
+    await button.click()
+    await expect(button).toHaveAttribute("aria-expanded", "true")
+    await expect(tree.locator(`a[href='${href}']`)).toBeVisible()
+    toggled.push(name)
+  }
+
+  expect(toggled).toContain("Interactive")
+})
+
+// The docs overview shows a card for o3s, under the name its docs give it, that leads to its introduction.
+test("the docs overview shows the o3s card", async ({ page }) => {
+  await page.goto("/docs", { waitUntil: "domcontentloaded" })
+
+  const card = page.locator("main a[href='/docs/o3s']").filter({ has: page.getByRole("heading", { name: "Open Secure Software Suite" }) })
+
+  await expect(card).toBeVisible()
+})
+
+// Each map's link in the docs tree opens its page in the same tab.
 test("the docs tree opens each map in the same tab", async ({ page, context }) => {
   const problems = watch(page)
   const shown = (await docsTree(page)).locator(mapLinks).locator("visible=true")
@@ -604,12 +654,69 @@ test("the docs tree opens each map in the same tab", async ({ page, context }) =
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
     await expect(page.locator("[data-canvas]")).toBeVisible()
-    // A view of the architecture shows the title its link names
-    if (href.startsWith("/architecture/")) await expect(page.locator("[data-canvas] h1")).toHaveText(text)
   }
 
   expect(context.pages()).toHaveLength(1)
   expect(problems).toEqual([])
+})
+
+/** The links to the views of the architecture page, each with its name and the hash it opens. */
+async function views(page: Page) {
+  await open(page, "/architecture/o3s")
+  return page.locator(viewTabs).evaluateAll((links) => links.map((link) => ({ text: link.textContent!.trim(), hash: link.getAttribute("href")! })))
+}
+
+// The architecture page opens at its first view and links each of its views in C4 order.
+test("the architecture page links each view in C4 order", async ({ page }) => {
+  const tabs = await views(page)
+
+  const order = tabs.map(({ text }) => levels.findIndex((level) => text.includes(level)))
+
+  expect(tabs.length).toBeGreaterThan(1)
+  expect(tabs.every(({ hash }) => /^#[\w-]+$/.test(hash))).toBe(true)
+  expect(order).not.toContain(-1)
+  expect(order).toEqual([...order].sort())
+  await expect(page.locator(viewTabs).first()).toHaveAttribute("aria-current", "true")
+})
+
+// Each view's link shows the view on the same page and names it in the address.
+test("the architecture page shows each view from its link", async ({ page }) => {
+  const problems = watch(page)
+  const tabs = await views(page)
+
+  // Open each view from its link in the bar
+  for (const { hash } of tabs) {
+    await page.locator(`${viewTabs}[href='${hash}']`).click()
+
+    await expect(page).toHaveURL(new RegExp(`/architecture/o3s${hash}$`))
+    await expect(page.locator(`${viewTabs}[href='${hash}']`)).toHaveAttribute("aria-current", "true")
+    await expect(page.locator(`[data-canvas] [data-view='${hash.slice(1)}']`)).toBeVisible()
+  }
+
+  expect(problems).toEqual([])
+})
+
+// Each view of the architecture opens from its own address, the page's address with the view's hash.
+test("each architecture view opens from its address", async ({ page }) => {
+  const tabs = await views(page)
+
+  // Open each view's address afresh
+  for (const { hash } of tabs) {
+    await open(page, `/architecture/o3s${hash}`)
+
+    await expect(page.locator(`${viewTabs}[href='${hash}']`)).toHaveAttribute("aria-current", "true")
+    await expect(page.locator(`[data-canvas] [data-view='${hash.slice(1)}']`)).toBeVisible()
+  }
+})
+
+// The architecture lives on one page, so the sitemap lists no address below it and none answers.
+test("the architecture views have no addresses of their own", async ({ page, request }) => {
+  const tabs = await views(page)
+
+  const answers = await Promise.all(tabs.map(async ({ hash }) => (await request.get(`/architecture/o3s/${hash.slice(1)}`)).status()))
+
+  expect(pages.filter((path) => path.startsWith("/architecture/o3s/"))).toEqual([])
+  expect(answers.every((status) => status === 404)).toBe(true)
 })
 
 /** The addresses the footer of the page shown leads to, before and after it. */

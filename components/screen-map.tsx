@@ -21,7 +21,7 @@ import {
 import { X } from "lucide-react"
 import { Window } from "@agentic-software-engineers/elements/components"
 import { CopyIcon, IssueIcon, SaveIcon } from "@/components/screen-icons"
-import { CanvasBar, clearance as bar, Ground, room as free, useFloor, Zoom } from "@/components/canvas-controls"
+import { CanvasBar, clearance as bar, Ground, room as free, useFloor, useHash, Zoom } from "@/components/canvas-controls"
 
 import type { MapGroup, MapNode, screenMap } from "@/lib/screen-map"
 
@@ -171,10 +171,6 @@ async function copy(screen: MapNode, mode: string) {
 
 const tool = "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 max-sm:px-1.5 text-xs text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground aria-pressed:bg-fd-primary/10 aria-pressed:text-fd-primary"
 const noop = () => () => {}
-const hashChanges = (change: () => void) => {
-  addEventListener("hashchange", change)
-  return () => removeEventListener("hashchange", change)
-}
 
 /** The whole o3s menu as one map: the first screen as the start and each group as a branch, every screen joined to the next by its answer. */
 export function ScreenMap(props: { map: ScreenMapData }) {
@@ -190,7 +186,7 @@ function ScreenCanvas({ map }: { map: ScreenMapData }) {
   const mounted = useSyncExternalStore(noop, () => true, () => false)
   const mode = mounted && resolvedTheme === "dark" ? "dark" : "light"
   // Open where the address points: a group's area by its hash, a screen and its tools by the query
-  const group = useSyncExternalStore(hashChanges, () => location.hash.slice(1) || undefined, () => undefined)
+  const group = useHash()
   const [selected, setSelected] = useState(() => new URLSearchParams(location.search).get("screen") ?? undefined)
   const least = useFloor()
   const screen = map.nodes.find((n) => n.id === selected && n.type === "screen")

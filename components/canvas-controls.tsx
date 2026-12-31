@@ -2,7 +2,7 @@
 
 import { Background, BackgroundVariant, getNodesBounds, Panel, useReactFlow, useStore } from "@xyflow/react"
 import { Maximize, Minus, Plus } from "lucide-react"
-import type { CSSProperties, ReactNode } from "react"
+import { type CSSProperties, type ReactNode, useSyncExternalStore } from "react"
 
 import { floor } from "@/lib/canvas"
 
@@ -33,6 +33,14 @@ export const room = { "--ase-canvas-top": `${gap + barHeight + gap}px`, "--ase-c
 
 /* Apple devices name the command key, every other system names Ctrl */
 export const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"
+
+const hashChanges = (change: () => void) => {
+  addEventListener("hashchange", change)
+  return () => removeEventListener("hashchange", change)
+}
+
+/** The part of a canvas page the address names by its hash, kept current as the hash changes. */
+export const useHash = () => useSyncExternalStore(hashChanges, () => location.hash.slice(1) || undefined, () => undefined)
 
 /** The dotted ground every canvas shares, coloured by the canvas tokens, its dots the same size and spacing on screen at
     every zoom. */

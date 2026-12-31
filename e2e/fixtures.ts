@@ -1,13 +1,40 @@
+import type { Folder, Item } from "fumadocs-core/page-tree"
+
 import { apiVersion } from "../lib/o3s-web.mjs"
 
-/** The example product the tests of the docs' map folders build on, with names that stand for any product. */
+/** The example product the tests of the docs' map links build on, with names that stand for any product. */
 export const product = {
   meta: { title: "Example", pages: ["index", "setup", "comparison"] },
-  folders: [
-    { folder: "cli", title: "CLI", links: [{ name: "Screens", url: "/screens/example" }] },
-    { folder: "architecture", title: "Architecture", links: [{ name: "Context", url: "/architecture/example/context" }], last: true },
+  grouped: { title: "Example", pages: ["(guide)"] },
+  links: [
+    { name: "Architecture", url: "/architecture/example" },
+    { name: "Screens", url: "/screens/example" },
   ],
-  cli: { title: "Command line", pages: ["commands"] },
+}
+
+/** The pages of the example product, each as its folder in the docs tree lists it. */
+const pages: Record<"introduction" | "setup" | "screens", Item> = {
+  introduction: { type: "page", name: "Introduction", url: "/docs/example" },
+  setup: { type: "page", name: "Setup", url: "/docs/example/setup" },
+  screens: { type: "page", name: "Screens", url: "/screens/example" },
+}
+
+/**
+ * The example product's folder in the docs tree, the tests of where a product's docs open build on: with a page of its
+ * own, with its pages at its top, and with its pages gathered in a Guide folder ahead of its Interactive folder.
+ */
+export const docsFolder: { intro: string; indexed: Folder; flat: Folder; grouped: Folder } = {
+  intro: "---\ntitle: Introduction\n---\n",
+  indexed: { type: "folder", name: "Example", index: pages.introduction, children: [pages.setup] },
+  flat: { type: "folder", name: "Example", children: [pages.introduction, pages.setup] },
+  grouped: {
+    type: "folder",
+    name: "Example",
+    children: [
+      { type: "folder", name: "Guide", children: [pages.introduction, pages.setup] },
+      { type: "folder", name: "Interactive", children: [pages.screens] },
+    ],
+  },
 }
 
 /**

@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 
 import { ArchitectureLazy } from "@/components/architecture-lazy"
-import { architectureViews } from "@/lib/architecture"
 import { pageMetadata } from "@/lib/site"
 
 export const metadata: Metadata = pageMetadata({
@@ -10,7 +9,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/architecture/o3s",
 })
 
-/** The o3s architecture, opening at the first view C4 reads. */
+/** The o3s architecture on one page, with each view at its own hash and the first view C4 reads where none is named. */
 export default function Page() {
-  return <ArchitectureLazy view={architectureViews[0].id} />
+  return <ArchitectureLazy />
 }

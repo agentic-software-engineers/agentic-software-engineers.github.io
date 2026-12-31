@@ -2,7 +2,6 @@ import { globSync } from "node:fs"
 import { dirname, sep } from "node:path"
 import type { MetadataRoute } from "next"
 
-import { architecturePage, architectureViews } from "@/lib/architecture"
 import { architectureChange, docsChange, postChange, screensChange } from "@/lib/changes"
 import { blogSource, siteUrl, source } from "@/lib/source"
 
@@ -25,7 +24,7 @@ function routes() {
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = blogSource.getPages().map((page) => ({ url: page.url, lastModified: postChange(page.path) }))
   const docs = source.getPages().map((page) => ({ url: page.url, lastModified: docsChange(page) }))
-  const architecture = ["/architecture/o3s", ...architectureViews.map(({ id }) => architecturePage(id))].map((url) => ({ url, lastModified: architectureChange() }))
+  const architecture = [{ url: "/architecture/o3s", lastModified: architectureChange() }]
   const screens = [{ url: "/screens/o3s", lastModified: screensChange() }]
   const newest = Math.max(...posts.map((post) => post.lastModified.getTime()))
   // The blog dates itself by its newest change once it holds a post

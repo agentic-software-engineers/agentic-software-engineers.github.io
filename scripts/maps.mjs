@@ -1,26 +1,21 @@
 /**
- * Ends each product's docs in content/docs/<repo> on the folders that link to the maps the site draws of it. It runs
- * once scripts/products.mjs has brought in the docs and scripts/architecture.mjs has laid out the views.
+ * Ends each product's docs in content/docs/<repo> on the folder of links to the canvas pages the site draws of it. It
+ * runs once scripts/products.mjs has brought in the docs.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
-import { mapFolders, withMaps } from "../lib/maps.mjs"
+import { mapFolder, mapLinks, withMaps } from "../lib/maps.mjs"
 
-const read = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : undefined)
 const write = (file, data) => writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`)
 
-// Give each product's docs the folders of its maps
+// Give each product's docs the folder of links to its canvas pages
 for (const repo of readdirSync("content/docs", { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
-  const target = `content/docs/${repo}`
-  const folders = mapFolders(repo)
-  // Leave the docs of a product the site draws no maps of as the product wrote them
-  if (!folders.length) continue
-  const own = Object.fromEntries(folders.map(({ folder }) => [folder, read(`${target}/${folder}/meta.json`)]))
-  const docs = withMaps(read(`${target}/meta.json`) ?? {}, folders, own)
-  write(`${target}/meta.json`, docs.meta)
-  // Write each folder's meta.json, in a folder of its own when the product brings none
-  for (const [folder, meta] of Object.entries(docs.folders)) {
-    mkdirSync(`${target}/${folder}`, { recursive: true })
-    write(`${target}/${folder}/meta.json`, meta)
-  }
-  console.log(`${repo}: ${folders.map(({ folder }) => folder).join(", ")} map folders`)
+  const file = `content/docs/${repo}/meta.json`
+  const links = mapLinks(repo)
+  // Leave the docs of a product the site draws no canvas pages of as the product wrote them
+  if (!links.length) continue
+  const docs = withMaps(existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}, links)
+  write(file, docs.meta)
+  mkdirSync(`content/docs/${repo}/${mapFolder.folder}`, { recursive: true })
+  write(`content/docs/${repo}/${mapFolder.folder}/meta.json`, docs.folder)
+  console.log(`${repo}: ${links.map(({ name }) => name).join(", ")} in ${mapFolder.title}`)
 }
