@@ -114,7 +114,9 @@ test("a tap opens the menu's row it lands on", async ({ page, isMobile }) => {
   test.skip(!isMobile, "taps reach the menu on touch screens")
   await openTerminal(page)
 
-  await rows(page).locator("div", { hasText: "credential" }).first().tap()
+  // The terminal's screen takes the touch, so the tap lands on the place where the row shows
+  const row = (await rows(page).locator("div", { hasText: "credential" }).first().boundingBox())!
+  await page.touchscreen.tap(row.x + row.width / 2, row.y + row.height / 2)
 
   await expect(rows(page)).toContainText("home / credential")
 })
