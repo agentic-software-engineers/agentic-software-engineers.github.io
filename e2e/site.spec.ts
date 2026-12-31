@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 
-import { type APIRequestContext, expect, type Locator, type Page, type Request, test } from "@playwright/test"
+import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test"
 
 import { crawlers, strictest } from "../lib/crawlers.mjs"
 import { missingTags, pngSize, readPreview } from "../lib/previews.mjs"
@@ -118,26 +118,9 @@ async function sidebar(page: Page) {
 }
 
 /** The docs tree of the docs landing page, reached the way a reader reaches it on this window. */
-/**
- * Follows the requests the page has in flight, and waits until it has had none for half a second, so a test leaves a
- * page only once leaving cancels nothing the page asked for.
- */
-function requests(page: Page) {
-  const open = new Set<Request>()
-  page.on("request", (request) => open.add(request))
-  page.on("requestfinished", (request) => open.delete(request))
-  page.on("requestfailed", (request) => open.delete(request))
-  return {
-    async settled() {
-      let quiet = Date.now()
-      // Wait for half a second without a request in flight
-      while (Date.now() - quiet < 500) {
-        // Start the half second again while the page still waits for a request
-        if (open.size) quiet = Date.now()
-        await page.waitForTimeout(50)
-      }
-    },
-  }
+/** Waits until every stylesheet the page holds has loaded, so leaving the page cuts none of them short. */
+async function styled(page: Page) {
+  await page.waitForFunction(() => [...document.querySelectorAll<HTMLLinkElement>("link[rel='stylesheet']")].every((link) => link.sheet))
 }
 
 async function docsTree(page: Page) {
@@ -663,7 +646,6 @@ test("the docs overview shows the o3s card", async ({ page }) => {
 // Each map's link in the docs tree opens its page in the same tab.
 test("the docs tree opens each map in the same tab", async ({ page, context }) => {
   const problems = watch(page)
-  const loads = requests(page)
   const shown = (await docsTree(page)).locator(mapLinks).locator("visible=true")
   const links = await shown.evaluateAll((all) => all.map((link) => ({ text: link.textContent!, href: link.getAttribute("href")! })))
   expect(links.length).toBeGreaterThan(1)
@@ -677,8 +659,8 @@ test("the docs tree opens each map in the same tab", async ({ page, context }) =
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
     await expect(page.locator("[data-canvas]")).toBeVisible()
-    // Leave the map only once its page loaded all it asked for, as a stylesheet cut short fails the page
-    await loads.settled()
+    // Leave the map only once its page holds all its stylesheets, as a stylesheet cut short fails the page
+    await styled(page)
   }
 
   expect(context.pages()).toHaveLength(1)
