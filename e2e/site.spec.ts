@@ -73,6 +73,16 @@ async function open(page: Page, path: string) {
   return response
 }
 
+/**
+ * Follows the link to its page in the same tab, and returns once that page holds all its stylesheets, so the next page
+ * change cuts none of them short. A page reached in the browser loads its stylesheets after its address changes.
+ */
+async function follow(page: Page, link: Locator, href: string) {
+  await link.click()
+  await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
+  await page.waitForFunction(() => [...document.querySelectorAll<HTMLLinkElement>("link[rel='stylesheet']")].every((element) => element.sheet))
+}
+
 /** Whether the page shows the phone layout, which lists the site's links and the docs in the menu drawer. */
 const phone = (page: Page) => page.locator("header button[aria-label='Menu']").isVisible()
 
@@ -106,29 +116,24 @@ async function sidebar(page: Page) {
     if (!(await closed.count())) return tree
     const folder = closed.first()
     const href = await folder.getAttribute("href")
-    await folder.click()
-    // A folder's own page loads first and marks its link as the current page, and on phones the drawer closes with it
+    // A folder with a page of its own opens by following its link, which marks the link as the current page
     if (href) {
-      await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
+      await follow(page, folder, href)
       await expect(tree.locator(`:is([data-open], [data-closed]) > a[href='${href}']`)).toHaveAttribute("aria-current", "page")
       // Phones wait for the drawer to close
       if (mobile) await expect(tree).toHaveAttribute("data-state", "closed")
+    } else {
+      await folder.click()
     }
   }
 }
 
 /** The docs tree of the docs landing page, reached the way a reader reaches it on this window. */
-/** Waits until every stylesheet the page holds has loaded, so leaving the page cuts none of them short. */
-async function styled(page: Page) {
-  await page.waitForFunction(() => [...document.querySelectorAll<HTMLLinkElement>("link[rel='stylesheet']")].every((link) => link.sheet))
-}
-
 async function docsTree(page: Page) {
   await page.goto("/", { waitUntil: "networkidle" })
   // Wide windows reach the docs through the navbar, phones through the drawer that lists them on every page
   if (!(await phone(page))) {
-    await page.locator("header").getByRole("link", { name: "Docs", exact: true }).first().click()
-    await page.waitForURL(/\/docs$/, { waitUntil: "commit" })
+    await follow(page, page.locator("header").getByRole("link", { name: "Docs", exact: true }).first(), "/docs")
   }
   return sidebar(page)
 }
@@ -546,8 +551,7 @@ test("the docs tree leads to each page it lists", async ({ page }) => {
   for (const href of docs) {
     const link = (await sidebar(page)).locator(`a[href='${href}']`).first()
     const title = (await link.innerText()).trim()
-    await link.click()
-    await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
+    await follow(page, link, href)
     await expect(page.locator("h1").first()).toHaveText(title)
   }
 
@@ -656,11 +660,8 @@ test("the docs tree opens each map in the same tab", async ({ page, context }) =
     const link = (await docsTree(page)).locator(mapLinks).locator("visible=true").nth(index)
     await expect(link).toHaveAttribute("href", href)
     await expect(link).not.toHaveAttribute("target", /./)
-    await link.click()
-    await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
+    await follow(page, link, href)
     await expect(page.locator("[data-canvas]")).toBeVisible()
-    // Leave the map only once its page holds all its stylesheets, as a stylesheet cut short fails the page
-    await styled(page)
   }
 
   expect(context.pages()).toHaveLength(1)
