@@ -118,6 +118,11 @@ async function sidebar(page: Page) {
 }
 
 /** The docs tree of the docs landing page, reached the way a reader reaches it on this window. */
+/** Waits until every stylesheet the page holds has loaded, so leaving the page cuts none of them short. */
+async function styled(page: Page) {
+  await page.waitForFunction(() => [...document.querySelectorAll<HTMLLinkElement>("link[rel='stylesheet']")].every((link) => link.sheet))
+}
+
 async function docsTree(page: Page) {
   await page.goto("/", { waitUntil: "networkidle" })
   // Wide windows reach the docs through the navbar, phones through the drawer that lists them on every page
@@ -654,6 +659,8 @@ test("the docs tree opens each map in the same tab", async ({ page, context }) =
     await link.click()
     await page.waitForURL(new RegExp(`${href}$`), { waitUntil: "commit" })
     await expect(page.locator("[data-canvas]")).toBeVisible()
+    // Leave the map only once its page holds all its stylesheets, as a stylesheet cut short fails the page
+    await styled(page)
   }
 
   expect(context.pages()).toHaveLength(1)
