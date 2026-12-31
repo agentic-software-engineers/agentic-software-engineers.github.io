@@ -109,6 +109,18 @@ test("the key row moves and selects on a touch screen", async ({ page, isMobile 
   await expect(page.locator(".xterm-helper-textarea")).toBeFocused()
 })
 
+// On a touch screen, a tap on a row of the menu opens that row, as the menu reads the tap as a click on it.
+test("a tap opens the menu's row it lands on", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "taps reach the menu on touch screens")
+  await openTerminal(page)
+
+  // The terminal's screen takes the touch, so the tap lands on the place where the row shows
+  const row = (await rows(page).locator("div", { hasText: "credential" }).first().boundingBox())!
+  await page.touchscreen.tap(row.x + row.width / 2, row.y + row.height / 2)
+
+  await expect(rows(page)).toContainText("home / credential")
+})
+
 // On a wide screen with a mouse, the terminal shows no key row, as the keyboard holds every key.
 test("the key row stays out of view with a keyboard", async ({ page, isMobile }) => {
   test.skip(isMobile, "phones show the key row")
