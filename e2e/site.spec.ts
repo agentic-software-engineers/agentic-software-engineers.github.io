@@ -579,7 +579,7 @@ const o3sInteractive = [
   { title: "Screens", href: "/screens/o3s" },
 ]
 
-/* The folders of the o3s docs, each by its name and an address it holds, the Guide folder once o3s groups its pages */
+/* The folders of the o3s docs, each by its name and an address it holds */
 const o3sFolders = [
   { name: "Guide", href: "/docs/o3s/configuration" },
   { name: "Interactive", href: "/screens/o3s" },
@@ -616,7 +616,7 @@ test("the o3s docs close on the Interactive folder sorted by name", async ({ pag
   expect(rows).toEqual({ title: "Interactive", links: o3sInteractive, last: true })
 })
 
-// Each folder of the o3s docs closes from its button and opens again, the Interactive folder always among them.
+// Each folder of the o3s docs closes from its button and opens again.
 test("each folder of the o3s docs closes and opens from its button", async ({ page }) => {
   const tree = await docsTree(page)
   const toggled: string[] = []
@@ -624,8 +624,6 @@ test("each folder of the o3s docs closes and opens from its button", async ({ pa
   // Close and open each folder the o3s docs show
   for (const { name, href } of o3sFolders) {
     const button = tree.getByRole("button", { name, exact: true })
-    // Toggle only the folders this o3s commit holds
-    if (!(await button.count())) continue
     await button.click()
     await expect(button).toHaveAttribute("aria-expanded", "false")
     await expect(tree.locator(`a[href='${href}']`)).toBeHidden()
@@ -635,7 +633,7 @@ test("each folder of the o3s docs closes and opens from its button", async ({ pa
     toggled.push(name)
   }
 
-  expect(toggled).toContain("Interactive")
+  expect(toggled).toEqual(o3sFolders.map(({ name }) => name))
 })
 
 // The docs overview shows a card for o3s, under the name its docs give it, that leads to its introduction.
