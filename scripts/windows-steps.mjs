@@ -35,6 +35,8 @@ for (const { title, admin, commands } of platformSteps(readFileSync(page, "utf8"
     done = command === last
   }
 }
+// Stop on a page whose Windows steps never reach the shell in the cage
+if (!done) throw new Error(`${page} holds no Windows steps that reach ${last}`)
 // Write each script, which takes its results file as its one parameter
 for (const [name, lines] of Object.entries(scripts)) {
   writeFileSync(`${folder}/${name}.ps1`, ["param([string]$results)", ...lines, ""].join("\r\n"))
