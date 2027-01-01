@@ -82,6 +82,9 @@ jobs:
             "cd /d %USERPROFILE%",
             "powershell -NoProfile -ExecutionPolicy Bypass -File $work\user.ps1 -results $results > $work\user.log 2>&1",
             "whoami /groups > $work\groups.txt",
+            "whoami /priv >> $work\groups.txt",
+            "schtasks /Query /TN o3s-host-o3s /V /FO LIST > $work\task.txt 2>&1",
+            "query session >> $work\task.txt 2>&1",
             "echo done > $work\done.txt"
           ) | Set-Content -Encoding ascii "$work\run.cmd"
           $action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c $work\run.cmd"
@@ -94,6 +97,8 @@ jobs:
           # show the logs the reader's homes kept, which name why a step failed
           Get-ChildItem -Recurse -File -Include *.out, *.log "C:\Users\reader\.local\state\o3s" -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 200 }
           Get-Content "$work\groups.txt"
+          # show the task o3s starts its host process with, and the sessions the reader holds
+          Get-Content "$work\task.txt"
           $groups = Get-Content "$work\groups.txt" -Raw
           # stop on steps that ran elevated or held an administrator's token
           if ($groups -notmatch 'Medium Mandatory Level' -or $groups -match 'BUILTIN\\Administrators\s+Alias\s+\S+\s+Mandatory group, Enabled') { throw 'the steps ran with admin rights' }
