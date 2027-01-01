@@ -91,6 +91,8 @@ jobs:
           while (-not (Test-Path "$work\done.txt")) { Start-Sleep -Seconds 10 }
           Start-Sleep -Seconds 2
           Get-Content "$work\user.log"
+          # show the logs the reader's homes kept, which name why a step failed
+          Get-ChildItem -Recurse -File -Include *.out, *.log "C:\Users\reader\.local\state\o3s" -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 200 }
           Get-Content "$work\groups.txt"
           $groups = Get-Content "$work\groups.txt" -Raw
           # stop on steps that ran elevated or held an administrator's token
