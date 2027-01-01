@@ -194,3 +194,10 @@ export const hostSite = {
     { path: "build.wasm", size: 90 },
   ],
 }
+
+/** A visitor of each system the docs write commands for, by the platform's id and the start of its browser's user agent. */
+export const visitors = [
+  { platform: "linux", userAgent: "Mozilla/5.0 (X11; Linux x86_64)" },
+  { platform: "macos", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" },
+  { platform: "windows", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
+]
