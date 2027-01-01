@@ -29,3 +29,12 @@ test("another platform's steps leave out the commands of the others", () => {
     { commands: ["example start"], admin: false },
   ])
 })
+
+// A page with Windows line endings gives the same steps as one with Unix line endings.
+test("a page with Windows line endings gives the same steps", () => {
+  const windows = stepsPage.replaceAll("\n", "\r\n")
+
+  const steps = platformSteps(windows, "windows")
+
+  expect(steps).toEqual(platformSteps(stepsPage, "windows"))
+})
