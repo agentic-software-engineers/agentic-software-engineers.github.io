@@ -100,6 +100,8 @@ jobs:
             Start-Sleep -Seconds 5
           }
           query session
+          # leave the step's outcome to its own checks rather than to the session listing's exit code
+          $global:LASTEXITCODE = 0
           # wait for the reader's steps to end, the last file written last
           while (-not (Test-Path "$work\done.txt")) { Start-Sleep -Seconds 10 }
           Start-Sleep -Seconds 2
