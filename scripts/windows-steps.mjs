@@ -10,7 +10,8 @@ import { platformSteps } from "../lib/steps.mjs"
 
 const [page, folder] = process.argv.slice(2)
 const last = "o3s cage shell"
-const probe = { [last]: "'echo o3s-cage-open; exit' | " }
+// End the shell with its input, as a piped line reaches it with a carriage return
+const probe = { [last]: "'echo o3s-cage-open' | " }
 const quote = (text) => `'${text.replaceAll("'", "''")}'`
 
 /** The lines that run one command and note its outcome beside the step's title. */
