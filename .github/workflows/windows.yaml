@@ -69,6 +69,7 @@ jobs:
           $bytes = [byte[]]::new(18)
           [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
           $plain = 'aA1!' + [Convert]::ToBase64String($bytes)
+          Write-Output "::add-mask::$plain"
           New-LocalUser -Name reader -Password (ConvertTo-SecureString $plain -AsPlainText -Force) -PasswordNeverExpires | Out-Null
           Add-LocalGroupMember -Group 'Remote Desktop Users' -Member reader
           icacls $work /grant 'reader:(OI)(CI)M' | Out-Null
@@ -102,15 +103,18 @@ jobs:
           query session
           # leave the step's outcome to its own checks rather than to the session listing's exit code
           $global:LASTEXITCODE = 0
-          # wait for the reader's steps to end, the last file written last
-          while (-not (Test-Path "$work\done.txt")) { Start-Sleep -Seconds 10 }
+          # wait for the reader's steps to end, the last file written last, and stop waiting on steps that hang
+          $deadline = (Get-Date).AddMinutes(45)
+          while (-not ($done = Test-Path "$work\done.txt") -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 10 }
           Start-Sleep -Seconds 2
           Get-Content "$work\user.log"
           # show the logs the reader's homes kept, which name why a step failed
           Get-ChildItem -Recurse -File -Include *.out, *.log "C:\Users\reader\.local\state\o3s" -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 200 }
-          Get-Content "$work\groups.txt"
+          Get-Content "$work\groups.txt" -ErrorAction SilentlyContinue
           # show the task o3s starts its host process with, and the sessions the reader holds
-          Get-Content "$work\task.txt"
+          Get-Content "$work\task.txt" -ErrorAction SilentlyContinue
+          # stop on steps that never ended, once their logs are shown
+          if (-not $done) { throw "the reader's steps never ended" }
           $groups = Get-Content "$work\groups.txt" -Raw
           # stop on steps that ran elevated or held an administrator's token
           if ($groups -notmatch 'Medium Mandatory Level' -or $groups -match 'BUILTIN\\Administrators\s+Alias\s+\S+\s+Mandatory group, Enabled') { throw 'the steps ran with admin rights' }
