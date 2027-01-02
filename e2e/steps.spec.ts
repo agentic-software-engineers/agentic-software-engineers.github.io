@@ -38,3 +38,10 @@ test("a page with Windows line endings gives the same steps", () => {
 
   expect(steps).toEqual(platformSteps(stepsPage, "windows"))
 })
+
+// A block that holds placeholders waits for the reader's own values, and the steps leave it out.
+test("a block with placeholders stays out of the steps", () => {
+  const steps = platformSteps(stepsPage, "windows")
+
+  expect(steps.flatMap(({ commands }) => commands).filter((command) => command.includes("<"))).toEqual([])
+})

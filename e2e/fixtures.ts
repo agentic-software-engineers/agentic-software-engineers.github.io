@@ -237,6 +237,13 @@ export const stepsPage = [
   "example start",
   "```",
   "",
+  "For your own copy:",
+  "",
+  "```sh",
+  "example key <name>",
+  "example start <owner>/<repository>",
+  "```",
+  "",
   "</div>",
   "</div>",
 ].join("\n")
