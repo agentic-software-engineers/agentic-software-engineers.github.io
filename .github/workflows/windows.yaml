@@ -32,7 +32,7 @@ jobs:
       # read the o3s commit the site is pinned to, whose introduction the docs show
       - id: o3s
         shell: bash
-        run: echo "commit=$(cat scripts/o3s.commit)" >> "${GITHUB_OUTPUT}"
+        run: echo "commit=docs-first-project" >> "${GITHUB_OUTPUT}"
 
       # check out the o3s docs at that commit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
