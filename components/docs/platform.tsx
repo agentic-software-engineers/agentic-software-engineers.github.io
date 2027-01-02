@@ -2,10 +2,12 @@
 
 import { useSyncExternalStore } from "react"
 
-import { available, platforms } from "@/lib/platforms"
+import { platforms } from "@/lib/platforms"
 
 const KEY = "platform"
-const ids = available.map((platform) => platform.id)
+const ids = platforms.map((platform) => platform.id)
+/* Each platform by the pattern its visitors' user agent shows, phones and tablets left to the leading platform */
+const agents = platforms.map((platform) => [platform.id, platform.agent])
 
 /**
  * Before the page paints, the chosen platform goes onto the page: the saved choice, else the visitor's own system,
@@ -16,8 +18,9 @@ const choose = `(() => {
   const ids = ${JSON.stringify(ids)}
   let id = null
   try { id = localStorage.getItem(${JSON.stringify(KEY)}) } catch {}
-  // Guess the reader's platform until a choice is stored
-  if (!ids.includes(id)) id = /Mac/.test(navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent) ? "macos" : ids[0]
+  const agent = navigator.userAgent
+  // Guess the reader's platform from their system until a choice is stored, a phone or tablet taking the leading one
+  if (!ids.includes(id) && !/Android|iPhone|iPad/.test(agent)) id = (${JSON.stringify(agents)}.find(([, pattern]) => agent.includes(pattern)) ?? [])[0]
   // Hold to the listed platforms, led by the first
   if (!ids.includes(id)) id = ids[0]
   document.documentElement.dataset.platform = id
@@ -72,7 +75,7 @@ export function PlatformTabs() {
   const current = useSyncExternalStore(subscribe, () => document.documentElement.dataset.platform, () => undefined)
   return (
     <nav aria-label="Platform" className="flex gap-5 border-b">
-      {available.map((platform) => (
+      {platforms.map((platform) => (
         <button key={platform.id} type="button" data-tab={platform.id} aria-current={current === platform.id || undefined}
           onClick={() => select(platform.id)}
           className="-mb-px border-b-2 border-transparent py-2 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground">

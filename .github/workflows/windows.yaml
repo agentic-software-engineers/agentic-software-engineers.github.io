@@ -1,0 +1,136 @@
+name: windows
+on:
+  # follow the steps again whenever the o3s docs the site carries or the way the runner follows them change
+  pull_request:
+    paths:
+      - .github/workflows/windows.yaml
+      - lib/steps.mjs
+      - scripts/o3s.commit
+      - scripts/windows-steps.mjs
+  workflow_dispatch:
+
+# stop a pull request's run once a newer push supersedes it
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  steps:
+    # follow the o3s introduction's Windows steps on a fresh Windows machine, the administrator's step elevated and
+    # the rest as a user without an administrator's rights, up to the shell in the home's cage
+    runs-on: windows-2025
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # read the o3s commit the site is pinned to, whose introduction the docs show
+      - id: o3s
+        shell: bash
+        run: echo "commit=$(cat scripts/o3s.commit)" >> "${GITHUB_OUTPUT}"
+
+      # check out the o3s docs at that commit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: agentic-software-engineers/o3s
+          ref: ${{ steps.o3s.outputs.commit }}
+          path: .products/o3s
+          sparse-checkout: docs/content
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+
+      # write the page's Windows steps as the scripts the runner follows
+      - name: Write the steps
+        shell: bash
+        run: node scripts/windows-steps.mjs .products/o3s/docs/content/index.mdx "${RUNNER_TEMP}"
+
+      # follow the steps as a reader does: the administrator's step in their elevated PowerShell, then the rest in their
+      # own PowerShell, from a task that runs without elevation
+      - name: Follow the steps
+        shell: pwsh
+        env:
+          EXAMPLE_TOKEN: example-token
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = 'C:\o3s-steps'
+          New-Item -ItemType Directory -Force $work | Out-Null
+          Copy-Item "$env:RUNNER_TEMP\admin.ps1", "$env:RUNNER_TEMP\user.ps1" $work
+          $results = "$work\results.tsv"
+          # the reader, a local user without an administrator's rights, who signs in to a desktop over Remote Desktop
+          $bytes = [byte[]]::new(18)
+          [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+          $plain = 'aA1!' + [Convert]::ToBase64String($bytes)
+          Write-Output "::add-mask::$plain"
+          New-LocalUser -Name reader -Password (ConvertTo-SecureString $plain -AsPlainText -Force) -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group 'Remote Desktop Users' -Member reader
+          icacls $work /grant 'reader:(OI)(CI)M' | Out-Null
+          # the administrator's step, in the elevated PowerShell of the reader's own session, which names the reader
+          $env:USERNAME = 'reader'
+          powershell -NoProfile -ExecutionPolicy Bypass -File "$work\admin.ps1" -results $results 2>&1 | Tee-Object "$work\admin.log"
+          # the rest, in the reader's own Windows PowerShell
+          @(
+            "set EXAMPLE_TOKEN=$env:EXAMPLE_TOKEN",
+            "cd /d %USERPROFILE%",
+            "powershell -NoProfile -ExecutionPolicy Bypass -File $work\user.ps1 -results $results > $work\user.log 2>&1",
+            "whoami /groups > $work\groups.txt",
+            "whoami /priv >> $work\groups.txt",
+            "schtasks /Query /TN o3s-host-o3s /V /FO LIST > $work\task.txt 2>&1",
+            "query session >> $work\task.txt 2>&1",
+            "echo done > $work\done.txt"
+          ) | Set-Content -Encoding ascii "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp\o3s-steps.cmd"
+          # the reader's desktop, from a Remote Desktop sign-in on this machine, whose startup runs the reader's steps
+          Set-ItemProperty 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0
+          cmdkey /generic:TERMSRV/127.0.0.2 /user:reader /pass:$plain | Out-Null
+          New-Item -Force 'HKCU:\Software\Microsoft\Terminal Server Client' | Out-Null
+          Set-ItemProperty 'HKCU:\Software\Microsoft\Terminal Server Client' -Name AuthenticationLevelOverride -Value 0
+          Start-Process mstsc -ArgumentList '/v:127.0.0.2'
+          # wait for the reader's desktop session, and stop when it never comes
+          $deadline = (Get-Date).AddMinutes(3)
+          while (-not ((query session 2>&1) -match '\breader\b')) {
+            # stop on a reader who never reached a desktop
+            if ((Get-Date) -gt $deadline) { query session; throw 'the reader never reached a desktop' }
+            Start-Sleep -Seconds 5
+          }
+          query session
+          # leave the step's outcome to its own checks rather than to the session listing's exit code
+          $global:LASTEXITCODE = 0
+          # wait for the reader's steps to end, the last file written last, and stop waiting on steps that hang
+          $deadline = (Get-Date).AddMinutes(45)
+          while (-not ($done = Test-Path "$work\done.txt") -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 10 }
+          Start-Sleep -Seconds 2
+          Get-Content "$work\user.log"
+          # show the logs the reader's homes kept, which name why a step failed
+          Get-ChildItem -Recurse -File -Include *.out, *.log "C:\Users\reader\.local\state\o3s" -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 200 }
+          Get-Content "$work\groups.txt" -ErrorAction SilentlyContinue
+          # show the task o3s starts its host process with, and the sessions the reader holds
+          Get-Content "$work\task.txt" -ErrorAction SilentlyContinue
+          # stop on steps that never ended, once their logs are shown
+          if (-not $done) { throw "the reader's steps never ended" }
+          $groups = Get-Content "$work\groups.txt" -Raw
+          # stop on steps that ran elevated or held an administrator's token
+          if ($groups -notmatch 'Medium Mandatory Level' -or $groups -match 'BUILTIN\\Administrators\s+Alias\s+\S+\s+Mandatory group, Enabled') { throw 'the steps ran with admin rights' }
+          Copy-Item $results, "$work\admin.log", "$work\user.log" $env:RUNNER_TEMP
+
+      # name every command that fails as the page writes it, and require the cage's shell to have opened
+      - name: Check the steps
+        shell: pwsh
+        run: |
+          $rows = Import-Csv -Delimiter "`t" -Header step, command, ok "$env:RUNNER_TEMP\results.tsv"
+          $rows | Format-Table -AutoSize -Wrap | Out-String -Width 200
+          $failed = @($rows | Where-Object ok -ne 'True')
+          # name each command that fails as written
+          foreach ($row in $failed) { Write-Output "::error title=$($row.step)::$($row.command) fails as the page writes it" }
+          $opened = Select-String -Quiet -SimpleMatch 'o3s-cage-open' "$env:RUNNER_TEMP\user.log"
+          # name a cage whose shell never opened
+          if (-not $opened) { Write-Output '::error title=Open the cage::the shell in the cage never answered' }
+          # fail on any step that fails as written
+          if ($failed.Count -or -not $opened) { exit 1 }
