@@ -8,18 +8,6 @@
    "x": 1539,
    "y": 13350
   },
-  "cage/ide/done": {
-   "x": 2374,
-   "y": 13343
-  },
-  "cage/stop/done": {
-   "x": 3108,
-   "y": 13960
-  },
-  "cage/remove/done": {
-   "x": 3108,
-   "y": 13865
-  },
   "feature": {
    "x": 1539,
    "y": 10196
@@ -172,10 +160,6 @@
    "x": 8445,
    "y": 2922
   },
-  "project": {
-   "x": 1539,
-   "y": 4312
-  },
   "project/Projects/+add/repos": {
    "x": 2444,
    "y": 4677
@@ -204,10 +188,6 @@
    "x": 1539,
    "y": 12587
   },
-  "update/Update/stack,<feature>/done": {
-   "x": 3251,
-   "y": 11227
-  },
   "firewall/Allowed/+add/carry": {
    "x": 9185,
    "y": 2943
@@ -215,10 +195,6 @@
   "firewall/Allowed/<host>/secret/carry": {
    "x": 5764,
    "y": 1280
-  },
-  "cage/remove/review": {
-   "x": 2374,
-   "y": 13403
   },
   "feature/Discover/<feature>/review": {
    "x": 2486,
@@ -271,26 +247,6 @@
   "update/Update/cli,<feature>/review": {
    "x": 2526,
    "y": 12657
-  },
-  "update/Update/cli,stack,<feature>/review": {
-   "x": 2526,
-   "y": 11729
-  },
-  "update/Update/cli,stack/review": {
-   "x": 2526,
-   "y": 12163
-  },
-  "update/Update/stack,<feature>/review": {
-   "x": 2526,
-   "y": 11295
-  },
-  "cage/stop/review": {
-   "x": 2374,
-   "y": 13837
-  },
-  "cage/autostart/review": {
-   "x": 1539,
-   "y": 13900
   },
   "feature/Installed/<feature>/configure/Options/<choice>/review": {
    "x": 4950,
@@ -474,18 +430,6 @@
   }
  },
  "labels": {
-  "cage->cage/ide/done": {
-   "x": 2221,
-   "y": 13376
-  },
-  "cage->cage/remove/review": {
-   "x": 2255,
-   "y": 13554
-  },
-  "cage/remove/review->cage/remove/done": {
-   "x": 3036,
-   "y": 13517
-  },
   "feature->feature/Installed/<feature>": {
    "x": 2367,
    "y": 9020
@@ -710,25 +654,9 @@
    "x": 1246,
    "y": 2197
   },
-  "main->project": {
-   "x": 1250,
-   "y": 4673
-  },
   "main->update": {
    "x": 1254,
    "y": 12707
-  },
-  "project->project/Projects/+add/repos": {
-   "x": 2272,
-   "y": 4703
-  },
-  "project->project/Projects/+create/repos": {
-   "x": 2261,
-   "y": 4257
-  },
-  "project->project/Projects/<repo>": {
-   "x": 2317,
-   "y": 3793
   },
   "project/Projects/+add/review->project/Projects/+add/done": {
    "x": 3866,
@@ -746,25 +674,9 @@
    "x": 3863,
    "y": 3759
   },
-  "update->update/Update/cli,stack,<feature>/review": {
-   "x": 2281,
-   "y": 11891
-  },
-  "update->update/Update/stack,<feature>/review": {
-   "x": 2300,
-   "y": 11446
-  },
   "update->update/Update/cli,<feature>/review": {
    "x": 2307,
    "y": 12808
-  },
-  "update->update/Update/cli,stack/review": {
-   "x": 2315,
-   "y": 12314
-  },
-  "update/Update/stack,<feature>/review->update/Update/stack,<feature>/done": {
-   "x": 3188,
-   "y": 11409
   },
   "cage->main": {
    "x": 1265,
@@ -773,22 +685,6 @@
   "cage->cage": {
    "x": 1805,
    "y": 13314
-  },
-  "cage/ide/done->cage": {
-   "x": 2259,
-   "y": 13335
-  },
-  "cage/ide/done->main": {
-   "x": 1265,
-   "y": 12783
-  },
-  "cage/remove/done->cage": {
-   "x": 2666,
-   "y": 13295
-  },
-  "cage/remove/done->main": {
-   "x": 640,
-   "y": 13107
   },
   "feature->main": {
    "x": 1265,
@@ -894,25 +790,9 @@
    "x": 1265,
    "y": 2121
   },
-  "project->main": {
-   "x": 1265,
-   "y": 4635
-  },
-  "project/Projects/+add/done->project": {
-   "x": 3109,
-   "y": 4594
-  },
   "project/Projects/+add/done->main": {
    "x": 1265,
    "y": 2387
-  },
-  "project/Projects/<repo>->project": {
-   "x": 2317,
-   "y": 3752
-  },
-  "project/Projects/<repo>/remove/done->project": {
-   "x": 3109,
-   "y": 3645
   },
   "project/Projects/<repo>/remove/done->main": {
    "x": 1265,
@@ -925,22 +805,6 @@
   "update/Update/cli,<feature>/review->update": {
    "x": 2349,
    "y": 12758
-  },
-  "update/Update/cli,stack,<feature>/review->update": {
-   "x": 2349,
-   "y": 11850
-  },
-  "update/Update/cli,stack/review->update": {
-   "x": 2349,
-   "y": 12273
-  },
-  "update/Update/stack,<feature>/done->update": {
-   "x": 2818,
-   "y": 11250
-  },
-  "update/Update/stack,<feature>/done->main": {
-   "x": 1265,
-   "y": 10728
   },
   "firewall/Allowed/+add/carry->firewall/Allowed/+add/inject": {
    "x": 9847,
@@ -961,18 +825,6 @@
   "update->update": {
    "x": 1805,
    "y": 12551
-  },
-  "cage->cage/stop/review": {
-   "x": 2184,
-   "y": 13851
-  },
-  "cage->cage/autostart/review": {
-   "x": 1624,
-   "y": 13767
-  },
-  "cage/stop/review->cage/stop/done": {
-   "x": 3032,
-   "y": 13971
   },
   "feature/Installed/<feature>/configure/Options/<choice>/option:<choice>->feature/Installed/<feature>/configure/Options/<choice>/review": {
    "x": 4806,
@@ -1002,18 +854,6 @@
    "x": 3859,
    "y": 4315
   },
-  "cage/autostart/review->cage": {
-   "x": 1568,
-   "y": 13903
-  },
-  "cage/stop/done->cage": {
-   "x": 2184,
-   "y": 13315
-  },
-  "cage/stop/done->main": {
-   "x": 656,
-   "y": 13099
-  },
   "feature/Installed/<feature>/configure/Options/<choice>/review->feature/Installed/<feature>/configure": {
    "x": 4024,
    "y": 8195
@@ -1033,10 +873,6 @@
   "feature/Stores/+add/done->main": {
    "x": 648,
    "y": 11003
-  },
-  "project/Projects/+create/done->project": {
-   "x": 2184,
-   "y": 4139
   },
   "project/Projects/+create/done->main": {
    "x": 1032,
@@ -1336,60 +1172,6 @@
   }
  },
  "routes": {
-  "cage->cage/ide/done": [
-   {
-    "x": 2181,
-    "y": 13445
-   },
-   {
-    "x": 2211,
-    "y": 13445
-   },
-   {
-    "x": 2211,
-    "y": 13373
-   },
-   {
-    "x": 2374,
-    "y": 13373
-   }
-  ],
-  "cage->cage/remove/review": [
-   {
-    "x": 2181,
-    "y": 13509
-   },
-   {
-    "x": 2211,
-    "y": 13509
-   },
-   {
-    "x": 2211,
-    "y": 13551
-   },
-   {
-    "x": 2374,
-    "y": 13551
-   }
-  ],
-  "cage/remove/review->cage/remove/done": [
-   {
-    "x": 3016,
-    "y": 13514
-   },
-   {
-    "x": 3088,
-    "y": 13514
-   },
-   {
-    "x": 3088,
-    "y": 13885
-   },
-   {
-    "x": 3108,
-    "y": 13885
-   }
-  ],
   "feature->feature/Installed/<feature>": [
    {
     "x": 2181,
@@ -2294,32 +2076,6 @@
     "y": 2150
    }
   ],
-  "main->project": [
-   {
-    "x": 654,
-    "y": 1870
-   },
-   {
-    "x": 1054,
-    "y": 1870
-   },
-   {
-    "x": 1054,
-    "y": 4670
-   },
-   {
-    "x": 1406,
-    "y": 4670
-   },
-   {
-    "x": 1406,
-    "y": 4711
-   },
-   {
-    "x": 1539,
-    "y": 4711
-   }
-  ],
   "main->update": [
    {
     "x": 654,
@@ -2344,52 +2100,6 @@
    {
     "x": 1539,
     "y": 12746
-   }
-  ],
-  "project->project/Projects/+add/repos": [
-   {
-    "x": 2181,
-    "y": 4700
-   },
-   {
-    "x": 2444,
-    "y": 4700
-   }
-  ],
-  "project->project/Projects/+create/repos": [
-   {
-    "x": 2181,
-    "y": 4684
-   },
-   {
-    "x": 2231,
-    "y": 4684
-   },
-   {
-    "x": 2231,
-    "y": 4254
-   },
-   {
-    "x": 2444,
-    "y": 4254
-   }
-  ],
-  "project->project/Projects/<repo>": [
-   {
-    "x": 2181,
-    "y": 4632
-   },
-   {
-    "x": 2211,
-    "y": 4632
-   },
-   {
-    "x": 2211,
-    "y": 3790
-   },
-   {
-    "x": 2444,
-    "y": 3790
    }
   ],
   "project/Projects/+add/review->project/Projects/+add/done": [
@@ -2448,42 +2158,6 @@
     "y": 3652
    }
   ],
-  "update->update/Update/cli,stack,<feature>/review": [
-   {
-    "x": 2181,
-    "y": 12686
-   },
-   {
-    "x": 2231,
-    "y": 12686
-   },
-   {
-    "x": 2231,
-    "y": 11888
-   },
-   {
-    "x": 2526,
-    "y": 11888
-   }
-  ],
-  "update->update/Update/stack,<feature>/review": [
-   {
-    "x": 2181,
-    "y": 12646
-   },
-   {
-    "x": 2211,
-    "y": 12646
-   },
-   {
-    "x": 2211,
-    "y": 11443
-   },
-   {
-    "x": 2526,
-    "y": 11443
-   }
-  ],
   "update->update/Update/cli,<feature>/review": [
    {
     "x": 2181,
@@ -2492,42 +2166,6 @@
    {
     "x": 2526,
     "y": 12805
-   }
-  ],
-  "update->update/Update/cli,stack/review": [
-   {
-    "x": 2181,
-    "y": 12726
-   },
-   {
-    "x": 2251,
-    "y": 12726
-   },
-   {
-    "x": 2251,
-    "y": 12311
-   },
-   {
-    "x": 2526,
-    "y": 12311
-   }
-  ],
-  "update/Update/stack,<feature>/review->update/Update/stack,<feature>/done": [
-   {
-    "x": 3168,
-    "y": 11406
-   },
-   {
-    "x": 3241,
-    "y": 11406
-   },
-   {
-    "x": 3241,
-    "y": 11257
-   },
-   {
-    "x": 3251,
-    "y": 11257
    }
   ],
   "cage->main": [
@@ -2572,110 +2210,6 @@
    {
     "x": 1753,
     "y": 13350
-   }
-  ],
-  "cage/ide/done->cage": [
-   {
-    "x": 2374,
-    "y": 13363
-   },
-   {
-    "x": 2364,
-    "y": 13363
-   },
-   {
-    "x": 2364,
-    "y": 13362
-   },
-   {
-    "x": 2201,
-    "y": 13362
-   },
-   {
-    "x": 2201,
-    "y": 13414
-   },
-   {
-    "x": 2181,
-    "y": 13414
-   }
-  ],
-  "cage/ide/done->main": [
-   {
-    "x": 2374,
-    "y": 13353
-   },
-   {
-    "x": 2364,
-    "y": 13353
-   },
-   {
-    "x": 2364,
-    "y": 13303
-   },
-   {
-    "x": 1374,
-    "y": 13303
-   },
-   {
-    "x": 1374,
-    "y": 12780
-   },
-   {
-    "x": 750,
-    "y": 12780
-   },
-   {
-    "x": 750,
-    "y": 2179
-   },
-   {
-    "x": 654,
-    "y": 2179
-   }
-  ],
-  "cage/remove/done->cage": [
-   {
-    "x": 3108,
-    "y": 13875
-   },
-   {
-    "x": 3098,
-    "y": 13875
-   },
-   {
-    "x": 3098,
-    "y": 13322
-   },
-   {
-    "x": 2191,
-    "y": 13322
-   },
-   {
-    "x": 2191,
-    "y": 13382
-   },
-   {
-    "x": 2181,
-    "y": 13382
-   }
-  ],
-  "cage/remove/done->main": [
-   {
-    "x": 3120,
-    "y": 13865
-   },
-   {
-    "x": 3120,
-    "y": 13104
-   },
-   {
-    "x": 624,
-    "y": 13104
-   },
-   {
-    "x": 624,
-    "y": 2210
    }
   ],
   "feature->main": [
@@ -3338,42 +2872,6 @@
     "y": 1814
    }
   ],
-  "project->main": [
-   {
-    "x": 1539,
-    "y": 4632
-   },
-   {
-    "x": 1070,
-    "y": 4632
-   },
-   {
-    "x": 1070,
-    "y": 1864
-   },
-   {
-    "x": 654,
-    "y": 1864
-   }
-  ],
-  "project/Projects/+add/done->project": [
-   {
-    "x": 3943,
-    "y": 4591
-   },
-   {
-    "x": 2241,
-    "y": 4591
-   },
-   {
-    "x": 2241,
-    "y": 4711
-   },
-   {
-    "x": 2181,
-    "y": 4711
-   }
-  ],
   "project/Projects/+add/done->main": [
    {
     "x": 3943,
@@ -3406,50 +2904,6 @@
    {
     "x": 654,
     "y": 1858
-   }
-  ],
-  "project/Projects/<repo>->project": [
-   {
-    "x": 2444,
-    "y": 3721
-   },
-   {
-    "x": 2434,
-    "y": 3721
-   },
-   {
-    "x": 2434,
-    "y": 3779
-   },
-   {
-    "x": 2201,
-    "y": 3779
-   },
-   {
-    "x": 2201,
-    "y": 4605
-   },
-   {
-    "x": 2181,
-    "y": 4605
-   }
-  ],
-  "project/Projects/<repo>/remove/done->project": [
-   {
-    "x": 3943,
-    "y": 3642
-   },
-   {
-    "x": 2191,
-    "y": 3642
-   },
-   {
-    "x": 2191,
-    "y": 4339
-   },
-   {
-    "x": 2181,
-    "y": 4339
    }
   ],
   "project/Projects/<repo>/remove/done->main": [
@@ -3520,110 +2974,6 @@
    {
     "x": 2181,
     "y": 12785
-   }
-  ],
-  "update/Update/cli,stack,<feature>/review->update": [
-   {
-    "x": 2526,
-    "y": 11808
-   },
-   {
-    "x": 2506,
-    "y": 11808
-   },
-   {
-    "x": 2506,
-    "y": 11877
-   },
-   {
-    "x": 2221,
-    "y": 11877
-   },
-   {
-    "x": 2221,
-    "y": 12666
-   },
-   {
-    "x": 2181,
-    "y": 12666
-   }
-  ],
-  "update/Update/cli,stack/review->update": [
-   {
-    "x": 2526,
-    "y": 12237
-   },
-   {
-    "x": 2506,
-    "y": 12237
-   },
-   {
-    "x": 2506,
-    "y": 12300
-   },
-   {
-    "x": 2241,
-    "y": 12300
-   },
-   {
-    "x": 2241,
-    "y": 12706
-   },
-   {
-    "x": 2181,
-    "y": 12706
-   }
-  ],
-  "update/Update/stack,<feature>/done->update": [
-   {
-    "x": 3251,
-    "y": 11247
-   },
-   {
-    "x": 2191,
-    "y": 11247
-   },
-   {
-    "x": 2191,
-    "y": 12607
-   },
-   {
-    "x": 2181,
-    "y": 12607
-   }
-  ],
-  "update/Update/stack,<feature>/done->main": [
-   {
-    "x": 3251,
-    "y": 11237
-   },
-   {
-    "x": 3241,
-    "y": 11237
-   },
-   {
-    "x": 3241,
-    "y": 11236
-   },
-   {
-    "x": 1358,
-    "y": 11236
-   },
-   {
-    "x": 1358,
-    "y": 10725
-   },
-   {
-    "x": 814,
-    "y": 10725
-   },
-   {
-    "x": 814,
-    "y": 2202
-   },
-   {
-    "x": 654,
-    "y": 2202
    }
   ],
   "firewall/Allowed/+add/carry->firewall/Allowed/+add/inject": [
@@ -3700,40 +3050,6 @@
     "y": 12587
    }
   ],
-  "cage->cage/stop/review": [
-   {
-    "x": 2168,
-    "y": 13764
-   },
-   {
-    "x": 2168,
-    "y": 13848
-   },
-   {
-    "x": 2374,
-    "y": 13848
-   }
-  ],
-  "cage->cage/autostart/review": [
-   {
-    "x": 1616,
-    "y": 13764
-   },
-   {
-    "x": 1616,
-    "y": 13900
-   }
-  ],
-  "cage/stop/review->cage/stop/done": [
-   {
-    "x": 3016,
-    "y": 13968
-   },
-   {
-    "x": 3108,
-    "y": 13968
-   }
-  ],
   "feature/Installed/<feature>/configure/Options/<choice>/option:<choice>->feature/Installed/<feature>/configure/Options/<choice>/review": [
    {
     "x": 4790,
@@ -3802,60 +3118,6 @@
    {
     "x": 3943,
     "y": 4312
-   }
-  ],
-  "cage/autostart/review->cage": [
-   {
-    "x": 1560,
-    "y": 13900
-   },
-   {
-    "x": 1560,
-    "y": 13764
-   }
-  ],
-  "cage/stop/done->cage": [
-   {
-    "x": 3108,
-    "y": 13968
-   },
-   {
-    "x": 3080,
-    "y": 13968
-   },
-   {
-    "x": 3080,
-    "y": 13312
-   },
-   {
-    "x": 2168,
-    "y": 13312
-   },
-   {
-    "x": 2168,
-    "y": 13350
-   }
-  ],
-  "cage/stop/done->main": [
-   {
-    "x": 3108,
-    "y": 13968
-   },
-   {
-    "x": 3072,
-    "y": 13968
-   },
-   {
-    "x": 3072,
-    "y": 13096
-   },
-   {
-    "x": 640,
-    "y": 13096
-   },
-   {
-    "x": 640,
-    "y": 2210
    }
   ],
   "feature/Installed/<feature>/configure/Options/<choice>/review->feature/Installed/<feature>/configure": [
@@ -3950,24 +3212,6 @@
    {
     "x": 632,
     "y": 2210
-   }
-  ],
-  "project/Projects/+create/done->project": [
-   {
-    "x": 3952,
-    "y": 4300
-   },
-   {
-    "x": 3952,
-    "y": 4136
-   },
-   {
-    "x": 2168,
-    "y": 4136
-   },
-   {
-    "x": 2168,
-    "y": 4312
    }
   ],
   "project/Projects/+create/done->main": [
